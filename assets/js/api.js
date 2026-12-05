@@ -507,6 +507,8 @@
         grantTopup: function (id, d) { return request("POST", "/v1/admin/users/" + id + "/topup", d); },
         revokeTopup: function (id) { return request("POST", "/v1/admin/topups/" + id + "/revoke", {}); },
         users: function (q) { return request("GET", "/v1/admin/users" + qs(q)); },
+        /** Online / last seen for the given user ids (the live dots), plus who is online now. */
+        presence: function (ids) { return request("GET", "/v1/admin/presence?ids=" + encodeURIComponent((ids || []).join(","))); },
         /** CSV of the current filter, downloaded with the session cookie. */
         exportCsv: function (q) {
           if (mode !== "live") return fail("not_live", 503);

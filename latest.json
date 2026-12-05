@@ -1,10 +1,10 @@
 {
-  "version": "1.1.18",
+  "version": "1.1.19",
   "url": "https://github.com/MyCraftingAI/mycraftingai-site/releases/latest/download/MyCraftingAI-Setup.exe",
-  "size": 53708465,
-  "sha256": "8b78c8b8ffff6b387aab0faa748f0494a00beb79917eca2db5a560649f41559d",
-  "published": "2026-12-05T09:21:36Z",
+  "size": 53704719,
+  "sha256": "1824d47f5d63f4f85f02bb7a74a1930b1a8637efb5d12483df05c17b82f67248",
+  "published": "2026-12-05T11:19:35Z",
   "minOS": "Windows 10 (64-bit)",
   "available": true,
-  "notes": "- **Signs out of \"online\" when you close it**: closing the app now tells your account right away that you have left, so your status is always up to date.\n- **Small fixes**: steadier connection checks with the MyCraftingAI service."
+  "notes": "- **Projects window stays connected**: while only the Projects window is open, your account now shows as online, and closing it without opening a project signs you out of \"online\" right away."
 }

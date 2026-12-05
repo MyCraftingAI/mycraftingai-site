@@ -270,6 +270,8 @@
         kpi("Coins spent", coinText(p.coins != null ? p.coins : 0), num(p.requests) + " AI requests · " + num(p.aiUsers) + " users · " + fmt(t.allTime) + " all-time"),
         kpi("AI keys", num(keys.active || 0) + " active", num(keys.degraded || 0) + " need attention · " + num(keys.disabled || 0) + " off", (keys.degraded || 0) > 0 || !(keys.active > 0))
       ].join("");
+      var usersSub = $("[data-kpis] .ad-kpi .s");  // "N online now" keeps itself current (presenceTick)
+      if (usersSub && u.onlineNow != null) usersSub.innerHTML = '<span data-online-now>' + num(u.onlineNow) + "</span> online now · " + esc(num(u.verified)) + " verified";
       var total = 0; PLAN_ORDER.forEach(function (p) { total += o.plans[p] || 0; });
       $("[data-planbar]").innerHTML = PLAN_ORDER.map(function (p) {
         var c = o.plans[p] || 0; return c ? '<i style="width:' + (c / Math.max(1, total) * 100) + "%;background:" + PLAN_COLOR[p] + '" title="' + p + ": " + c + '"></i>' : "";
@@ -1036,7 +1038,7 @@
           "<td>" + planTag(u) + "</td><td>" + usage(u) + "</td>" +
           "<td>" + (u.aiEnabled ? '<span class="ad-tag good">on</span>' : '<span class="ad-tag warn" title="' + esc(u.aiReason || "") + '">paused</span>') + "</td>" +
           "<td>" + statusTags(u) + "</td>" +
-          "<td>" + presenceCell(u) + '</td><td class="ad-muted">' + since(u.created) + "</td></tr>";
+          '<td data-pres="' + esc(u.id) + '">' + presenceCell(u) + '</td><td class="ad-muted">' + since(u.created) + "</td></tr>";
       }).join("") : '<tr><td colspan="8"><div class="ad-empty">No users match these filters.</div></td></tr>';
       $("[data-page-info]").textContent = "Page " + d.page + " of " + d.pages;
       $("[data-total]").textContent = num(d.total) + " user" + (d.total === 1 ? "" : "s");
@@ -1131,7 +1133,7 @@
         '<div class="ad-panel-top"><span class="ad-avatar lg">' + initial(u) + '</span><div class="ad-grow">' +
           "<h2>" + appBadge(u) + esc(u.username) + " " + planTag(u) + (u.admin ? '<span class="ad-tag good">admin</span>' : "") +
           (u.active ? "" : '<span class="ad-tag bad">disabled</span>') + (u.aiEnabled ? "" : '<span class="ad-tag warn">AI paused</span>') + "</h2>" +
-          '<div class="em">' + esc(u.email) + " · joined " + since(u.created) + " · " + presenceLine(u) + "</div></div>" +
+          '<div class="em">' + esc(u.email) + " · joined " + since(u.created) + " · <span data-pres-line>" + presenceLine(u) + "</span></div></div>" +
           '<button class="ad-x" data-close aria-label="Close">✕</button></div>' +
         '<div class="ad-quick">' +
           '<button class="btn btn-sm" data-q="email">✉ Email</button>' +
@@ -3166,7 +3168,9 @@
   function liveBusy() {
     if (document.hidden || !state.booted || !$("[data-modal]").hidden) return true;
     var el = document.activeElement;
-    if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return true;  // typing or choosing
+    // Typing: a box keeps focus after you pick a filter or search, so only recent typing counts
+    // (it used to stop the refresh until F5).
+    if (el && /^(INPUT|TEXTAREA)$/.test(el.tagName) && el.type !== "checkbox" && Date.now() - lastTouch < 30000) return true;
     var sel = window.getSelection && window.getSelection();
     if (sel && String(sel).length) return true;  // selecting text to copy
     return Date.now() - lastTouch < 5000;  // in the middle of something
@@ -3180,7 +3184,33 @@
   }
   function liveDone() { setTimeout(function () { state.quiet = false; }, 1500); }
   setInterval(liveTick, 15000);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) setTimeout(liveTick, 300); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { setTimeout(liveTick, 300); setTimeout(presenceTick, 300); } });
+
+  /* Online / last seen: a light check every 5 s that only redraws the presence dots, the
+     open user's line and "N online now" - nothing you are reading or editing moves. */
+  var presenceBusy = false;
+  function presenceTick() {
+    if (presenceBusy || document.hidden || !state.booted) return;
+    var ids = {};
+    if (state.view === "users") $$("[data-pres]").forEach(function (td) { ids[td.getAttribute("data-pres")] = 1; });
+    if (state.user && state.user.id) ids[state.user.id] = 1;
+    var list = Object.keys(ids);
+    if (!list.length && state.view !== "dashboard") return;
+    presenceBusy = true;
+    A.presence(list).then(function (d) {
+      Object.keys(d.users || {}).forEach(function (id) {
+        var p = d.users[id];
+        $$('[data-pres="' + id + '"]').forEach(function (td) { td.innerHTML = presenceCell(p); });
+        (state.users.rows || []).forEach(function (r) { if (r.id === id) { r.online = p.online; r.onlineVia = p.onlineVia; r.lastSeen = p.lastSeen; r.lastSeenVia = p.lastSeenVia; } });
+        if (state.user && state.user.id === id) {
+          state.user.online = p.online; state.user.onlineVia = p.onlineVia; state.user.lastSeen = p.lastSeen; state.user.lastSeenVia = p.lastSeenVia;
+          var line = $("[data-pres-line]"); if (line) line.innerHTML = presenceLine(state.user);
+        }
+      });
+      $$("[data-online-now]").forEach(function (s) { s.textContent = num(d.onlineNow || 0); });
+    }, function () {}).then(function () { presenceBusy = false; });
+  }
+  setInterval(presenceTick, 5000);
 
   /* Shared helpers for admin-community.js (The Workshop moderation view). */
   window.MCA.adminKit = { ask: ask, toast: toast, run: run, since: since, when: when, num: num, openUser: function (id) { openUser(id); },
