@@ -25,7 +25,6 @@
       '<div class="wrap">' +
       '<a class="brand" href="index.html" aria-label="MyCraftingAI home">' + LOGO + "MyCraftingAI</a>" +
       '<nav class="nav" aria-label="Main">' +
-      '<a href="' + link("#demo") + '">How it works</a>' +
       '<a href="' + link("#tour") + '">Features</a>' +
       '<a href="' + link("#pricing") + '">Pricing</a>' +
       '<a href="download.html">Download</a>' +
@@ -63,7 +62,7 @@
       '<div class="wrap"><div class="footer-grid">' +
       '<div><a class="brand" href="index.html">' + LOGO + "MyCraftingAI</a>" +
       '<p style="margin-top:14px;max-width:34ch">A desktop app that writes, paints and runs Minecraft mods from plain English.</p></div>' +
-      '<div><h4>Product</h4><a href="download.html">Download</a><a href="community.html">Community</a><a href="' + link("#demo") + '">How it works</a><a href="' + link("#tour") + '">Features</a><a href="' + link("#pricing") + '">Pricing</a><a href="' + link("#faq") + '">FAQ</a></div>' +
+      '<div><h4>Product</h4><a href="download.html">Download</a><a href="community.html">Community</a><a href="' + link("#tour") + '">Features</a><a href="' + link("#pricing") + '">Pricing</a><a href="' + link("#faq") + '">FAQ</a></div>' +
       '<div><h4>Account</h4><a href="login.html">Sign in</a><a href="signup.html">Create account</a><a href="forgot.html">Reset password</a><a href="account.html">Your plan</a></div>' +
       '<div><h4>Company</h4>' + contact + "</div>" +
       '<div><h4>Legal</h4><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a>' +

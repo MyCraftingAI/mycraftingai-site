@@ -457,128 +457,6 @@
     load();
   }
 
-  /* ===================================================== example runs */
-  var RUNS = [
-    {
-      title: "Add a ruby sword with 9 attack damage",
-      note: "item + texture",
-      steps: [
-        "Read 6 project files",
-        "Read the NeoForge 1.21.1 guides for items and tools",
-        "Planned a sword tier repaired with rubies",
-        "Wrote item/RubySword.java",
-        "Registered it in ModItems.java",
-        "Painted textures/item/ruby_sword.png (16 x 16)",
-        "Compiled with Gradle",
-        "Launched the game - mod loaded"
-      ],
-      files: [["J", "item/RubySword.java", "new", "+31"], ["J", "ModItems.java", "edited", "+4"], ["png", "item/ruby_sword.png", "new", "16 x 16"], ["{}", "models/item/ruby_sword.json", "new", "+6"]],
-      usage: ["12,480 in", "3,912 out", "68% cached", "8.4s"]
-    },
-    {
-      title: "Copper lamps that glow brighter when powered",
-      note: "block + blockstate",
-      steps: [
-        "Read 9 project files",
-        "Planned a POWER property (0-15) mapped to light level",
-        "Wrote block/CopperLampBlock.java",
-        "Wrote blockstates/copper_lamp.json",
-        "Painted lamp textures: off and lit",
-        "Auto-Healer added a missing import - no Coins used",
-        "Compiled with Gradle",
-        "Launched the game - mod loaded"
-      ],
-      files: [["J", "block/CopperLampBlock.java", "new", "+58"], ["J", "ModBlocks.java", "edited", "+6"], ["{}", "blockstates/copper_lamp.json", "new", "+18"], ["png", "block/copper_lamp_on.png", "new", "16 x 16"]],
-      usage: ["21,904 in", "6,210 out", "71% cached", "14.2s"]
-    },
-    {
-      title: "A swamp frog that drops slime balls",
-      note: "entity + loot table",
-      steps: [
-        "Read 7 project files",
-        "Looked up the NeoForge 1.21.1 entity classes",
-        "Planned a frog variant with its own loot table",
-        "Wrote entity/SwampFrog.java",
-        "Wrote loot_table/entities/swamp_frog.json",
-        "Painted a 64 x 64 entity skin",
-        "Compiled with Gradle",
-        "Launched the game - mod loaded"
-      ],
-      files: [["J", "entity/SwampFrog.java", "new", "+74"], ["J", "ModEntities.java", "edited", "+9"], ["{}", "loot_table/entities/swamp_frog.json", "new", "+22"], ["png", "entity/swamp_frog.png", "new", "64 x 64"]],
-      usage: ["18,377 in", "5,044 out", "64% cached", "12.9s"]
-    }
-  ];
-
-  function exampleRuns() {
-    var list = $("#prompt-list"), body = $("#demo-body"), state = $("#demo-state");
-    if (!list) return;
-    var timer = null;
-    var started = false;
-
-    function play(index) {
-      var run = RUNS[index];
-      clearTimeout(timer);
-      $$(".prompt-btn", list).forEach(function (b, i) { b.setAttribute("aria-pressed", String(i === index)); });
-      body.innerHTML =
-        '<div class="msg-user"></div>' +
-        '<div class="msg-ai"><div class="av"><svg width="15" height="15" viewBox="0 0 24 24"><path fill="#fff" d="M12 2.6l2.1 7.3 7.3 2.1-7.3 2.1L12 21.4l-2.1-7.3L2.6 12l7.3-2.1z"/></svg></div>' +
-        '<ol class="steps"></ol></div>' +
-        '<div class="files"><div class="files-head"><span>' + run.files.length + ' files changed</span><span class="plus">' +
-        run.files.filter(function (f) { return f[3].charAt(0) === "+"; }).reduce(function (sum, f) { return sum + Number(f[3].slice(1)); }, 0) +
-        " lines</span></div>" +
-        run.files.map(function (f) {
-          var cls = f[0] === "png" ? "png" : (f[0] === "{}" ? "json" : "");
-          return '<div class="file-row"><span class="badge ' + cls + '">' + (f[0] === "png" ? "" : f[0]) + "</span>" + f[1] +
-            '<span class="n">' + (f[3].charAt(0) === "+" ? f[3] : "") + '</span><span class="s">' + (f[3].charAt(0) === "+" ? f[2] : f[2] + " &middot; " + f[3]) + "</span></div>";
-        }).join("") + "</div>" +
-        '<div class="usage-row" style="opacity:0;transition:opacity .3s">Usage &nbsp; ' + run.usage[0] + " &middot; " + run.usage[1] +
-        ' &middot; <span class="ok">' + run.usage[2] + "</span> &middot; " + run.usage[3] + "</div>";
-      $(".msg-user", body).textContent = run.title + ".";
-      var steps = $(".steps", body);
-      run.steps.forEach(function (text) {
-        var li = document.createElement("li");
-        li.innerHTML = '<span class="st">&#9680;</span><span></span>';
-        li.lastChild.textContent = text;
-        steps.appendChild(li);
-      });
-      var items = $$("li", steps);
-      var at = 0;
-      state.textContent = "Working...";
-      function next() {
-        if (at > 0) { items[at - 1].classList.add("done"); items[at - 1].firstChild.innerHTML = "&#10003;"; }
-        if (at < items.length) {
-          items[at].classList.add("shown");
-          at += 1;
-          timer = setTimeout(next, at === items.length ? 700 : 520);
-        } else {
-          $(".files", body).classList.add("shown");
-          $(".usage-row", body).style.opacity = "1";
-          state.textContent = "Done - example run";
-        }
-      }
-      timer = setTimeout(next, 350);
-    }
-
-    RUNS.forEach(function (run, index) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "prompt-btn";
-      b.setAttribute("aria-pressed", "false");
-      b.innerHTML = "<span></span><small>" + run.note + "</small>";
-      b.firstChild.textContent = "“" + run.title + "”";
-      b.addEventListener("click", function () { play(index); });
-      list.appendChild(b);
-    });
-
-    // Start the first run when the section scrolls into view (once).
-    var section = $("#demo");
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (entries, obs) {
-        if (entries[0].isIntersecting && !started) { started = true; play(0); obs.disconnect(); }
-      }, { threshold: 0.35 }).observe(section);
-    } else { play(0); }
-  }
-
   /* ============================================================ tour */
   function tour() {
     var img = $("#tour-img");
@@ -1128,7 +1006,6 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     workbench();
-    exampleRuns();
     tour();
     calculator();
     pricing();

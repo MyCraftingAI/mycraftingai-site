@@ -106,6 +106,26 @@ body[data-page="admin"] { background: var(--ground); }
 .ad-tag.warn { background: rgba(245,183,74,.14); color: #ffd28a; }
 .ad-tag.good { background: rgba(61,214,140,.13); color: #9ff0c7; }
 .ad-tag.info { background: rgba(138,160,255,.12); color: #c3cdff; }
+/* date picker (Dashboard, Insights, Ads, Revenue) */
+.ad-range { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.ad-range-seg { flex-wrap: wrap; justify-content: flex-end; }
+.ad-range-seg button { white-space: nowrap; }
+.ad-range-custom { display: flex; align-items: center; gap: 8px; }
+.ad-range-custom[hidden] { display: none; }
+.ad-range-custom .input { width: 150px; padding: 6px 10px; color-scheme: dark; }
+.ad-range-label { font: 500 12px var(--mono); color: var(--muted); }
+@media (max-width: 900px) { .ad-range { align-items: stretch; width: 100%; } .ad-range-seg { justify-content: flex-start; } }
+
+/* desktop app: has signed in to it (green) or not yet (red) */
+.ad-app, .ad-user .ad-app { display: inline-flex; vertical-align: -2px; margin-right: 6px; }
+.ad-app svg { width: 14px; height: 14px; }
+.ad-app.yes { color: var(--mint, #3dd68c); }
+.ad-app.no { color: #f2555a; }
+/* presence: online now / last seen */
+.ad-presence { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.ad-presence i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.22); flex: none; }
+.ad-presence.on { color: var(--mint, #3dd68c); font-weight: 600; }
+.ad-presence.on i { background: var(--mint, #3dd68c); }
 .ad-pager { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--muted); font-size: 14px; }
 .ad-pager .ad-grow { flex: 1; }
 .ad-bulk { position: sticky; bottom: 18px; margin-top: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--raised); border: 1px solid var(--edge); border-radius: 12px; padding: 10px 12px; box-shadow: 0 20px 50px rgba(0,0,0,.45); }

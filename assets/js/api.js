@@ -325,6 +325,42 @@
     return fail("not_live", 503);
   }
 
+  /* -------------------------------------------------------- presence */
+  /* While a signed-in page is open it says so every 30 s, and "offline" when it closes,
+     so the admin panel can show "Online" / "Last seen". Starts after /me succeeds. */
+  var PRESENCE_MS = 30000, beat = null;
+  function presenceSend(state) {
+    if (state === "offline") {
+      try {
+        fetch(base + "/v1/users/presence", {
+          method: "POST", credentials: "include", keepalive: true,
+          headers: { "Accept": "application/json", "Content-Type": "application/json" },
+          body: JSON.stringify({ state: "offline" })
+        }).catch(function () { /* closing anyway */ });
+      } catch (e) { /* very old browser */ }
+      return;
+    }
+    live("POST", "/v1/users/presence", { state: "online" }).catch(function (e) {
+      if (e && e.status === 401) presenceStop();  // signed out
+    });
+  }
+  function presenceStop() { if (beat) { clearInterval(beat); beat = null; } }
+  function presenceStart() {
+    if (beat || mode !== "live") return;
+    beat = setInterval(function () { presenceSend("online"); }, PRESENCE_MS);
+    if (!presenceStart.wired) {
+      presenceStart.wired = true;
+      window.addEventListener("pagehide", function () { if (beat) presenceSend("offline"); });
+      window.addEventListener("pageshow", function (e) { if (e.persisted && beat) presenceSend("online"); });
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible" && beat) presenceSend("online");
+      });
+    }
+  }
+  function me() {
+    return request("GET", "/v1/me").then(function (data) { presenceStart(); return data; });
+  }
+
   /** Only same-site relative paths are allowed as a post-login destination. */
   function safeNext(value) {
     var next = String(value || "");
@@ -342,10 +378,10 @@
     resend: function (d) { return request("POST", "/v1/auth/resend", d); },
     verify: function (d) { return request("POST", "/v1/auth/verify", d); },
     login: function (d) { return request("POST", "/v1/auth/login", d); },
-    logout: function () { return request("POST", "/v1/auth/logout", {}); },
+    logout: function () { presenceStop(); return request("POST", "/v1/auth/logout", {}); },
     forgot: function (d) { return request("POST", "/v1/auth/forgot", d); },
     reset: function (d) { return request("POST", "/v1/auth/reset", d); },
-    me: function () { return request("GET", "/v1/me"); },
+    me: me,
     /** Coins per app feature: today / this week / this month / last month / all time, plus 30 days. */
     usageByFeature: function () { return request("GET", "/v1/users/usage/features"); },
     desktopCode: function (d) { return request("POST", "/v1/desktop/code", d); },
@@ -429,9 +465,15 @@
           (q.status ? "&status=" + encodeURIComponent(q.status) : "") +
           (q.sort ? "&sort=" + encodeURIComponent(q.sort) : "");
       }
+      function rq(q) {
+        if (q == null || q === "") return "";
+        return "?" + (typeof q === "number" ? "days=" + q : String(q));
+      }
       return {
-        overview: function () { return request("GET", "/v1/admin/overview"); },
-        stats: function (days) { return request("GET", "/v1/admin/stats?days=" + (days || 30)); },
+        /* Statistics take the date picker's query ("range=month", "range=custom&start=...&end=...")
+           or, from older code, a number of days. */
+        overview: function (q) { return request("GET", "/v1/admin/overview" + rq(q)); },
+        stats: function (q) { return request("GET", "/v1/admin/stats" + rq(q)); },
         events: function (page, action) { return request("GET", "/v1/admin/events?page=" + (page || 1) + (action ? "&action=" + encodeURIComponent(action) : "")); },
         system: function () { return request("GET", "/v1/admin/system"); },
         updates: function (refresh) { return request("GET", "/v1/admin/system/updates" + (refresh ? "?refresh=true" : "")); },
@@ -487,10 +529,10 @@
         remove: function (id) { return request("DELETE", u(id)); },
         email: function (d) { return request("POST", "/v1/admin/email", d); },
         broadcast: function (d) { return request("POST", "/v1/admin/broadcast", d); },
-        insights: function (days) { return request("GET", "/v1/admin/insights?days=" + (days || 30)); },
+        insights: function (q) { return request("GET", "/v1/admin/insights" + rq(q)); },
         githubRefresh: function () { return request("POST", "/v1/admin/insights/github-refresh", {}); },
-        rewards: function (days) { return request("GET", "/v1/admin/rewards?days=" + (days || 30)); },
-        revenue: function () { return request("GET", "/v1/admin/revenue"); },
+        rewards: function (q) { return request("GET", "/v1/admin/rewards" + rq(q)); },
+        revenue: function (q) { return request("GET", "/v1/admin/revenue" + rq(q)); },
         health: function () { return request("GET", "/v1/admin/health"); },
         config: function () { return request("GET", "/v1/admin/config"); },
         setConfig: function (changes) { return request("PATCH", "/v1/admin/config", { changes: changes }); },

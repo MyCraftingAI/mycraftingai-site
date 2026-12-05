@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/site.css?v=20261201">
-  <link rel="stylesheet" href="assets/css/admin.css?v=20261126r">
+  <link rel="stylesheet" href="assets/css/admin.css?v=20261203e">
 </head>
 <body data-page="admin">
   <div class="ad-gate" data-gate>
@@ -66,6 +66,7 @@
           <button class="ad-menu" data-menu aria-label="Menu">☰</button>
           <div><h1>Dashboard</h1><p data-today>Live numbers from the account server.</p></div>
           <div class="ad-grow"></div>
+          <div class="ad-range" data-range-picker></div>
           <button class="btn btn-ghost btn-sm" data-refresh>Refresh</button>
         </div>
         <div class="ad-grid ad-kpis" data-kpis></div>
@@ -73,8 +74,7 @@
         <div class="ad-grid ad-two">
           <div class="ad-card">
             <div class="ad-inline" style="justify-content:space-between">
-              <div><h3>Coins spent</h3><p class="ad-sub" style="margin:0">Coins charged for AI and requests per day (UTC)</p></div>
-              <div class="ad-seg" data-range><button data-days="7">7d</button><button data-days="30" class="on">30d</button><button data-days="90">90d</button></div>
+              <div><h3>Coins spent</h3><p class="ad-sub" style="margin:0" data-chart-tokens-sub>Coins charged for AI and requests per day (UTC)</p></div>
             </div>
             <div class="ad-chart" data-chart-tokens></div>
             <div class="ad-legend"><span><i style="background:#4f63f5"></i>Coins</span><span><i style="background:#3dd68c"></i>Users who used AI</span></div>
@@ -87,7 +87,7 @@
         </div>
         <div class="ad-grid ad-two">
           <div class="ad-card">
-            <h3>New sign-ups</h3><p class="ad-sub" style="margin:0">Accounts created per day</p>
+            <h3>New sign-ups</h3><p class="ad-sub" style="margin:0" data-chart-signups-sub>Accounts created per day</p>
             <div class="ad-chart" data-chart-signups style="height:150px"></div>
           </div>
           <div class="ad-card">
@@ -103,7 +103,7 @@
           <button class="ad-menu" data-menu aria-label="Menu">☰</button>
           <div><h1>Insights</h1><p>Downloads, active users, app versions and how people use the AI.</p></div>
           <div class="ad-grow"></div>
-          <div class="ad-seg" data-ins-range><button data-days="7">7d</button><button data-days="30" class="on">30d</button><button data-days="90">90d</button></div>
+<div class="ad-range" data-range-picker></div>
           <button class="btn btn-ghost btn-sm" data-export-metrics>Export CSV</button>
         </div>
         <div class="ad-grid ad-kpis" data-ins-kpis></div>
@@ -135,7 +135,7 @@
             <div class="ad-rows" data-ins-features style="margin-top:12px"></div>
           </div>
           <div class="ad-card">
-            <h3>Top AI users (7 days)</h3><p class="ad-sub">Most Coins spent · click to open</p>
+            <h3>Top AI users</h3><p class="ad-sub">Most Coins spent · click to open</p>
             <div class="ad-rows" data-ins-top></div>
           </div>
         </div>
@@ -157,7 +157,7 @@
           <button class="ad-menu" data-menu aria-label="Menu">☰</button>
           <div><h1>Ads &amp; unlocks</h1><p>Free accounts unlocking Build &amp; Run and Texture Studio with a short ad.</p></div>
           <div class="ad-grow"></div>
-          <div class="ad-seg" data-ads-range><button data-days="7">7d</button><button data-days="30" class="on">30d</button><button data-days="90">90d</button></div>
+<div class="ad-range" data-range-picker></div>
           <button class="btn btn-ghost btn-sm" data-nav-jump="settings">Unlock settings</button>
         </div>
         <div class="ad-grid ad-kpis" data-ads-kpis></div>
@@ -189,11 +189,13 @@
         <div class="ad-head">
           <button class="ad-menu" data-menu aria-label="Menu">☰</button>
           <div><h1>Revenue</h1><p>Subscriptions billed through Dodo Payments. All amounts are in US dollars, before tax.</p></div>
+          <div class="ad-grow"></div>
+          <div class="ad-range" data-range-picker></div>
         </div>
         <div class="ad-grid ad-kpis" data-rev-kpis></div>
         <div class="ad-grid ad-two">
           <div class="ad-card"><h3>Monthly revenue by plan</h3><p class="ad-sub">What running subscriptions pay per month, before Dodo's fees</p><div class="ad-bars" data-rev-plans></div></div>
-          <div class="ad-card"><h3>This month at Dodo</h3><p class="ad-sub" data-rev-received-sub>What Dodo actually received and kept, from its balance ledger</p><div class="ad-rows" data-rev-received></div></div>
+          <div class="ad-card"><h3 data-rev-received-title>This month at Dodo</h3><p class="ad-sub" data-rev-received-sub>What Dodo actually received and kept, from its balance ledger</p><div class="ad-rows" data-rev-received></div></div>
         </div>
         <div class="ad-section-title">Current subscriptions</div>
         <div class="ad-tablewrap"><table class="ad-table"><thead><tr><th>Customer</th><th>Plan</th><th>Status</th><th>Pays</th><th>Next payment / ends</th><th>Since</th></tr></thead><tbody data-rev-subs></tbody></table></div>
@@ -381,12 +383,13 @@
             <option value="usage">Most Coins spent today</option>
             <option value="old">Oldest first</option>
             <option value="email">Email A–Z</option>
+            <option value="username">Username A–Z</option>
           </select>
         </div>
         <div class="ad-chips" data-status-chips></div>
         <div class="ad-tablewrap">
           <table class="ad-table">
-            <thead><tr><th class="ck"><input type="checkbox" data-check-all aria-label="Select all on this page"></th><th>User</th><th>Plan</th><th>Usage</th><th>AI</th><th>Status</th><th>Last active</th><th>Joined</th></tr></thead>
+            <thead><tr><th class="ck"><input type="checkbox" data-check-all aria-label="Select all on this page"></th><th>User</th><th>Plan</th><th>Coins</th><th>AI</th><th>Status</th><th>Last seen</th><th>Joined</th></tr></thead>
             <tbody data-rows></tbody>
           </table>
         </div>
@@ -587,9 +590,9 @@
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/plans.js?v=20261204"></script>
-  <script src="assets/js/api.js?v=20261126m"></script>
-  <script src="assets/js/ui.js?v=20261118b"></script>
-  <script src="assets/js/admin.js?v=20261126r"></script>
+  <script src="assets/js/api.js?v=20261203q"></script>
+  <script src="assets/js/ui.js?v=20261203a"></script>
+  <script src="assets/js/admin.js?v=20261203e"></script>
   <script src="assets/js/admin-community.js?v=20261118b"></script>
   <script src="assets/js/admin-learning.js?v=20261126r"></script>
 </body>

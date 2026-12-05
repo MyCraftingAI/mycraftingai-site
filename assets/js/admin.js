@@ -15,7 +15,7 @@
   var PLAN_ORDER = ["free", "builder", "pro", "studio", "enterprise"];
   var PLAN_COLOR = { free: "#6e6e7a", builder: "#8aa0ff", pro: "#4f63f5", studio: "#3dd68c", enterprise: "#f5b74a" };
   var STATUS_CHIPS = [
-    ["", "Everyone"], ["paid", "Paying"], ["ai_paused", "AI paused"], ["disabled", "Disabled"],
+    ["", "Everyone"], ["paid", "Paying"], ["owes", "Owes Coins"], ["app", "Has the app"], ["no_app", "No app yet"], ["ai_paused", "AI paused"], ["disabled", "Disabled"],
     ["unverified", "Unverified"], ["2fa", "2-step on"], ["custom_limit", "Custom limit"],
     ["google", "Google sign-in"], ["noted", "Has note"], ["admin", "Admins"]
   ];
@@ -40,8 +40,86 @@
     view: "dashboard", me: null, days: 30, senders: [],
     users: { page: 1, pages: 1, query: "", plan: "", status: "", sort: "new", rows: [] },
     selected: {}, ev: { page: 1, pages: 1, action: "" },
-    msg: { mode: "direct" }, user: null, tab: "overview"
+    msg: { mode: "direct" }, user: null, tab: "overview", range: savedRange(), period: null
   };
+
+  /* ---------------------------------------------------------- date range */
+  /* One date picker for Dashboard, Insights, Ads and Revenue; the choice is remembered. */
+  function savedRange() {
+    try {
+      var r = JSON.parse(localStorage.getItem("mca_admin_range") || "null");
+      if (r && r.key && (r.key !== "custom" || (r.start && r.end))) return r;
+    } catch (e) { /* private mode */ }
+    return { key: "month" };
+  }
+  var RANGES = [["today", "Today"], ["7d", "7 days"], ["30d", "30 days"], ["month", "This month"], ["last_month", "Last month"],
+    ["year", "This year"], ["all", "All time"], ["custom", "Custom"]];
+  function rangeQuery() {
+    var r = state.range;
+    return "range=" + encodeURIComponent(r.key) + (r.key === "custom" ? "&start=" + encodeURIComponent(r.start) + "&end=" + encodeURIComponent(r.end) : "");
+  }
+  function isoDay(d) { return d.toISOString().slice(0, 10); }
+  function renderRangePickers() {
+    var r = state.range, today = isoDay(new Date());
+    var first = r.start || isoDay(new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1)));
+    $$("[data-range-picker]").forEach(function (host) {
+      host.innerHTML = '<div class="ad-seg ad-range-seg" role="group" aria-label="Date range">' + RANGES.map(function (x) {
+        return '<button type="button" data-range-key="' + x[0] + '"' + (r.key === x[0] ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + x[1] + "</button>";
+      }).join("") + "</div>" +
+        '<div class="ad-range-custom"' + (r.key === "custom" || host.dataset.customOpen ? "" : " hidden") + ">" +
+          '<input class="input" type="date" data-range-start max="' + today + '" value="' + esc(first) + '" aria-label="From">' +
+          '<span class="ad-muted">to</span>' +
+          '<input class="input" type="date" data-range-end max="' + today + '" value="' + esc(r.end || today) + '" aria-label="To">' +
+          '<button type="button" class="btn btn-sm" data-range-apply>Apply</button></div>' +
+        '<div class="ad-range-label" data-range-label>' + esc(periodLine(state.period)) + "</div>";
+    });
+  }
+  /** "This month (December) · 1 Dec 2026 – 3 Dec 2026"; a custom range shows its dates once. */
+  function periodLine(p) {
+    if (!p) return "";
+    return p.key === "custom" ? rangeDates(p) : p.label + " · " + rangeDates(p);
+  }
+  /** Short words for KPI lines: "this month", "last 7 days", or the dates of a custom range. */
+  function spanText(p) {
+    if (!p) return "";
+    return { today: "today", "7d": "last 7 days", "30d": "last 30 days", month: "this month", last_month: "last month",
+      year: "this year", all: "all time" }[p.key] || rangeDates(p);
+  }
+  function rangeDates(p) {
+    var f = function (iso) { return new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); };
+    return p.start === p.end ? f(p.start) : f(p.start) + " – " + f(p.end);
+  }
+  /** The server's answer for the picked dates: shown under every picker. */
+  function notePeriod(p) {
+    if (!p) return;
+    state.period = p;
+    $$("[data-range-label]").forEach(function (el) { el.textContent = periodLine(p); });
+  }
+  function setRange(r) {
+    state.range = r;
+    try { localStorage.setItem("mca_admin_range", JSON.stringify(r)); } catch (e) { /* private mode */ }
+    state.period = null;
+    renderRangePickers();
+    var reload = { dashboard: loadDashboard, insights: loadInsights, ads: loadAds, revenue: loadRevenue }[state.view];
+    if (reload) reload();
+  }
+  /** Long ranges: one bar per month instead of hundreds of thin days. */
+  function bucketDays(days, peakKeys) {
+    if (days.length <= 92) return days;
+    var out = [], idx = {};
+    days.forEach(function (d) {
+      var m = d.day.slice(0, 7), row = idx[m];
+      if (!row) {
+        row = idx[m] = { day: new Date(m + "-01T00:00:00Z").toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }), month: true };
+        out.push(row);
+      }
+      Object.keys(d).forEach(function (k) {
+        if (k === "day" || typeof d[k] !== "number") return;
+        row[k] = (peakKeys || []).indexOf(k) >= 0 ? Math.max(row[k] || 0, d[k]) : (row[k] || 0) + d[k];
+      });
+    });
+    return out;
+  }
 
   /* -------------------------------------------------------------- helpers */
   function num(n) { return n == null ? "-" : Number(n).toLocaleString("en-US"); }
@@ -67,6 +145,13 @@
   function when(iso) {
     if (!iso) return "-";
     return new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+  /** Small desktop icon before the name: green = has signed in to the app, red = not yet. */
+  var APP_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 14h5M8 11v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  function appBadge(u) {
+    var has = !!u.appSince;
+    var label = has ? "Uses the desktop app (since " + new Date(u.appSince).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + ")" : "Hasn't signed in to the desktop app yet";
+    return '<span class="ad-app ' + (has ? "yes" : "no") + '" title="' + esc(label) + '" aria-label="' + esc(label) + '" role="img">' + APP_ICON + "</span>";
   }
   function initial(u) { return esc(((u.username || u.email || "?").charAt(0) || "?").toUpperCase()); }
   function errText(e) { return (e && e.message) || "Something went wrong."; }
@@ -169,18 +254,20 @@
   }
 
   function loadDashboard() {
-    $("[data-today]").textContent = "Live numbers · " + new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + " · day resets 00:00 UTC";
-    A.overview().then(function (o) {
-      var u = o.users, t = o.tokens, c = o.coins || {}, keys = o.providerKeys || {};
+    $("[data-today]").textContent = "Live numbers · " + new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + " · days in UTC";
+    if (!$("[data-range-picker] .ad-seg")) renderRangePickers();
+    A.overview(rangeQuery()).then(function (o) {
+      var u = o.users, t = o.tokens, keys = o.providerKeys || {}, p = o.period || {}, span = spanText(p.range);
+      notePeriod(p.range);
       $("[data-count-users]").textContent = num(u.total);
       $("[data-kpis]").innerHTML = [
-        kpi("Users", num(u.total), num(u.verified) + " verified · " + num(u.activeLast7d) + " active 7d"),
-        kpi("New sign-ups", num(u.new7d), num(u.newToday) + " today · last 7 days"),
-        kpi("On a paid plan", num(u.paying), u.subscribed != null
+        kpi("Users", num(u.total), (u.onlineNow != null ? num(u.onlineNow) + " online now · " : "") + num(u.verified) + " verified"),
+        kpi("New sign-ups", num(p.signups), span),
+        kpi("Active accounts", num(p.active), "used the website or app · " + span),
+        kpi("On a paid plan", num(u.paying), (u.subscribed != null
           ? num(u.subscribed) + " subscribed · " + num(Math.max(0, u.paying - u.subscribed)) + " given by an admin"
-          : (u.total ? Math.round(u.paying / u.total * 100) + "% of all users" : "-")),
-        kpi("Coins spent today", coinText(c.today != null ? c.today : t.today / 1000), num(t.requestsToday) + " requests · " + num(t.aiUsersToday) + " users"),
-        kpi("Coins spent 7 days", coinText(c.last7d != null ? c.last7d : t.last7d / 1000), num(t.requests7d) + " requests · " + fmt(t.allTime) + " all-time"),
+          : (u.total ? Math.round(u.paying / u.total * 100) + "% of all users" : "-")) + (p.newPaying ? " · +" + num(p.newPaying) + " new" : "")),
+        kpi("Coins spent", coinText(p.coins != null ? p.coins : 0), num(p.requests) + " AI requests · " + num(p.aiUsers) + " users · " + fmt(t.allTime) + " all-time"),
         kpi("AI keys", num(keys.active || 0) + " active", num(keys.degraded || 0) + " need attention · " + num(keys.disabled || 0) + " off", (keys.degraded || 0) > 0 || !(keys.active > 0))
       ].join("");
       var total = 0; PLAN_ORDER.forEach(function (p) { total += o.plans[p] || 0; });
@@ -208,21 +295,22 @@
   function loadGlance() {
     var host = $("[data-kpis2]");
     var bal = A.balance(false).catch(function () { return null; });
-    Promise.all([A.insights(7), A.rewards(7), A.revenue(), A.config(), bal]).then(function (r) {
-      var ins = r[0], rw = r[1], rev = r[2], cfg = r[3].values, b = r[4];
-      var today = ins.days[ins.days.length - 1] || {};
+    var q = rangeQuery();
+    Promise.all([A.insights(q), A.rewards(q), A.revenue(q), A.config(), bal]).then(function (r) {
+      var ins = r[0], rw = r[1], rev = r[2], cfg = r[3].values, b = r[4], rec = rev.received;
+      var span = spanText(ins.period);
       var granted = rw.funnel.build.granted + rw.funnel.textures.granted;
       var off = [];
       if (cfg.ai_global_pause) off.push("AI paused");
       if (!cfg.signups_open) off.push("sign-ups closed");
       if (!cfg.rewards_enabled) off.push("ad unlocks off");
       host.innerHTML = [
-        kpi("Downloads 7d", num(ins.downloads.started), num(today.downloads || 0) + " today · " + num(ins.github.total) + " on GitHub"),
-        kpi("App users today", num(ins.active.dau), num(ins.active.wau) + " this week · " + num(ins.active.mau) + " this month"),
-        kpi("Ad unlocks 7d", num(granted), (rw.completion == null ? "-" : rw.completion + "% completed") + " · " + num(rw.live.textures) + " live now"),
-        kpi("Monthly revenue", money(rev.mrr), (rev.netMrr != null ? money(rev.netMrr) + " after Dodo's fees · " : "") +
-          num(rev.counts.active + rev.counts.pastDue) + " subscriber" + (rev.counts.active + rev.counts.pastDue === 1 ? "" : "s")),
-        kpi("AI provider balance", b ? balanceText(b) : "-", b ? (b.low ? "running low - top up soon" : "remaining credit · " + num(ins.days.reduce(function (s, d) { return s + d.aiRequests; }, 0)) + " AI requests 7d") : "couldn't check", !!(b && b.low)),
+        kpi("Downloads", num(ins.downloads.started), span + " · " + num(ins.github.total) + " on GitHub in total"),
+        kpi("App users", num(ins.active.inRange != null ? ins.active.inRange : ins.active.mau), num(ins.active.dau) + " today · " + span),
+        kpi("Ad unlocks", num(granted), (rw.completion == null ? "no unlock requests" : rw.completion + "% completed") + " · " + span),
+        kpi("Revenue received", rec ? usd(rec.net) : "-", rec ? usd(rec.gross) + " paid · " + usd(rec.fees) + " Dodo fees · " + span
+          : money(rev.mrr) + " / month running · Dodo's report unavailable"),
+        kpi("AI provider balance", b ? balanceText(b) : "-", b ? (b.low ? "running low - top up soon" : "remaining credit right now") : "couldn't check", !!(b && b.low)),
         kpi("Service", off.length ? "Attention" : "All on", off.length ? off.join(" · ") : "AI, sign-ups and ad unlocks running", !!off.length)
       ].join("");
       updateSwitchBadge(cfg);
@@ -257,19 +345,20 @@
   /* ------------------------------------------------------------ insights */
   var THINK_COLOR = { none: "#6e6e7a", low: "#8aa0ff", normal: "#4f63f5", high: "#3dd68c" };
   function loadInsights() {
-    state.insDays = state.insDays || 30;
-    $$("[data-ins-range] button").forEach(function (b) { b.classList.toggle("on", Number(b.dataset.days) === state.insDays); });
+    if (!$("[data-view=insights] [data-range-picker] .ad-seg")) renderRangePickers();
     if (!state.quiet) $("[data-ins-kpis]").innerHTML = '<div class="ad-skel"></div>';
-    A.insights(state.insDays).then(function (d) {
-      var dl = d.downloads, act = d.active;
+    A.insights(rangeQuery()).then(function (d) {
+      var dl = d.downloads, act = d.active, span = d.period ? spanText(d.period) : d.range + " days";
+      notePeriod(d.period);
+      d.days = bucketDays(d.days);
       var signups = d.days.reduce(function (s, x) { return s + x.signups; }, 0);
       var ai = d.days.reduce(function (s, x) { return s + x.aiRequests; }, 0);
       $("[data-ins-kpis]").innerHTML = [
         kpi("Downloads", num(dl.started), num(dl.views) + " page views · " + (dl.conversion == null ? "-" : dl.conversion + "% started")),
         kpi("Left during countdown", num(dl.paused), "visitors who switched away at least once"),
-        kpi("New accounts", num(signups), d.range + " days"),
-        kpi("Daily active", num(act.dau), "today in the desktop app"),
-        kpi("Weekly / monthly", num(act.wau) + " / " + num(act.mau), "active app accounts"),
+        kpi("New accounts", num(signups), span),
+        kpi("App users", num(act.inRange != null ? act.inRange : act.mau), "used the desktop app · " + span),
+        kpi("Today / week / month", num(act.dau) + " / " + num(act.wau) + " / " + num(act.mau), "active app accounts (rolling)"),
         kpi("AI requests", num(ai), num(d.features.textures) + " from Texture Studio")
       ].join("");
       chart($("[data-ins-dl]"), d.days, "downloads", "downloadViews", function (x) {
@@ -286,10 +375,10 @@
         '<div class="r"><span>Texture Studio requests</span><b>' + num(d.features.textures) + "</b></div>" +
         '<div class="r"><span>3D Studio requests</span><b>' + num(d.features.models || 0) + "</b></div>" +
         '<div class="r"><span>Version Converter requests</span><b>' + num(d.features.convert || 0) + "</b></div>";
-      renderFeatureCoins(d.featureCoins, d.range);
+      renderFeatureCoins(d.featureCoins, span);
       $("[data-ins-top]").innerHTML = d.topUsers.length ? d.topUsers.map(function (u) {
         return '<div class="r link" data-open-user="' + esc(u.id) + '">' + userCell(u) + '<span><b>' + fmt(u.tokens) + '</b><br><span class="ad-muted" style="font-size:12px">' + num(u.requests) + " req · " + esc(u.plan) + "</span></span></div>";
-      }).join("") : '<div class="ad-empty">No AI use in the last 7 days.</div>';
+      }).join("") : '<div class="ad-empty">No AI use in this period.</div>';
       renderGithub(d.github);
     }, function (e) { toast(errText(e), true); });
   }
@@ -307,7 +396,7 @@
       return;
     }
     var total = rows.reduce(function (s, r) { return s + Number(r.coins || 0); }, 0);
-    $("[data-ins-fc-sub]").textContent = coinText(total) + " Coins charged in the last " + days + " days";
+    $("[data-ins-fc-sub]").textContent = coinText(total) + " Coins charged · " + (typeof days === "number" ? "last " + days + " days" : days);
     var sorted = rows.slice().sort(function (a, b) { return b.coins - a.coins; });
     box.innerHTML = total ? bars(sorted.map(function (r) {
       return [FEATURE_SHORT[r.feature] || r.feature, Math.round(Number(r.coins || 0)), "#4f63f5",
@@ -347,9 +436,10 @@
   /* ----------------------------------------------------------- ads & unlocks */
   var EVENT_TEXT = { requested: "asked for", started: "started watching for", granted: "unlocked", spent: "used", limit: "hit the daily limit for", admin: "was given" };
   function loadAds() {
-    state.adsDays = state.adsDays || 30;
-    $$("[data-ads-range] button").forEach(function (b) { b.classList.toggle("on", Number(b.dataset.days) === state.adsDays); });
-    A.rewards(state.adsDays).then(function (d) {
+    if (!$("[data-view=ads] [data-range-picker] .ad-seg")) renderRangePickers();
+    A.rewards(rangeQuery()).then(function (d) {
+      notePeriod(d.period);
+      d.daily = bucketDays(d.daily);
       var f = d.funnel, granted = f.build.granted + f.textures.granted, requested = f.build.requested + f.textures.requested;
       $("[data-ads-kpis]").innerHTML = [
         kpi("Unlocks granted", num(granted), num(f.build.granted) + " Build & Run · " + num(f.textures.granted) + " Texture"),
@@ -394,15 +484,19 @@
                     cancelling: "Cancelling", cancelled: "Cancelled", expired: "Ended", paused: "Paused",
                     failed: "Payment failed - never started" };
   function loadRevenue() {
-    A.revenue().then(function (r) {
+    if (!$("[data-view=revenue] [data-range-picker] .ad-seg")) renderRangePickers();
+    A.revenue(rangeQuery()).then(function (r) {
       var c = r.counts, running = c.active + c.pastDue, f = r.fees || {}, rec = r.received;
       var cents = function (v) { return usd(v || 0); };
+      var label = r.period ? r.period.label : "This month", span = r.period ? spanText(r.period) : "this month", tp = r.topups || {};
+      notePeriod(r.period);
+      $("[data-rev-received-title]").textContent = "Received at Dodo · " + label;
       $("[data-rev-kpis]").innerHTML = [
         kpi("Monthly revenue", money(r.mrr), num(running) + " running subscription" + (running === 1 ? "" : "s") + " · before Dodo's fees"),
         kpi("Yours after fees", money(r.netMrr != null ? r.netMrr : r.mrr), "estimate: Dodo keeps about " + (f.estimatePercent || 6) + "% + $0.40 per payment"),
-        kpi("Received this month", rec ? cents(rec.net) : "-", rec ? cents(rec.gross) + " paid · " + cents(rec.fees) + " Dodo fees" + (rec.refunds ? " · " + cents(rec.refunds) + " refunds" : "") : "Dodo's report isn't available right now"),
+        kpi("Received", rec ? cents(rec.net) : "-", rec ? cents(rec.gross) + " paid · " + cents(rec.fees) + " Dodo fees" + (rec.refunds ? " · " + cents(rec.refunds) + " refunds" : "") + " · " + span : "Dodo's report isn't available right now"),
         kpi("Subscribers", num(running), (c.cancelling ? num(c.cancelling) + " cancelling · " : "") + (r.arpu ? money(r.arpu) + " average per month" : "no subscribers yet")),
-        kpi("New this month", "+" + num(r.newThisMonth), num(r.cancelledThisMonth) + " cancelled this month"),
+        kpi("New subscriptions", "+" + num(r.newThisMonth), num(r.cancelledThisMonth) + " cancelled · " + num(tp.count || 0) + " top-up" + (tp.count === 1 ? "" : "s") + " sold · " + span),
         kpi("Payment problems", num(c.pastDue), c.pastDue ? "renewals Dodo is retrying" : "all renewals paid", c.pastDue > 0)
       ].join("");
       $("[data-rev-plans]").innerHTML = r.byPlan.length
@@ -815,12 +909,14 @@
   }
 
   function loadCharts() {
-    $$("[data-range] button").forEach(function (b) { b.classList.toggle("on", Number(b.dataset.days) === state.days); });
-    A.stats(state.days).then(function (s) {
-      chart($("[data-chart-tokens]"), s.days, "coins", "aiUsers", function (d) {
-        return "<b>" + d.day + "</b><br>" + coinText(d.coins) + " Coins · " + num(d.requests) + " requests<br>" + num(d.aiUsers) + " users used AI";
+    A.stats(rangeQuery()).then(function (s) {
+      var days = bucketDays(s.days, ["aiUsers"]), monthly = days.length && days[0].month, label = s.period ? s.period.label : "";
+      $("[data-chart-tokens-sub]").textContent = "Coins charged for AI and requests per " + (monthly ? "month" : "day") + " (UTC) · " + label;
+      $("[data-chart-signups-sub]").textContent = "Accounts created per " + (monthly ? "month" : "day") + " · " + label;
+      chart($("[data-chart-tokens]"), days, "coins", "aiUsers", function (d) {
+        return "<b>" + d.day + "</b><br>" + coinText(d.coins) + " Coins · " + num(d.requests) + " requests<br>" + num(d.aiUsers) + (d.month ? " users on the busiest day" : " users used AI");
       });
-      chart($("[data-chart-signups]"), s.days, "signups", null, function (d) { return "<b>" + d.day + "</b><br>" + num(d.signups) + " new accounts"; }, "#8a5cf6");
+      chart($("[data-chart-signups]"), days, "signups", null, function (d) { return "<b>" + d.day + "</b><br>" + num(d.signups) + " new accounts"; }, "#8a5cf6");
     }, function () {});
   }
 
@@ -880,13 +976,51 @@
     return t.join("") || '<span class="ad-muted">active</span>';
   }
   function spanOf(u) { return u.period === "day" ? "today" : "this month"; }
+
+  /* Coins: used of everything the account has now (server: quota.coin_overview). */
+  var SCOPE = { starter: "starter Coins", today: "today", month: "this billing month", topups: "top-up Coins", unlimited: "this month", none: "no Coins yet" };
+  function scopeText(c) {
+    var t = SCOPE[c.scope] || "";
+    if ((c.scope === "starter" || c.scope === "month") && c.topups) t += " + top-ups";
+    return t;
+  }
+  /** What's left, or what is owed, in one short line. */
+  function leftText(c) {
+    if (c.total == null) return "no limit";
+    if (c.debt) return '<span style="color:var(--amber, #f5b74a)">owes ' + fmt(c.debt) + "</span>";
+    return fmt(Math.max(0, c.left)) + " left";
+  }
   function usage(u) {
+    var c = u.coins;
+    if (c) {
+      var foot = '<div class="ad-muted" style="font-size:11px">' + leftText(c) + " · " + esc(scopeText(c)) + "</div>";
+      if (c.total == null) return '<span class="ad-mono">' + fmt(c.used) + '</span> <span class="ad-muted">/ ∞</span>' + foot;
+      var p = c.total ? Math.min(100, c.used / c.total * 100) : 0;
+      var colour = c.debt || p >= 100 ? "var(--ruby)" : p > 80 ? "var(--amber)" : "var(--accent)";
+      return '<span class="ad-mono">' + fmt(c.used) + '</span> <span class="ad-muted">/ ' + fmt(c.total) + "</span>" +
+        '<div class="ad-meter"><i style="width:' + (c.used ? Math.max(2, p) : 0) + "%;background:" + colour + '"></i></div>' + foot;
+    }
     var when = '<div class="ad-muted" style="font-size:11px">' + spanOf(u) + "</div>";
     if (u.dailyLimit == null) return '<span class="ad-mono">' + fmt(u.usedToday) + '</span> <span class="ad-muted">/ ∞</span>' + when;
     var pct = Math.min(100, u.usedToday / Math.max(1, u.dailyLimit) * 100);
     var col = pct >= 100 ? "var(--ruby)" : pct > 80 ? "var(--amber)" : "var(--accent)";
     return '<span class="ad-mono">' + fmt(u.usedToday) + '</span> <span class="ad-muted">/ ' + fmt(u.dailyLimit) + "</span>" +
       '<div class="ad-meter"><i style="width:' + Math.max(1, pct) + "%;background:" + col + '"></i></div>' + when;
+  }
+
+  /* Presence: website / app open right now, or when last seen (server: services/presence.py). */
+  var VIA = { app: "app", web: "website" };
+  function viaText(list) { return (list || []).map(function (v) { return VIA[v] || v; }).join(" and "); }
+  function presenceCell(u) {
+    if (u.online) return '<span class="ad-presence on"><i></i>Online</span><div class="ad-muted" style="font-size:11px">' + esc(viaText(u.onlineVia)) + "</div>";
+    if (!u.lastSeen) return '<span class="ad-muted">never</span>';
+    return '<span class="ad-presence" title="' + esc(when(u.lastSeen)) + '"><i></i>' + since(u.lastSeen) + "</span>" +
+      (u.lastSeenVia ? '<div class="ad-muted" style="font-size:11px">' + esc(VIA[u.lastSeenVia] || u.lastSeenVia) + "</div>" : "");
+  }
+  function presenceLine(u) {
+    if (u.online) return '<span class="ad-presence on"><i></i>Online now in the ' + esc(viaText(u.onlineVia)) + "</span>";
+    if (!u.lastSeen) return "never seen";
+    return '<span title="' + esc(when(u.lastSeen)) + '">last seen ' + since(u.lastSeen) + (u.lastSeenVia ? " in the " + esc(VIA[u.lastSeenVia] || u.lastSeenVia) : "") + "</span>";
   }
 
   function loadUsers() {
@@ -898,11 +1032,11 @@
       $("[data-rows]").innerHTML = d.users.length ? d.users.map(function (u) {
         return '<tr data-id="' + esc(u.id) + '"' + (state.selected[u.id] ? ' class="sel"' : "") + ">" +
           '<td class="ck"><input type="checkbox" data-pick="' + esc(u.id) + '"' + (state.selected[u.id] ? " checked" : "") + ' aria-label="Select"></td>' +
-          '<td><div class="ad-user"><span class="ad-avatar">' + initial(u) + "</span><div><b>" + esc(u.username) + "</b><span>" + esc(u.email) + "</span></div></div></td>" +
+          '<td><div class="ad-user"><span class="ad-avatar">' + initial(u) + "</span><div><b>" + appBadge(u) + esc(u.username) + "</b><span>" + esc(u.email) + "</span></div></div></td>" +
           "<td>" + planTag(u) + "</td><td>" + usage(u) + "</td>" +
           "<td>" + (u.aiEnabled ? '<span class="ad-tag good">on</span>' : '<span class="ad-tag warn" title="' + esc(u.aiReason || "") + '">paused</span>') + "</td>" +
           "<td>" + statusTags(u) + "</td>" +
-          '<td class="ad-muted">' + since(u.lastLogin) + '</td><td class="ad-muted">' + since(u.created) + "</td></tr>";
+          "<td>" + presenceCell(u) + '</td><td class="ad-muted">' + since(u.created) + "</td></tr>";
       }).join("") : '<tr><td colspan="8"><div class="ad-empty">No users match these filters.</div></td></tr>';
       $("[data-page-info]").textContent = "Page " + d.page + " of " + d.pages;
       $("[data-total]").textContent = num(d.total) + " user" + (d.total === 1 ? "" : "s");
@@ -995,9 +1129,9 @@
     p.innerHTML =
       '<div class="ad-panel-head">' +
         '<div class="ad-panel-top"><span class="ad-avatar lg">' + initial(u) + '</span><div class="ad-grow">' +
-          "<h2>" + esc(u.username) + " " + planTag(u) + (u.admin ? '<span class="ad-tag good">admin</span>' : "") +
+          "<h2>" + appBadge(u) + esc(u.username) + " " + planTag(u) + (u.admin ? '<span class="ad-tag good">admin</span>' : "") +
           (u.active ? "" : '<span class="ad-tag bad">disabled</span>') + (u.aiEnabled ? "" : '<span class="ad-tag warn">AI paused</span>') + "</h2>" +
-          '<div class="em">' + esc(u.email) + " · joined " + since(u.created) + " · last active " + since(u.lastLogin) + "</div></div>" +
+          '<div class="em">' + esc(u.email) + " · joined " + since(u.created) + " · " + presenceLine(u) + "</div></div>" +
           '<button class="ad-x" data-close aria-label="Close">✕</button></div>' +
         '<div class="ad-quick">' +
           '<button class="btn btn-sm" data-q="email">✉ Email</button>' +
@@ -1024,11 +1158,23 @@
     if (state.tab === "messages") wireUserMail(u);
   }
 
+  function coinCards(u) {
+    var c = u.coins;
+    if (!c) {
+      var left = u.remainingToday == null ? "Unlimited" : fmt(u.remainingToday);
+      return "<div><small>Used " + spanOf(u) + "</small><b>" + fmt(u.usedToday) + '</b><span class="ad-muted" style="font-size:12px">of ' + tokens(u.dailyLimit) + "</span></div>" +
+        "<div><small>Left " + spanOf(u) + "</small><b>" + left + "</b></div>";
+    }
+    var ends = c.scope === "starter" && c.starter && c.starter.expiresAt ? "valid until " + when(c.starter.expiresAt)
+      : c.scope === "month" && c.periodEndsAt ? "renews " + when(c.periodEndsAt) : c.scope === "today" ? "refills 00:00 UTC" : "";
+    return "<div><small>Coins used</small><b>" + fmt(c.used) + '</b><span class="ad-muted" style="font-size:12px">' +
+        (c.total == null ? "no limit" : "of " + fmt(c.total)) + " · " + esc(scopeText(c)) + "</span></div>" +
+      "<div><small>Coins left</small><b" + (c.debt ? ' style="color:var(--amber, #f5b74a)"' : "") + ">" + (c.total == null ? "Unlimited" : fmt(Math.max(0, c.left))) + "</b>" +
+        '<span class="ad-muted" style="font-size:12px">' + (c.debt ? "owes " + fmt(c.debt) + " from the last request" : esc(ends)) + "</span></div>";
+  }
+
   function tabOverview(u) {
-    var left = u.remainingToday == null ? "Unlimited" : fmt(u.remainingToday);
-    return '<div class="ad-mini">' +
-      "<div><small>Used " + spanOf(u) + "</small><b>" + fmt(u.usedToday) + '</b><span class="ad-muted" style="font-size:12px">of ' + tokens(u.dailyLimit) + "</span></div>" +
-      "<div><small>Left " + spanOf(u) + "</small><b>" + left + "</b></div>" +
+    return '<div class="ad-mini">' + coinCards(u) +
       "<div><small>All-time Coins</small><b>" + fmt(u.allTime.tokens) + "</b></div>" +
       "<div><small>AI requests</small><b>" + num(u.allTime.requests) + "</b></div>" +
       "</div>" +
@@ -1045,6 +1191,8 @@
           : '<span class="ad-tag warn">not agreed yet</span>') + "</span></div>" +
         '<div class="r"><span>Active sessions</span><span>' + u.sessions.length + "</span></div>" +
         '<div class="r"><span>Joined</span><span>' + when(u.created) + "</span></div>" +
+        '<div class="r"><span>Online</span><span>' + presenceLine(u) + "</span></div>" +
+        '<div class="r"><span>Last seen</span><span>' + (u.lastSeen ? when(u.lastSeen) + (u.lastSeenVia ? " · " + esc(VIA[u.lastSeenVia] || u.lastSeenVia) : "") : "never") + "</span></div>" +
         '<div class="r"><span>Last sign-in</span><span>' + when(u.lastLogin) + "</span></div>" +
         '<div class="r"><span>User ID</span><span class="ad-mono">' + esc(u.id) + "</span></div>" +
       "</div></div>" +
@@ -1076,17 +1224,26 @@
           '<div><button class="btn btn-warn" data-ai-pause>Pause AI</button></div></div>'
       : '<div class="ad-form"><label class="ad-check"><input type="checkbox" data-ai-notify checked> Email the user that AI is back</label><div><button class="btn btn-ok" data-ai-resume>Resume AI now</button></div></div>';
     var monthly = u.period !== "day", span = u.period === "month" ? "this billing month" : monthly ? "this month" : "today", usage = u.usage || {};
+    var coins = u.coins || {}, starter = coins.starter;
     var periodLine = monthly
       ? "Billing month from " + when(u.cycleStartedAt) + " · renews " + when(u.periodEndsAt) + (u.firstMonth ? " · first month" : "")
-      : "Applies every day until removed. Refills at 00:00 UTC.";
+      : starter && !u.planDailyLimit
+        ? "Free plan: starter Coins once, no daily refill. A custom allowance or bonus below applies per day (00:00 UTC)."
+        : "Applies every day until removed. Refills at 00:00 UTC.";
     return '<div class="ad-card"><h3>AI access</h3><p class="ad-sub">Pause only the AI - the rest of MyCraftingAI keeps working for them.</p>' + status + aiForm + "</div>" +
-      '<div class="ad-card"><h3>' + (monthly ? "Monthly Coin allowance" : "Daily Coin allowance") + '</h3><p class="ad-sub">' + esc(periodLine) + '</p><div class="ad-rows">' +
+      '<div class="ad-card"><h3>' + (monthly ? "Monthly Coin allowance" : starter && !u.planDailyLimit ? "Coins" : "Daily Coin allowance") + '</h3><p class="ad-sub">' + esc(periodLine) + '</p><div class="ad-rows">' +
         '<div class="r"><span>Plan default (' + esc(u.planName) + ")</span><span>" + tokens(u.planDailyLimit) + (monthly ? " / month" : " / day") + "</span></div>" +
         '<div class="r"><span>Custom allowance</span><span>' + (u.dailyLimitOverride == null ? '<span class="ad-muted">none</span>' : "<b>" + fmt(u.dailyLimitOverride) + " Coins</b>") + "</span></div>" +
         '<div class="r"><span>Bonus ' + span + "</span><span>" + (u.bonusToday ? "+" + fmt(u.bonusToday) + " Coins" : '<span class="ad-muted">none</span>') + "</span></div>" +
+        (starter ? '<div class="r"><span>Starter Coins (once)</span><span>' + fmt(starter.used) + " of " + fmt(starter.tokens) + " used" +
+          (starter.expiresAt ? ' <span class="ad-muted">· valid until ' + when(starter.expiresAt) + "</span>" : "") + "</span></div>" : "") +
         '<div class="r"><span>Top-up Coins left</span><span>' + (usage.topupLeft ? fmt(usage.topupLeft) : '<span class="ad-muted">none</span>') + "</span></div>" +
-        '<div class="r"><span>Available ' + span + "</span><b>" + tokens(u.dailyLimit) + "</b></div>" +
-        '<div class="r"><span>Used ' + span + "</span><span>" + fmt(u.usedToday) + " Coins</span></div>" +
+        (u.coins
+          ? '<div class="r"><span>Coins left</span><b>' + (u.coins.total == null ? "Unlimited" : fmt(Math.max(0, u.coins.left)) + " Coins") + "</b></div>" +
+            '<div class="r"><span>Coins used</span><span>' + fmt(u.coins.used) + (u.coins.total == null ? "" : " of " + fmt(u.coins.total)) +
+              ' <span class="ad-muted">· ' + esc(scopeText(u.coins)) + "</span></span></div>"
+          : '<div class="r"><span>Available ' + span + "</span><b>" + tokens(u.dailyLimit) + "</b></div>" +
+            '<div class="r"><span>Used ' + span + "</span><span>" + fmt(u.usedToday) + " Coins</span></div>") +
         (u.debt ? '<div class="r"><span>Owed after the last request</span><span><b style="color:var(--amber, #f5b74a)">' + fmt(u.debt) + " Coins</b> <button class=\"btn btn-ghost btn-sm\" data-debt-clear>Forgive</button></span></div>" : "") + "</div>" +
         '<div class="ad-inline" style="margin-top:12px"><input class="input" type="number" min="0" step="1" data-limit placeholder="' + (monthly ? "Custom Coins per billing period, e.g. 5000" : "Custom Coins per day, e.g. 50") + '"><button class="btn" data-limit-save>Set allowance</button>' +
         (u.dailyLimitOverride != null ? '<button class="btn btn-ghost" data-limit-clear>Use plan default</button>' : "") + "</div></div>" +
@@ -2700,7 +2857,21 @@
     var openU = t.closest("[data-open-user]"); if (openU) { e.preventDefault(); return openUser(openU.dataset.openUser); }
     var st = t.closest("[data-status]"); if (st) { state.users.status = st.dataset.status; state.users.page = 1; return loadUsers(); }
     var gs = t.closest("[data-goto-status]"); if (gs) { state.users.status = gs.dataset.gotoStatus; state.users.page = 1; return go("users"); }
-    var rg = t.closest("[data-range] button"); if (rg) { state.days = Number(rg.dataset.days); return loadCharts(); }
+    var rk = t.closest("[data-range-key]");
+    if (rk) {
+      if (rk.dataset.rangeKey === "custom") {
+        var host = rk.closest("[data-range-picker]"), box = $(".ad-range-custom", host);
+        box.hidden = false; var start = $("[data-range-start]", host); if (start) start.focus();
+        return;
+      }
+      return setRange({ key: rk.dataset.rangeKey });
+    }
+    var ra = t.closest("[data-range-apply]");
+    if (ra) {
+      var ph = ra.closest("[data-range-picker]"), a = $("[data-range-start]", ph).value, b = $("[data-range-end]", ph).value;
+      if (!a || !b) return toast("Pick both dates.", true);
+      return setRange({ key: "custom", start: a <= b ? a : b, end: a <= b ? b : a });
+    }
     if (t.closest("[data-refresh]")) return loadDashboard();
     if (t.matches("[data-prev]") && state.users.page > 1) { state.users.page--; return loadUsers(); }
     if (t.matches("[data-next]") && state.users.page < state.users.pages) { state.users.page++; return loadUsers(); }
@@ -2827,8 +2998,6 @@
     if (t.closest("[data-balance-refresh]")) return loadBalance(true, t.closest("[data-balance-refresh]"));
 
     // Insights / Ads / Settings
-    var ir = t.closest("[data-ins-range] button"); if (ir) { state.insDays = Number(ir.dataset.days); return loadInsights(); }
-    var ar = t.closest("[data-ads-range] button"); if (ar) { state.adsDays = Number(ar.dataset.days); return loadAds(); }
     var jump = t.closest("[data-nav-jump]"); if (jump) return go(jump.dataset.navJump);
     if (t.closest("[data-gh-refresh]")) {
       return run(t.closest("[data-gh-refresh]"), A.githubRefresh(), "Download counts refreshed", "Refreshing").then(renderGithub);
