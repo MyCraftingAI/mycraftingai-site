@@ -44,9 +44,15 @@
     return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
 
+  /** On-page size in CSS pixels: sharp 2x files (1456x180, 600x500) show at the standard size. */
+  function shown(banner) {
+    var w = banner.width || 0, h = banner.height || 0, sharp = w > 900 || h > 300;
+    return { w: sharp ? Math.round(w / 2) : w, h: sharp ? Math.round(h / 2) : h };
+  }
+
   /** The picture or video inside the banner link. */
   function media(banner) {
-    var size = ' width="' + (banner.width || "") + '" height="' + (banner.height || "") + '"';
+    var d = shown(banner), size = d.w ? ' width="' + d.w + '" height="' + d.h + '"' : "";
     if (banner.media !== "video") {
       return '<img src="' + esc(banner.image) + '" alt="' + esc(banner.title) + '"' + size + ' loading="lazy" decoding="async">';
     }
@@ -103,14 +109,16 @@
     box.classList.remove("ad-house", "ad-live");
     box.classList.add("ad-sponsor");
     var href = opts.preview ? "#" : banner.href, video = banner.media === "video";
+    var d = shown(banner);
     box.innerHTML =
-      '<span class="ad-label">Sponsored</span>' +
       '<div class="sp-banner">' +
+      '<div class="sp-unit"' + (d.w ? ' style="width:' + d.w + 'px"' : "") + '>' +
+      '<span class="ad-label">Sponsored</span>' +
       '<div class="sp-media' + (video ? " is-video" : "") + '">' +
       '<a class="sp-img" href="' + esc(href) + '" target="_blank" rel="sponsored noopener" title="' + esc(banner.title) + '">' +
       media(banner) + "</a>" +
       (video ? '<button type="button" class="sp-play" data-sp-play aria-label="Pause video"><i></i></button>' : "") +
-      "</div>" +
+      "</div></div>" +
       (banner.serverIp
         ? '<div class="sp-meta"><span>Server IP</span><span class="sp-ip"><span>' + esc(banner.serverIp) +
           '</span><button type="button" data-copy-ip>Copy IP</button></span></div>'

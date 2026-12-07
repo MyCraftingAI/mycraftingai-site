@@ -638,7 +638,9 @@
           product: function () { return request("POST", "/v1/admin/sponsors/product"); },
           /** One of our own campaigns: {placement, days (0 = no end), banner, title, url, serverIp, note}. */
           create: function (body) { return request("POST", "/v1/admin/sponsors", body); },
-          stats: function (id, range) { return request("GET", "/v1/admin/sponsors/" + encodeURIComponent(id) + "/stats?range=" + encodeURIComponent(range || "30d")); }
+          stats: function (id, range) { return request("GET", "/v1/admin/sponsors/" + encodeURIComponent(id) + "/stats?range=" + encodeURIComponent(range || "30d")); },
+          /** Unique ad viewers, ad page views, sponsor impressions, clicks and downloads for a range. */
+          audience: function (range) { return request("GET", "/v1/admin/sponsors/audience?range=" + encodeURIComponent(range || "30d")); }
         },
         learning: {
           overview: function () { return request("GET", "/v1/admin/repair-learning"); },

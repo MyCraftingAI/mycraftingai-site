@@ -6,6 +6,8 @@
  *   - "New campaign" adds one of our own ads: free, live at once, optionally with no end
  *     date, rotating fairly with paid sponsors and counting the same numbers.
  *   - "Stats" opens a chart per campaign (hour by hour for Today, else per day).
+ *   - "Audience" at the top: unique ad viewers, ad page views, sponsor impressions, clicks
+ *     and downloads, with a chart and a summary to copy for advertisers.
  *   - Edits the switches and prices (live settings sponsors_enabled, sponsor_review,
  *     sponsor_video, sponsor_early_slots, sponsor_price_<placement>_<days>).
  *
@@ -19,7 +21,7 @@
   function kit() { return MCA.adminKit; }
   function money(c) { return "$" + (Number(c || 0) / 100).toFixed(2); }
 
-  var st = { status: "", data: null, open: {}, ranges: {}, draft: null, newOpen: false };
+  var st = { status: "", data: null, open: {}, ranges: {}, draft: null, newOpen: false, audRange: "30d", aud: null };
   var CHIPS = [["", "All"], ["running", "Running now"], ["house", "Our own"], ["pending_review", "In review"],
                ["active", "Active"], ["paused", "Paused"], ["awaiting_payment", "Unpaid"], ["expired", "Expired"],
                ["rejected", "Rejected"], ["refunded", "Refunded"], ["removed", "Removed"]];
@@ -59,6 +61,84 @@
       ? '<video muted loop playsinline preload="metadata" data-sp-hover' + size + style + '><source src="' + esc(src) + '"' +
         (type ? ' type="' + esc(type) + '"' : "") + "></video>"
       : '<img src="' + esc(src) + '" alt=""' + size + style + ' loading="lazy">';
+  }
+
+  /* ---------------------------------------------------------------- audience */
+  var AUD_RANGES = [["today", "Today"], ["7d", "7 days"], ["30d", "30 days"], ["month", "This month"], ["all", "All time"]];
+
+  function dayText(iso) {
+    return iso ? new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
+  }
+
+  function audTile(label, value, sub, strong) {
+    return '<div class="sp-aud-tile' + (strong ? " strong" : "") + '"><small>' + esc(label) + "</small><b>" + esc(value) + "</b>" +
+      (sub ? "<span>" + esc(sub) + "</span>" : "") + "</div>";
+  }
+
+  /** The text to paste into an email or media kit (last 30 days, honest numbers only). */
+  function audSummary(a) {
+    var h = a.headline["30d"], n = kit().num, names = a.placementNames || {};
+    var since = a.viewersSince && (Date.now() - new Date(a.viewersSince + "T00:00:00Z")) < 30 * 86400000
+      ? " (unique viewers counted since " + dayText(a.viewersSince) + ")" : "";
+    var lines = [
+      "MyCraftingAI audience, last 30 days" + since + ":",
+      "- " + n(h.viewers) + " people saw our ad places, across " + n(h.views) + " page views (about " + n(Math.round(h.avgViews)) + " a day).",
+      "- " + (names.download || "Download page") + ": " + n(h.placements.download.views) + " views; " +
+        (names.rewarded || "15-second reward screen") + ": " + n(h.placements.rewarded.views) + " views.",
+      "- " + n(h.downloads) + " downloads of the app started."
+    ];
+    if (h.impressions) lines.push("- Sponsor banners: " + n(h.impressions) + " viewable impressions (at least half on screen for a second), " +
+      h.ctr.toFixed(2) + "% click rate.");
+    lines.push("Our audience: people who build Minecraft mods on Windows. Self-serve banners: https://mycraftingai.com/advertise.html");
+    return lines.join("\n");
+  }
+
+  function renderAudience(a) {
+    var host = $("[data-sp-aud]");
+    if (!host) return;
+    st.aud = a;
+    var t = a.totals, h = a.headline, n = kit().num, one = a.granularity === "hour";
+    var perDay = one ? "" : "about " + n(Math.round(t.views / Math.max(1, a.buckets.length))) + " a day";
+    var placeRows = ["download", "rewarded"].map(function (p) {
+      var x = h["30d"].placements[p], share = h["30d"].views ? Math.round(x.views / h["30d"].views * 100) : 0;
+      return '<div class="sp-aud-place"><span>' + esc((a.placementNames || {})[p] || p) + "</span>" +
+        '<span class="bar"><i style="width:' + share + '%"></i></span>' +
+        "<b>" + n(x.views) + "</b><em>views</em><b>" + n(x.viewers) + "</b><em>viewers</em></div>";
+    }).join("");
+    var since = a.viewersSince ? "Unique viewers are counted since " + dayText(a.viewersSince) + ", estimated from hashed network addresses (no list of visitors is kept). " : "Unique viewers are counted from the first page view after this update. ";
+    host.innerHTML =
+      '<div class="ad-inline" style="justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">' +
+      '<div><h3>Audience</h3><p class="ad-sub" style="margin:2px 0 0">People who saw our ad places (download page and 15-second reward screen). Use these numbers when you talk to advertisers.</p></div>' +
+      '<div class="ad-inline" style="gap:8px;flex-wrap:wrap"><div class="ad-seg" role="group" aria-label="Audience range">' + AUD_RANGES.map(function (r) {
+        return '<button type="button" data-aud-range="' + r[0] + '"' + (r[0] === st.audRange ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + r[1] + "</button>";
+      }).join("") + '</div><button type="button" class="btn btn-ghost btn-sm" data-aud-copy>Copy summary for advertisers</button></div></div>' +
+      '<div class="sp-aud-tiles">' +
+      audTile("Unique ad viewers", n(t.viewers), "today " + n(h.today.viewers) + " · 7 days " + n(h["7d"].viewers) + " · this month " + n(h.month.viewers), true) +
+      audTile("Ad page views", n(t.views), perDay || "today, hour by hour") +
+      audTile("Sponsor impressions", n(t.impressions), a.liveCampaigns + " campaign" + (a.liveCampaigns === 1 ? "" : "s") + " running now") +
+      audTile("Clicks", n(t.clicks), t.ctr.toFixed(2) + "% click rate") +
+      audTile("Downloads started", n(t.downloads), "from the download page") +
+      "</div>" +
+      '<div class="sp-aud-body"><div><div class="ad-muted" style="font-size:12.5px" data-aud-sub></div>' +
+      '<div class="ad-chart" data-aud-chart></div>' +
+      '<div class="sp-legend"><span><i style="background:#4f63f5"></i>Ad page views</span><span><i style="background:#3dd68c;height:3px"></i>Unique viewers</span></div></div>' +
+      '<div class="sp-aud-side"><small>Last 30 days by place</small>' + placeRows +
+      '<p class="ad-muted" style="font-size:12px;margin:12px 0 0">' + esc(since) + "Impressions count once a banner is at least half on screen for a second while the visitor is looking.</p></div></div>";
+    var rows = kit().bucketDays(a.buckets, ["viewers"]), monthly = rows.length && rows[0].month;
+    $("[data-aud-sub]", host).textContent = "Per " + kit().per(a.granularity, monthly) + " (UTC) · " + kit().periodLine(a.period) +
+      (monthly ? " · viewers per month are the busiest day's" : "");
+    kit().chart($("[data-aud-chart]", host), rows, "views", "viewers", function (d) {
+      return "<b>" + d.day + "</b><br>" + n(d.views) + " ad page views · " + n(d.viewers) + (d.month ? " viewers on the busiest day" : " unique viewers") +
+        "<br>" + n(d.impressions) + " sponsor impressions · " + n(d.clicks) + " clicks<br>" + n(d.downloads) + " downloads started";
+    }, "#4f63f5", "#3dd68c");
+  }
+
+  function loadAudience() {
+    var key = st.audRange;
+    return S.audience(key).then(function (a) { if (key === st.audRange) renderAudience(a); }, function (e) {
+      var host = $("[data-sp-aud]");
+      if (host) host.innerHTML = '<h3>Audience</h3><p class="ad-sub">' + esc(kit().errText(e)) + "</p>";
+    });
   }
 
   /* ---------------------------------------------------------------- settings */
@@ -327,6 +407,7 @@
   }
 
   function load(quiet) {
+    loadAudience();
     return S.list(st.status).then(render, function (e) { if (!quiet) kit().toast((e && e.message) || "Couldn't load sponsors.", true); });
   }
 
@@ -347,6 +428,23 @@
   }
 
   document.addEventListener("click", function (e) {
+    var ar = e.target.closest("[data-aud-range]");
+    if (ar) {
+      st.audRange = ar.getAttribute("data-aud-range");
+      $$("[data-aud-range]").forEach(function (b) { var on = b === ar; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+      loadAudience();
+      return;
+    }
+    var cp = e.target.closest("[data-aud-copy]");
+    if (cp && st.aud) {
+      var text = audSummary(st.aud);
+      (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () {
+        kit().toast("Summary copied. Paste it into your email or media kit.");
+      }, function () {
+        kit().ask({ title: "Summary for advertisers", fields: [{ name: "text", label: "Copy this text", type: "textarea", value: text }], ok: "Done" });
+      });
+      return;
+    }
     var chip = e.target.closest("[data-sp-chip]");
     if (chip) { st.status = chip.getAttribute("data-sp-chip"); load(); return; }
     if (e.target.closest("[data-sp-refresh]")) { load(); return; }

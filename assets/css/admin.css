@@ -465,3 +465,23 @@ body[data-page="admin"] { background: var(--ground); }
 .sp-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
 @media (max-width: 1100px) { .sp-new-grid { grid-template-columns: 1fr; } .sp-new-preview { position: static; } }
 @media (max-width: 620px) { .sp-new-two { grid-template-columns: 1fr; } .sp-thumb { max-width: 100%; } }
+
+/* Sponsors: audience */
+.sp-aud-tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 16px; }
+.sp-aud-tile { padding: 12px 14px; border: 1px solid var(--rim); border-radius: 11px; background: rgba(255,255,255,.02); min-width: 0; }
+.sp-aud-tile small { display: block; color: var(--muted); font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .07em; }
+.sp-aud-tile b { display: block; margin-top: 6px; font: 700 24px var(--display); font-variant-numeric: tabular-nums; }
+.sp-aud-tile span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.sp-aud-tile.strong { border-color: rgba(79,99,245,.45); background: rgba(79,99,245,.08); }
+.sp-aud-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 22px; margin-top: 18px; align-items: start; }
+.sp-aud-side { padding: 14px; border: 1px solid var(--rim); border-radius: 11px; }
+.sp-aud-side small { display: block; margin-bottom: 10px; color: var(--muted); font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .07em; }
+.sp-aud-place { display: grid; grid-template-columns: auto auto auto auto 1fr; gap: 5px 6px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.sp-aud-place > span:first-child { grid-column: 1 / -1; font-weight: 600; }
+.sp-aud-place:first-of-type { border-top: 0; }
+.sp-aud-place .bar { grid-column: 1 / -1; order: 9; height: 5px; border-radius: 3px; background: var(--rim); overflow: hidden; }
+.sp-aud-place .bar i { display: block; height: 100%; background: var(--accent); }
+.sp-aud-place b { font-variant-numeric: tabular-nums; }
+.sp-aud-place em { font-style: normal; color: var(--muted); font-size: 12px; margin-right: 6px; }
+@media (max-width: 1200px) { .sp-aud-tiles { grid-template-columns: repeat(3, 1fr); } .sp-aud-body { grid-template-columns: 1fr; } }
+@media (max-width: 620px) { .sp-aud-tiles { grid-template-columns: repeat(2, 1fr); } }

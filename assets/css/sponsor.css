@@ -1,9 +1,13 @@
 /* Sponsorships: the /advertise page, the advertiser dashboard and sponsor banners on get/unlock. */
 
 /* -- banners shown to visitors ---------------------------------------------------------- */
-.sp-banner { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.sp-banner a.sp-img { display: block; max-width: 100%; line-height: 0; border-radius: 8px; overflow: hidden; outline-offset: 3px; }
-.sp-banner img, .sp-banner video { display: block; max-width: 100%; height: auto; }
+.sp-banner { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.sp-unit { max-width: 100%; }
+.sp-unit .ad-label { position: static; display: flex; align-items: center; gap: 8px; margin: 0 0 7px; }
+.sp-unit .ad-label::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--rim), transparent); }
+.sp-banner a.sp-img { display: block; max-width: 100%; line-height: 0; border-radius: 10px; overflow: hidden; outline-offset: 3px; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 10px 28px -14px rgba(0,0,0,.7); transition: box-shadow .2s; }
+.sp-banner a.sp-img:hover { box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 12px 30px -14px rgba(0,0,0,.75); }
+.sp-banner img, .sp-banner video { display: block; width: 100%; max-width: 100%; height: auto; }
 .sp-media { position: relative; max-width: 100%; }
 .sp-media.is-video .sp-img { background: #000; }
 .sp-play { position: absolute; right: 6px; bottom: 6px; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid rgba(255,255,255,.22); border-radius: 7px; background: rgba(10,10,14,.72); color: #fff; cursor: pointer; opacity: .75; transition: opacity .15s, border-color .15s; }
@@ -17,7 +21,8 @@
 .sp-ip button { height: 24px; padding: 0 9px; border-radius: 6px; border: 1px solid var(--rim); background: var(--raised); color: var(--text); font: 600 11.5px var(--mono); cursor: pointer; }
 .sp-ip button:hover { border-color: var(--edge); }
 .sp-ip button.done { color: var(--mint); border-color: rgba(61,214,140,.4); }
-.ad-box.ad-sponsor { border-style: solid; border-color: var(--rim); background: transparent; }
+/* A sponsor banner carries its own design: no card around it, just the label and a thin rim. */
+.ad-box.ad-sponsor { min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
 .unlock-sponsor { margin: 22px auto 0; max-width: 760px; }
 
 /* -- /advertise ------------------------------------------------------------------------- */
