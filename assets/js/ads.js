@@ -59,8 +59,20 @@
 
   /** Fill every [data-ad-slot="name"] on the page. */
   function display() {
-    var boxes = document.querySelectorAll("[data-ad-slot]");
-    Array.prototype.forEach.call(boxes, function (box) {
+    var boxes = Array.prototype.slice.call(document.querySelectorAll("[data-ad-slot]"));
+    // Direct sponsorships (sponsors.js) come first; the places they leave get the normal ads.
+    var place = document.body.getAttribute("data-sponsor-place");
+    if (place && window.MCA && window.MCA.sponsor) {
+      var sponsorable = boxes.filter(function (b) { return b.hasAttribute("data-sponsor-shape"); });
+      var rest = boxes.filter(function (b) { return !b.hasAttribute("data-sponsor-shape"); });
+      window.MCA.sponsor.fill(place, sponsorable).then(function (left) { fillAds(rest.concat(left)); });
+      return;
+    }
+    fillAds(boxes);
+  }
+
+  function fillAds(boxes) {
+    boxes.forEach(function (box) {
       var slot = (cfg.slots || {})[box.getAttribute("data-ad-slot")] || "";
       if (!client || !/^\d{6,20}$/.test(slot)) { house(box); return; }
       loadAdsense();

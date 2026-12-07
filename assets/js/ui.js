@@ -57,7 +57,7 @@
     if (!host) return;
     host.className = "site-footer";
     var contact = '<a href="about.html">About</a><a href="contact.html#sales">Contact sales</a>' +
-      '<a href="contact.html#support">Support</a>';
+      '<a href="contact.html#support">Support</a><a href="advertise.html">Advertise</a>';
     host.innerHTML =
       '<div class="wrap"><div class="footer-grid">' +
       '<div><a class="brand" href="index.html">' + LOGO + "MyCraftingAI</a>" +

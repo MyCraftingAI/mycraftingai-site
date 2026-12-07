@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Advertise on MyCraftingAI - Sponsor banners for Minecraft servers and mods</title>
+  <meta name="description" content="Put your Minecraft server, mod or tool in front of mod makers. Self-serve banners on the MyCraftingAI download page and rewarded screen, with live stats.">
+  <link rel="canonical" href="https://mycraftingai.com/advertise.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Advertise on MyCraftingAI">
+  <meta property="og:description" content="Self-serve sponsor banners for Minecraft servers, mods, games and tools.">
+  <meta property="og:url" content="https://mycraftingai.com/advertise.html">
+  <meta property="og:image" content="https://mycraftingai.com/assets/img/texture-studio.png">
+  <meta name="theme-color" content="#0a0a0e">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261201">
+  <link rel="stylesheet" href="assets/css/sponsor.css?v=20261207">
+</head>
+<body data-page="advertise">
+  <header data-site-header></header>
+
+  <main>
+    <!-- Buying a sponsorship -->
+    <div data-view="buy">
+      <section class="page-hero">
+        <div class="wrap">
+          <span class="eyebrow">Advertise</span>
+          <h1>Put your server or mod in front of Minecraft creators.</h1>
+          <p class="lede">Your banner shows on the MyCraftingAI download page, on the 15-second rewarded screen, or both. Pay once, go live, and watch impressions, clicks and IP copies on your own dashboard.</p>
+          <div style="margin-top:18px" data-bonus-badge hidden>
+            <span class="adv-badge"><i></i>Early Access 2x Duration Bonus (First 5 Advertisers) <span data-bonus-left></span></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" style="padding-top:20px">
+        <div class="wrap">
+          <div class="notice" data-buy-notice role="status" style="margin-bottom:16px"></div>
+          <div class="card adv-closed" data-closed hidden>
+            <h3>Sponsorships are closed right now</h3>
+            <p style="color:var(--muted);margin-top:8px">Please check back soon, or write to <a href="mailto:contact@mycraftingai.com?subject=Sponsorship">contact@mycraftingai.com</a>.</p>
+          </div>
+
+          <div class="adv-grid" data-buy hidden>
+            <form class="adv-main" data-buy-form novalidate>
+              <div class="adv-step">
+                <h2><span class="n">1</span>Where your banner shows</h2>
+                <p class="sub">Banners rotate fairly with other sponsors in the same place.</p>
+                <div class="adv-options place" role="radiogroup" aria-label="Placement" data-places></div>
+              </div>
+
+              <div class="adv-step">
+                <h2><span class="n">2</span>How long</h2>
+                <p class="sub" data-days-sub>The clock starts when your banner goes live.</p>
+                <div class="adv-options days" role="radiogroup" aria-label="Duration" data-days></div>
+              </div>
+
+              <div class="adv-step">
+                <h2><span class="n">3</span>Your banner</h2>
+                <p class="sub">PNG, JPG, WebP or GIF, at most 2 MB, in one of these exact sizes. Wide banners show at the top and bottom of the page, rectangles at the side.</p>
+                <label class="adv-drop" data-drop>
+                  <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden data-file>
+                  <b data-drop-title>Choose an image or drop it here</b>
+                  <span data-drop-text>We check the size and scan the file before it can be used.</span>
+                  <span class="bar"><i data-drop-bar></i></span>
+                </label>
+                <div class="adv-sizes" data-sizes></div>
+                <div class="field"><div class="err" data-err="banner"></div></div>
+              </div>
+
+              <div class="adv-step">
+                <h2><span class="n">4</span>Details</h2>
+                <div class="adv-form" style="margin-top:14px">
+                  <div class="field">
+                    <label for="adv-title">Name shown with the banner</label>
+                    <input class="input" id="adv-title" name="title" maxlength="60" required placeholder="e.g. Skyreach SMP">
+                    <div class="err" data-err="title"></div>
+                  </div>
+                  <div class="field">
+                    <label for="adv-url">Link (https)</label>
+                    <input class="input" id="adv-url" name="url" type="url" maxlength="500" required placeholder="https://your-server.com">
+                    <div class="err" data-err="url"></div>
+                  </div>
+                  <div class="row2">
+                    <div class="field">
+                      <label for="adv-ip">Minecraft server IP <span style="color:var(--dim)">optional</span></label>
+                      <input class="input" id="adv-ip" name="serverIp" maxlength="100" placeholder="play.example.net" autocomplete="off" spellcheck="false">
+                      <div class="err" data-err="serverIp"></div>
+                      <p class="hint">Players get a "Copy IP" button under your banner.</p>
+                    </div>
+                    <div class="field">
+                      <label for="adv-email">Your email</label>
+                      <input class="input" id="adv-email" name="email" type="email" maxlength="254" required autocomplete="email">
+                      <div class="err" data-err="email"></div>
+                      <p class="hint">Your receipt and dashboard link go here.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="adv-step adv-policy">
+                <h2><span class="n">5</span>Content policy</h2>
+                <ul style="margin-top:12px">
+                  <li class="ok"><b>Allowed:</b> Minecraft servers, mods, modpacks, games, software tools and communities.</li>
+                  <li class="no"><b>Not allowed:</b> malware, phishing, NSFW content, gambling, cracked software, fake or deceptive downloads, and anything that breaks Minecraft's or Mojang's rules.</li>
+                </ul>
+                <p style="margin-top:10px">We may pause or reject a banner that breaks these rules. Read the full <a href="terms.html#sponsorships">sponsorship terms</a>.</p>
+                <label class="check" style="margin-top:14px">
+                  <input type="checkbox" name="agree" data-agree>
+                  <span>My banner and link follow this policy and the sponsorship terms.</span>
+                </label>
+                <div class="field"><div class="err" data-err="agree"></div></div>
+              </div>
+            </form>
+
+            <aside class="adv-side">
+              <div class="card adv-sum">
+                <h3 style="margin-bottom:8px">Your sponsorship</h3>
+                <div class="row"><span>Placement</span><span data-sum-place>-</span></div>
+                <div class="row"><span>Paid duration</span><span data-sum-base>-</span></div>
+                <div class="row" data-sum-bonus-row hidden><span>Early Access bonus</span><span class="plus" data-sum-bonus>-</span></div>
+                <div class="row"><span>Total time live</span><span data-sum-total>-</span></div>
+                <div class="row total"><span>Price</span><span data-sum-price>-</span></div>
+                <button class="btn btn-primary btn-block btn-lg" type="button" data-pay style="margin-top:14px">Continue to payment</button>
+                <p class="hint" style="margin-top:10px;font-size:13px;color:var(--dim)" data-review-note>One-time payment through Dodo Payments. No subscription.</p>
+              </div>
+              <div class="adv-preview">
+                <h3>Live preview</h3>
+                <div class="ad-box" data-preview><div class="empty">Your banner appears here once uploaded.</div></div>
+              </div>
+              <p style="font-size:13.5px;color:var(--muted)">Already a sponsor? <a href="#" data-lost>Email me my dashboard link</a></p>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Lost link -->
+    <div data-view="lost" hidden>
+      <section class="section">
+        <div class="wrap" style="max-width:520px">
+          <div class="card">
+            <h3>Get your dashboard link</h3>
+            <p style="color:var(--muted);margin-top:8px">Enter the email you paid with. If it has sponsorships, we'll send the links to it.</p>
+            <form class="form" data-lost-form novalidate style="margin-top:18px">
+              <div class="notice" data-lost-notice role="status"></div>
+              <div class="field">
+                <label for="lost-email">Email</label>
+                <input class="input" id="lost-email" name="email" type="email" maxlength="254" autocomplete="email" required>
+              </div>
+              <button class="btn btn-primary btn-block" type="submit">Send the link</button>
+              <a href="advertise.html" style="font-size:14px">Back</a>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Advertiser dashboard (#c=<campaign>&t=<token>) -->
+    <div data-view="dash" hidden>
+      <section class="page-hero" style="padding-bottom:10px">
+        <div class="wrap">
+          <span class="eyebrow">Your sponsorship</span>
+          <div class="dash-head">
+            <h1 data-d-title style="font-size:clamp(28px,4vw,40px)">Loading&hellip;</h1>
+            <span class="dash-status" data-d-status><i></i><span></span></span>
+          </div>
+          <p class="lede" data-d-line></p>
+        </div>
+      </section>
+      <section class="section" style="padding-top:10px">
+        <div class="wrap">
+          <div class="notice" data-d-notice role="status" style="margin-bottom:16px"></div>
+          <div class="dash-stats">
+            <div class="dash-stat"><span>Impressions</span><b data-d="impressions">0</b></div>
+            <div class="dash-stat"><span>Clicks</span><b data-d="clicks">0</b></div>
+            <div class="dash-stat"><span>Click rate</span><b data-d="ctr">0%</b></div>
+            <div class="dash-stat"><span>IP copies</span><b data-d="ipCopies">0</b></div>
+            <div class="dash-stat"><span>Time left</span><b data-d="left">-</b></div>
+          </div>
+          <div class="adv-grid" style="margin-top:22px">
+            <div class="adv-step">
+              <h2>Edit your banner</h2>
+              <p class="sub">Changes show right away. We look over every change; a banner that breaks the content policy is paused.</p>
+              <form class="adv-form" data-edit-form novalidate>
+                <label class="adv-drop" data-edit-drop style="min-height:90px">
+                  <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden data-edit-file>
+                  <b data-edit-drop-title>Replace the image (optional)</b>
+                  <span data-edit-drop-text>Same sizes as before: 728x90, 1456x180, 300x250 or 600x500.</span>
+                  <span class="bar"><i data-edit-bar></i></span>
+                </label>
+                <div class="field">
+                  <label for="d-title">Name</label>
+                  <input class="input" id="d-title" name="title" maxlength="60">
+                </div>
+                <div class="field">
+                  <label for="d-url">Link (https)</label>
+                  <input class="input" id="d-url" name="url" type="url" maxlength="500">
+                </div>
+                <div class="field">
+                  <label for="d-ip">Minecraft server IP <span style="color:var(--dim)">optional</span></label>
+                  <input class="input" id="d-ip" name="serverIp" maxlength="100" autocomplete="off" spellcheck="false">
+                </div>
+                <button class="btn btn-primary" type="submit">Save changes</button>
+              </form>
+            </div>
+            <aside class="adv-side">
+              <div class="adv-preview">
+                <h3>Your banner</h3>
+                <div class="ad-box" data-d-preview></div>
+              </div>
+              <div class="card adv-sum">
+                <div class="row"><span>Placement</span><span data-d="placementName">-</span></div>
+                <div class="row"><span>Duration</span><span data-d="duration">-</span></div>
+                <div class="row"><span>Started</span><span data-d="startsAt">-</span></div>
+                <div class="row"><span>Ends</span><span data-d="expiresAt">-</span></div>
+                <div class="row"><span>Paid</span><span data-d="price">-</span></div>
+              </div>
+              <p style="font-size:13px;color:var(--dim)">Keep this page's link private: anyone with it can edit your banner. Questions? <a href="mailto:contact@mycraftingai.com?subject=Sponsorship">contact@mycraftingai.com</a></p>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer data-site-footer></footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/plans.js?v=20261204"></script>
+  <script src="assets/js/api.js?v=20261207a"></script>
+  <script src="assets/js/ui.js?v=20261207"></script>
+  <script src="assets/js/sponsors.js?v=20261207a"></script>
+  <script src="assets/js/advertise.js?v=20261207"></script>
+</body>
+</html>

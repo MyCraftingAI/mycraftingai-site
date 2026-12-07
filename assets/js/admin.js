@@ -37,7 +37,7 @@
   };
 
   var state = {
-    view: "dashboard", me: null, days: 30, senders: [],
+    view: "dashboard", me: null, days: 30, senders: [], userRange: "30d",
     users: { page: 1, pages: 1, query: "", plan: "", status: "", sort: "new", rows: [] },
     selected: {}, ev: { page: 1, pages: 1, action: "" },
     msg: { mode: "direct" }, user: null, tab: "overview", range: savedRange(), period: null
@@ -120,6 +120,28 @@
     });
     return out;
   }
+
+  /** A chart bucket in words: "7 Dec 2026 · 13:00–14:00 UTC" (hour) or "Mon 7 Dec 2026" (day). */
+  function bucketLabel(key, month) {
+    if (month || !key) return key;
+    var hour = /^(\d{4}-\d{2}-\d{2})T(\d{2}):00$/.exec(key);
+    var d = new Date((hour ? hour[1] : key) + "T00:00:00Z");
+    if (isNaN(d)) return key;
+    if (hour) {
+      var h = Number(hour[2]), pad = function (n) { return (n < 10 ? "0" : "") + n + ":00"; };
+      return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) + " · " + pad(h) + "–" + pad((h + 1) % 24) + " UTC";
+    }
+    return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  }
+  /** Short axis tick: "13:00", "7 Dec" or "Dec 2026". */
+  function axisLabel(row) {
+    if (row.month) return row.day;
+    var hour = /T(\d{2}):00$/.exec(row.day || "");
+    if (hour) return hour[1] + ":00";
+    var d = new Date(row.day + "T00:00:00Z");
+    return isNaN(d) ? row.day : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  }
+  function per(granularity, monthly) { return granularity === "hour" ? "hour" : monthly ? "month" : "day"; }
 
   /* -------------------------------------------------------------- helpers */
   function num(n) { return n == null ? "-" : Number(n).toLocaleString("en-US"); }
@@ -245,6 +267,7 @@
     if (view === "system") loadSystem();
     if (view === "community" && window.MCA.adminCommunity) window.MCA.adminCommunity.load();
     if (view === "learning" && window.MCA.adminLearning) window.MCA.adminLearning.load();
+    if (view === "sponsors" && window.MCA.adminSponsors) window.MCA.adminSponsors.load();
     window.scrollTo(0, 0);
   }
 
@@ -363,6 +386,8 @@
         kpi("Today / week / month", num(act.dau) + " / " + num(act.wau) + " / " + num(act.mau), "active app accounts (rolling)"),
         kpi("AI requests", num(ai), num(d.features.textures) + " from Texture Studio")
       ].join("");
+      var dlSub = $("[data-ins-dl-sub]");
+      if (dlSub) dlSub.textContent = "Download page views and installer downloads started, per " + per(d.granularity, d.days.length && d.days[0].month) + " (UTC)";
       chart($("[data-ins-dl]"), d.days, "downloads", "downloadViews", function (x) {
         return "<b>" + x.day + "</b><br>" + num(x.downloads) + " downloads · " + num(x.downloadViews) + " page views<br>" + num(x.signups) + " new accounts";
       }, "#3dd68c", "#8aa0ff");
@@ -452,6 +477,8 @@
         kpi("Daily limit reached", num(f.build.limit + f.textures.limit), "times someone wanted more", f.build.limit + f.textures.limit > 0)
       ].join("");
       d.daily.forEach(function (x) { x.granted = x.buildGranted + x.texturesGranted; });
+      var adsTitle = $("[data-ads-chart-title]");
+      if (adsTitle) adsTitle.textContent = "Unlocks per " + per(d.period && d.period.granularity, d.daily.length && d.daily[0].month);
       chart($("[data-ads-chart]"), d.daily, "granted", "requested", function (x) {
         return "<b>" + x.day + "</b><br>" + num(x.buildGranted) + " Build & Run · " + num(x.texturesGranted) + " Texture<br>" + num(x.requested) + " requested · " + num(x.pageViews) + " page views";
       });
@@ -913,8 +940,8 @@
   function loadCharts() {
     A.stats(rangeQuery()).then(function (s) {
       var days = bucketDays(s.days, ["aiUsers"]), monthly = days.length && days[0].month, label = s.period ? s.period.label : "";
-      $("[data-chart-tokens-sub]").textContent = "Coins charged for AI and requests per " + (monthly ? "month" : "day") + " (UTC) · " + label;
-      $("[data-chart-signups-sub]").textContent = "Accounts created per " + (monthly ? "month" : "day") + " · " + label;
+      $("[data-chart-tokens-sub]").textContent = "Coins charged for AI and requests per " + per(s.granularity, monthly) + " (UTC) · " + label;
+      $("[data-chart-signups-sub]").textContent = "Accounts created per " + per(s.granularity, monthly) + " (UTC) · " + label;
       chart($("[data-chart-tokens]"), days, "coins", "aiUsers", function (d) {
         return "<b>" + d.day + "</b><br>" + coinText(d.coins) + " Coins · " + num(d.requests) + " requests<br>" + num(d.aiUsers) + (d.month ? " users on the busiest day" : " users used AI");
       });
@@ -937,12 +964,20 @@
       var pts = days.map(function (d, i) { return (i * (bw + gap) + bw / 2).toFixed(1) + "," + (H - d[lineKey] / maxL * (H - 20) - 4).toFixed(1); });
       line = '<polyline points="' + pts.join(" ") + '" fill="none" stroke="' + (lineColor || "#3dd68c") + '" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>';
     }
+    // Ticks under the bars: every 3 hours for a day, else about six dates.
+    var hourly = n && /T\d{2}:00$/.test(days[0].day || ""), step = hourly ? 3 : Math.max(1, Math.ceil(n / 6)), ticks = "";
+    for (var t = 0; t < n; t += step) {
+      ticks += '<span style="left:' + ((t + .5) / n * 100).toFixed(2) + '%">' + esc(axisLabel(days[t])) + "</span>";
+    }
     host.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none">' +
-      '<line x1="0" y1="' + H + '" x2="' + W + '" y2="' + H + '" stroke="#262630" vector-effect="non-scaling-stroke"/>' + bars + line + "</svg><div class=\"tip\"></div>";
+      '<line x1="0" y1="' + H + '" x2="' + W + '" y2="' + H + '" stroke="#262630" vector-effect="non-scaling-stroke"/>' + bars + line + "</svg>" +
+      '<div class="axis">' + ticks + '</div><div class="tip"></div>';
     var svg = $("svg", host), tipEl = $(".tip", host);
     svg.addEventListener("mousemove", function (e) {
       var box = svg.getBoundingClientRect(), i = Math.min(n - 1, Math.max(0, Math.floor((e.clientX - box.left) / box.width * n)));
-      tipEl.innerHTML = tip(days[i]);
+      var row = {}; Object.keys(days[i]).forEach(function (k) { row[k] = days[i][k]; });
+      row.day = bucketLabel(days[i].day, days[i].month);
+      tipEl.innerHTML = tip(row);
       tipEl.style.left = ((i + .5) / n * box.width) + "px"; tipEl.style.top = "10px";
       tipEl.classList.add("show");
     });
@@ -1098,7 +1133,7 @@
   }
 
   /* --------------------------------------------------------- user panel */
-  var TABS = [["overview", "Overview"], ["ai", "AI & limits"], ["unlocks", "Unlocks"], ["plan", "Plan"], ["security", "Security"],
+  var TABS = [["overview", "Overview"], ["ai", "AI & limits"], ["unlocks", "Unlocks"], ["plan", "Plan"], ["purchases", "Purchases"], ["security", "Security"],
     ["messages", "Email"], ["notes", "Notes"], ["activity", "Activity"], ["danger", "Danger zone"]];
 
   function openUser(id, tab) {
@@ -1152,7 +1187,7 @@
 
   function renderTab(u, self) {
     var body = $("[data-tab-body]");
-    var html = ({ overview: tabOverview, ai: tabAi, unlocks: tabUnlocks, plan: tabPlan, security: tabSecurity, messages: tabMessages,
+    var html = ({ overview: tabOverview, ai: tabAi, unlocks: tabUnlocks, plan: tabPlan, purchases: tabPurchases, security: tabSecurity, messages: tabMessages,
       notes: tabNotes, activity: tabActivity, danger: tabDanger })[state.tab](u, self);
     body.innerHTML = html;
     body.scrollTop = 0;
@@ -1180,7 +1215,12 @@
       "<div><small>All-time Coins</small><b>" + fmt(u.allTime.tokens) + "</b></div>" +
       "<div><small>AI requests</small><b>" + num(u.allTime.requests) + "</b></div>" +
       "</div>" +
-      '<div class="ad-card" style="margin-top:14px"><h3>Last 30 days</h3><p class="ad-sub">Coins spent per day</p><div class="ad-chart" data-user-chart style="height:120px"></div></div>' +
+      '<div class="ad-card" style="margin-top:14px"><div class="ad-inline" style="justify-content:space-between;align-items:flex-start;gap:10px">' +
+        '<div><h3 data-user-chart-title>Coins spent</h3><p class="ad-sub" data-user-chart-sub style="margin:0">Loading…</p></div>' +
+        '<div class="ad-seg ad-range-seg" role="group" aria-label="Chart range">' + USER_RANGES.map(function (x) {
+          return '<button type="button" data-user-range="' + x[0] + '"' + (state.userRange === x[0] ? ' class="on"' : "") + ">" + x[1] + "</button>";
+        }).join("") + "</div></div>" +
+        '<div class="ad-chart" data-user-chart style="height:130px"></div></div>' +
       featureTable(u.featureUsage) +
       '<div class="ad-card"><div class="ad-inline" style="justify-content:space-between"><h3>Profile</h3><button class="btn btn-ghost btn-sm" data-edit-profile>Edit</button></div><div class="ad-rows">' +
         '<div class="r"><span>Username</span><b>' + esc(u.username) + "</b></div>" +
@@ -1201,16 +1241,74 @@
       (u.note ? '<div class="ad-card"><h3>Private note</h3><p style="white-space:pre-wrap;margin:8px 0 0;color:var(--muted)">' + esc(u.note) + "</p></div>" : "");
   }
 
+  var USER_RANGES = [["today", "Today"], ["7d", "7 days"], ["30d", "30 days"], ["month", "This month"], ["last_month", "Last month"],
+    ["year", "This year"], ["all", "All time"]];
+  /** The account's Coins chart for the range picked above it (hour by hour for Today). */
   function miniChart(u) {
     var host = $("[data-user-chart]"); if (!host) return;
-    var byDay = {}; (u.usageHistory || []).forEach(function (h) { byDay[h.day] = h; });
-    var days = [];
-    for (var i = 29; i >= 0; i--) {
-      var d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
-      var h = byDay[d] || {};
-      days.push({ day: d, coins: (h.billable || 0) / 1000, requests: h.requests || 0, cached: h.cached || 0 });
-    }
-    chart(host, days, "coins", null, function (d) { return "<b>" + d.day + "</b><br>" + coinText(d.coins) + " Coins · " + num(d.requests) + " requests"; });
+    var key = state.userRange || "30d", id = u.id;
+    A.userUsage(id, "range=" + key).then(function (r) {
+      if (!state.user || state.user.id !== id || state.tab !== "overview" || (state.userRange || "30d") !== key) return;
+      var rows = bucketDays(r.buckets.map(function (b) { return { day: b.day, coins: b.units / 1000, requests: b.requests }; }));
+      var monthly = rows.length && rows[0].month;
+      $("[data-user-chart-title]").textContent = coinText(r.totals.units / 1000) + " Coins · " + num(r.totals.requests) + " requests";
+      $("[data-user-chart-sub]").textContent = "Coins spent per " + per(r.granularity, monthly) + " (UTC) · " + periodLine(r.period);
+      chart(host, rows, "coins", "requests", function (d) { return "<b>" + d.day + "</b><br>" + coinText(d.coins) + " Coins · " + num(d.requests) + " requests"; });
+    }, function (e) { $("[data-user-chart-sub]").textContent = errText(e); });
+  }
+
+  /** Everything the account bought: subscriptions with every paid period, and Coin top-ups. */
+  function tabPurchases(u) {
+    var p = u.purchases || { subscriptions: [], topups: [] };
+    var subs = p.subscriptions || [], tops = (p.topups || []).filter(function (t) { return t.source === "purchase"; });
+    var given = (p.topups || []).filter(function (t) { return t.source !== "purchase"; });
+    var spent = tops.filter(function (t) { return t.status !== "refunded"; }).reduce(function (s, t) { return s + (t.priceCents || 0); }, 0);
+    var paidPeriods = subs.reduce(function (n, s) { return n + (s.periods || []).length; }, 0);
+    var amount = function (c, cur) { return c == null ? "-" : (cur && cur !== "USD" ? (c / 100).toFixed(2) + " " + esc(cur) : usd(c)); };
+    var stateTag = function (s) {
+      var key = s.status === "active" && s.cancelAtPeriodEnd ? "cancelling" : s.status;
+      return '<span class="ad-tag ' + (SUB_TAG[key] || "plan") + '">' + esc(SUB_LABEL[key] || key) + "</span>";
+    };
+    var head = '<div class="ad-mini">' +
+      "<div><small>Subscriptions</small><b>" + num(subs.length) + '</b><span class="ad-muted" style="font-size:12px">' +
+        num(subs.filter(function (s) { return s.status === "active" || s.status === "past_due"; }).length) + " running now</span></div>" +
+      "<div><small>Paid billing periods</small><b>" + num(paidPeriods) + "</b></div>" +
+      "<div><small>Top-ups bought</small><b>" + num(tops.length) + '</b><span class="ad-muted" style="font-size:12px">' + usd(spent) + " paid</span></div>" +
+      "<div><small>Given by admins</small><b>" + num(given.length) + "</b></div></div>";
+    var subsHtml = subs.length ? subs.map(function (s) {
+      var name = esc((s.plan || "").charAt(0).toUpperCase() + (s.plan || "").slice(1)) + (s.interval === "year" ? " · yearly" : " · monthly");
+      var ended = s.status === "cancelled" || s.status === "expired" || s.status === "failed";
+      var timeline =
+        '<div class="r"><span>Started</span><span>' + when(s.startedAt) + "</span></div>" +
+        (s.lastPaidAt ? '<div class="r"><span>Last payment</span><span>' + amount(s.lastPaidCents, "USD") + " · " + when(s.lastPaidAt) + "</span></div>" : "") +
+        '<div class="r"><span>Price per ' + (s.interval === "year" ? "year" : "month") + "</span><span>" + amount(s.amountCents, s.currency) + "</span></div>" +
+        (ended ? '<div class="r"><span>Ended</span><span>' + when(s.endsAt || s.updatedAt) + "</span></div>"
+          : s.cancelAtPeriodEnd ? '<div class="r"><span>Cancelled - stays active until</span><span><b>' + when(s.renewsAt || s.endsAt) + "</b></span></div>"
+          : '<div class="r"><span>Renews</span><span>' + when(s.renewsAt) + "</span></div>") +
+        '<div class="r"><span>Cancelled</span><span>' + (s.cancelled ? '<b style="color:#ffd28a">Yes</b>' : "No") + "</span></div>" +
+        '<div class="r"><span>Dodo subscription</span><span class="ad-mono">' + esc(s.externalId) + "</span></div>";
+      var periods = (s.periods || []).length ? '<table class="ad-table" style="min-width:0;margin-top:10px"><thead><tr><th>#</th><th>From</th><th>To</th><th>Coins</th><th>Payment</th></tr></thead><tbody>' +
+        s.periods.map(function (q) {
+          return "<tr><td>" + (q.cycle + 1) + (q.intro ? ' <span class="ad-tag good">first month</span>' : "") + "</td><td>" + when(q.startsAt) + "</td><td>" + when(q.endsAt) +
+            "</td><td>" + fmt(q.coinsUnits) + '</td><td class="ad-mono" style="font-size:12px">' + esc(q.paymentId || "-") + "</td></tr>";
+        }).join("") + "</tbody></table>" : '<p class="ad-muted" style="margin:10px 0 0;font-size:13px">No paid period recorded yet.</p>';
+      return '<div class="ad-card"><div class="ad-inline" style="justify-content:space-between"><h3>' + name + "</h3>" + stateTag(s) + "</div>" +
+        '<div class="ad-rows">' + timeline + "</div>" + periods + "</div>";
+    }).join("") : '<div class="ad-card"><h3>Subscriptions</h3><div class="ad-empty">Never subscribed.</div></div>';
+    var topRow = function (t) {
+      var tag = t.status === "active" ? "good" : t.status === "expired" ? "plan" : "bad";
+      return "<tr><td>" + when(t.created) + "</td><td>" + coinText(t.coins) + '</td><td>' + coinText(t.usedCoins) + "</td><td>" +
+        (t.source === "purchase" ? usd(t.priceCents) : '<span class="ad-muted">' + esc(t.note || "admin") + "</span>") + "</td><td>" + when(t.expiresAt) +
+        '</td><td><span class="ad-tag ' + tag + '">' + esc(t.status) + "</span></td></tr>";
+    };
+    var topsHtml = '<div class="ad-card"><h3>Coin top-ups</h3>' + ((p.topups || []).length
+      ? '<div style="overflow-x:auto"><table class="ad-table" style="min-width:560px"><thead><tr><th>Bought</th><th>Coins</th><th>Used</th><th>Paid</th><th>Valid until</th><th>Status</th></tr></thead><tbody>' +
+        p.topups.map(topRow).join("") + "</tbody></table></div>"
+      : '<div class="ad-empty">No top-ups.</div>') + "</div>";
+    var grant = u.planExpiresAt || (u.plan !== "free" && !subs.some(function (s) { return s.status === "active"; }))
+      ? '<div class="ad-card"><h3>Plan given by an admin</h3><div class="ad-rows"><div class="r"><span>Plan</span><span>' + esc(u.planName || u.plan) + "</span></div>" +
+        '<div class="r"><span>Ends</span><span>' + (u.planExpiresAt ? when(u.planExpiresAt) : "no end date") + "</span></div></div></div>" : "";
+    return head + subsHtml + grant + topsHtml;
   }
 
   function tabAi(u) {
@@ -1401,6 +1499,11 @@
     var t = e.target.closest("button, a"); if (!t) return;
     var self = state.me && state.me.id === u.id;
     if (t.matches("[data-close]")) return closePanel();
+    if (t.dataset.userRange) {
+      state.userRange = t.dataset.userRange;
+      $$("[data-user-range]").forEach(function (b) { b.classList.toggle("on", b === t); });
+      return miniChart(u);
+    }
     if (t.dataset.tab) { state.tab = t.dataset.tab; $$(".ad-tab").forEach(function (b) { b.classList.toggle("on", b === t); }); return renderTab(u, self); }
 
     if (t.dataset.rw) {
@@ -2580,6 +2683,7 @@
     users: "accounts people search customers", messages: "email broadcast send newsletter mailbox", settings: "live maintenance pause sign-ups theme season promotion discount sale announcement banner terms privacy legal",
     server: "limits rate limit queue priority head start security sessions lockout model routing provider address timeout email",
     pricing: "plans prices price subscription builder pro studio enterprise allowance monthly yearly annual 12 months bonus first month coins tokens features 3d studio version converter sounds recipes loot particles thinking high top-up topup packages discount percent fee dodo payments sales",
+    sponsors: "sponsors sponsorships advertisers banners advertise campaigns approve reject pause prices early bonus",
     learning: "repair learning telemetry errors fixes lessons training prompts rules auto-healer download export forge neoforge fabric plugins datapacks",
     activity: "log audit history changes", system: "keys api key provider balance queue health mailboxes plans updates deepseek release notes what's new changelog app version reference library minecraft versions guides loaders"
   };
@@ -3160,7 +3264,8 @@
     ads: function () { loadAds(); }, revenue: function () { loadRevenue(); },
     users: function () { return loadUsers(); }, activity: function () { loadEvents(); },
     community: function () { if (window.MCA.adminCommunity) return window.MCA.adminCommunity.load(true); },
-    learning: function () { if (window.MCA.adminLearning) return window.MCA.adminLearning.load(true); } };
+    learning: function () { if (window.MCA.adminLearning) return window.MCA.adminLearning.load(true); },
+    sponsors: function () { if (window.MCA.adminSponsors) return window.MCA.adminSponsors.load(true); } };
   var lastTouch = 0;
   ["pointerdown", "keydown", "wheel"].forEach(function (t) {
     document.addEventListener(t, function () { lastTouch = Date.now(); }, { passive: true });

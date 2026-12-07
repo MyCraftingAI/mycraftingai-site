@@ -428,6 +428,59 @@
       beat: function (ticket) { return request("POST", "/v1/rewards/watch/beat", { ticket: ticket }); },
       complete: function (ticket, source) { return request("POST", "/v1/rewards/watch/complete", { ticket: ticket, source: source || "" }); }
     },
+    /** Sponsorships (/advertise): no account - a campaign link (id + token) opens its dashboard. */
+    sponsors: (function () {
+      function call(method, path, body, token) {
+        if (mode !== "live") return fail("not_live", 503, "Sponsorships load from the live server.");
+        var options = { method: method, credentials: "include", headers: { "Accept": "application/json" } };
+        if (token) options.headers["X-Campaign-Token"] = token;
+        if (body !== undefined) { options.headers["Content-Type"] = "application/json"; options.body = JSON.stringify(body); }
+        return fetch(base + path, options).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            if (r.ok) return d;
+            var err = (d && d.error) || {};
+            var failure = new ApiError(err.code || "error", err.message || MESSAGES[err.code], r.status);
+            failure.data = err; throw failure;
+          });
+        }, function () { throw new ApiError("network", MESSAGES.network, 0); });
+      }
+      function quiet(path, body) {  // counters: never block, never fail
+        if (mode !== "live") return;
+        try {
+          fetch(base + path, { method: "POST", credentials: "omit", keepalive: true,
+            headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) }).catch(function () { /* ignore */ });
+        } catch (e) { /* old browser */ }
+      }
+      return {
+        live: mode === "live",
+        base: base,
+        offer: function () { return call("GET", "/v1/sponsors/offer"); },
+        /** Raw upload of the banner file; resolves {banner, width, height, shape}. */
+        upload: function (file, progress) {
+          if (mode !== "live") return fail("not_live", 503, "Sponsorships load from the live server.");
+          return new Promise(function (resolve, reject) {
+            var x = new XMLHttpRequest();
+            x.open("POST", base + "/v1/sponsors/banner?filename=" + encodeURIComponent(file.name));
+            x.setRequestHeader("Content-Type", "application/octet-stream");
+            x.upload.onprogress = function (e) { if (e.lengthComputable && progress) progress(e.loaded / e.total); };
+            x.onload = function () {
+              var d = {}; try { d = JSON.parse(x.responseText || "{}"); } catch (e) { /* ignore */ }
+              if (x.status >= 200 && x.status < 300) resolve(d);
+              else reject(new ApiError((d.error || {}).code || "error", (d.error || {}).message || "Upload failed (" + x.status + ").", x.status));
+            };
+            x.onerror = function () { reject(new ApiError("network", "Upload failed - check your connection.", 0)); };
+            x.send(file);
+          });
+        },
+        create: function (d) { return call("POST", "/v1/sponsors/campaigns", d); },
+        get: function (id, token) { return call("GET", "/v1/sponsors/campaigns/" + encodeURIComponent(id), undefined, token); },
+        update: function (id, token, d) { return call("PATCH", "/v1/sponsors/campaigns/" + encodeURIComponent(id), d, token); },
+        link: function (email) { return call("POST", "/v1/sponsors/link", { email: email }); },
+        serve: function (place, count) { return call("GET", "/v1/sponsors/serve?place=" + encodeURIComponent(place) + "&count=" + (count || 3)); },
+        seen: function (ids) { quiet("/v1/sponsors/seen", { ids: ids }); },
+        copied: function (id) { quiet("/v1/sponsors/copy/" + encodeURIComponent(id)); }
+      };
+    })(),
     /** Anonymous page counter (download page, unlock page). Never blocks, never fails. */
     track: function (name) {
       if (mode !== "live") return;
@@ -519,6 +572,7 @@
         },
         bulk: function (ids, action, value) { return request("POST", "/v1/admin/users/bulk", { ids: ids, action: action, value: value || null }); },
         user: function (id) { return request("GET", u(id)); },
+        userUsage: function (id, q) { return request("GET", u(id) + "/usage" + rq(q)); },
         update: function (id, changes) { return request("PATCH", u(id), changes); },
         /** Extra Coins for the user's current allowance period. */
         bonus: function (id, coins, notify) { return request("POST", u(id) + "/bonus", { coins: coins, notify: !!notify }); },
@@ -571,6 +625,13 @@
           saveSpace: function (id, d) { return id ? request("PATCH", "/v1/admin/community/spaces/" + encodeURIComponent(id), d) : request("POST", "/v1/admin/community/spaces", d); }
         },
         /** Repair learning: anonymised error-and-fix patterns from successful repairs. */
+        /** Sponsorships bought on /advertise. */
+        sponsors: {
+          list: function (status) { return request("GET", "/v1/admin/sponsors?status=" + encodeURIComponent(status || "")); },
+          action: function (id, action, note) { return request("POST", "/v1/admin/sponsors/" + encodeURIComponent(id), { action: action, note: note || "" }); },
+          settings: function (changes) { return request("PUT", "/v1/admin/sponsors/settings", changes); },
+          product: function () { return request("POST", "/v1/admin/sponsors/product"); }
+        },
         learning: {
           overview: function () { return request("GET", "/v1/admin/repair-learning"); },
           setEnabled: function (on) { return request("PUT", "/v1/admin/repair-learning/settings", { enabled: !!on }); },

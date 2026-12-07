@@ -48,6 +48,9 @@ body[data-page="admin"] { background: var(--ground); }
 .ad-chart svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .ad-chart .tip { position: absolute; pointer-events: none; background: var(--raised); border: 1px solid var(--edge); border-radius: 8px; padding: 6px 9px; font-size: 12px; white-space: nowrap; transform: translate(-50%, -110%); opacity: 0; transition: opacity .1s; }
 .ad-chart .tip.show { opacity: 1; }
+.ad-chart { margin-bottom: 22px; }
+.ad-chart .axis { position: absolute; left: 0; right: 0; bottom: -20px; height: 16px; pointer-events: none; }
+.ad-chart .axis span { position: absolute; transform: translateX(-50%); font: 500 10.5px var(--mono); color: var(--dim); white-space: nowrap; }
 .ad-seg { display: inline-flex; background: rgba(255,255,255,.03); border: 1px solid var(--rim); border-radius: 9px; padding: 3px; }
 .ad-seg button { border: 0; background: none; color: var(--muted); font: 500 12.5px var(--font); padding: 5px 11px; border-radius: 7px; cursor: pointer; }
 .ad-seg button.on { background: var(--raised); color: var(--text); }
