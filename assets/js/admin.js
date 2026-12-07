@@ -3319,7 +3319,8 @@
 
   /* Shared helpers for admin-community.js (The Workshop moderation view). */
   window.MCA.adminKit = { ask: ask, toast: toast, run: run, since: since, when: when, num: num, openUser: function (id) { openUser(id); },
-    downloadBlob: downloadBlob, quiet: function () { return !!state.quiet; } };
+    downloadBlob: downloadBlob, quiet: function () { return !!state.quiet; },
+    chart: chart, bucketDays: bucketDays, per: per, periodLine: periodLine, errText: errText };
 
   wirePricing();
   start();

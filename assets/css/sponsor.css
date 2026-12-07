@@ -3,7 +3,15 @@
 /* -- banners shown to visitors ---------------------------------------------------------- */
 .sp-banner { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .sp-banner a.sp-img { display: block; max-width: 100%; line-height: 0; border-radius: 8px; overflow: hidden; outline-offset: 3px; }
-.sp-banner img { display: block; max-width: 100%; height: auto; }
+.sp-banner img, .sp-banner video { display: block; max-width: 100%; height: auto; }
+.sp-media { position: relative; max-width: 100%; }
+.sp-media.is-video .sp-img { background: #000; }
+.sp-play { position: absolute; right: 6px; bottom: 6px; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid rgba(255,255,255,.22); border-radius: 7px; background: rgba(10,10,14,.72); color: #fff; cursor: pointer; opacity: .75; transition: opacity .15s, border-color .15s; }
+.sp-media:hover .sp-play, .sp-play:focus-visible { opacity: 1; }
+.sp-play:focus-visible { outline: 2px solid var(--azure); outline-offset: 2px; }
+.sp-play i { display: block; width: 8px; height: 10px; border-left: 3px solid currentColor; border-right: 3px solid currentColor; }
+.sp-play.paused i { width: 0; height: 0; border-style: solid; border-width: 5px 0 5px 9px; border-color: transparent transparent transparent currentColor; margin-left: 2px; }
+.sp-img.sp-fallback { display: grid; place-items: center; min-height: 60px; min-width: 240px; padding: 0 18px; border: 1px solid var(--rim); background: var(--raised); color: var(--text); font: 600 15px var(--display); line-height: 1.3; text-decoration: none; }
 .sp-banner .sp-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; font-size: 13.5px; color: var(--muted); }
 .sp-ip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 12px; border: 1px solid var(--rim); border-radius: 8px; background: #0b0b0f; font: 500 13px var(--mono); color: var(--text); }
 .sp-ip button { height: 24px; padding: 0 9px; border-radius: 6px; border: 1px solid var(--rim); background: var(--raised); color: var(--text); font: 600 11.5px var(--mono); cursor: pointer; }
@@ -41,6 +49,7 @@
 .adv-drop.busy .bar { display: block; }
 .adv-sizes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .adv-sizes span { padding: 3px 8px; border-radius: 6px; border: 1px solid var(--rim); font: 500 12px var(--mono); color: var(--muted); }
+.adv-sizes span.vid { border-color: rgba(138,160,255,.35); color: var(--azure); }
 .adv-form { display: flex; flex-direction: column; gap: 16px; }
 .adv-form .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .adv-form .hint { margin: 6px 0 0; color: var(--dim); font-size: 13px; }
@@ -71,6 +80,45 @@
 .dash-stat span { display: block; color: var(--muted); font-size: 13px; }
 .dash-stat b { display: block; margin-top: 6px; font: 600 22px var(--display); font-variant-numeric: tabular-nums; }
 
+/* performance chart */
+.dash-perf { margin-top: 22px; }
+.dash-perf-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 20px; }
+.dash-perf-head .sub { margin-bottom: 0; }
+.dash-seg { display: inline-flex; padding: 3px; border: 1px solid var(--rim); border-radius: 10px; background: #0b0b0f; }
+.dash-seg button { height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font: 600 13px var(--font); white-space: nowrap; cursor: pointer; }
+.dash-seg button:hover { color: var(--text); }
+.dash-seg button.on { background: var(--raised); color: var(--text); box-shadow: inset 0 0 0 1px var(--edge); }
+.dash-seg button:focus-visible { outline: 2px solid var(--azure); outline-offset: 1px; }
+.dash-legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 16px 0 10px; font-size: 13px; color: var(--muted); }
+.dash-legend span, .sp-chart .tip span { display: inline-flex; align-items: center; gap: 7px; }
+.dash-legend i, .sp-chart .tip i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+i.imp { background: var(--accent); }
+i.clk { background: var(--mint); height: 3px !important; border-radius: 2px !important; }
+i.ipc { background: var(--amber); }
+.sp-chart { position: relative; display: grid; grid-template-columns: 44px 1fr 40px; height: 236px; padding-bottom: 26px; }
+.sp-chart .empty { grid-column: 1 / -1; display: grid; place-items: center; color: var(--faint); font-size: 14px; border: 1px dashed var(--rim); border-radius: 12px; }
+.sp-chart .y { position: relative; }
+.sp-chart .y span { position: absolute; right: 10px; transform: translateY(-50%); font: 500 11px var(--mono); color: var(--dim); font-variant-numeric: tabular-nums; }
+.sp-chart .yr span { right: auto; left: 10px; color: rgba(61,214,140,.8); }
+.sp-chart .dots { position: absolute; inset: 0; pointer-events: none; }
+.sp-chart .dots i { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 2px var(--surface); }
+.sp-chart .plot { position: relative; height: 210px; }
+.sp-chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.sp-chart .g { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.sp-chart .base { stroke: var(--edge); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.sp-chart .b { fill: var(--accent); opacity: .85; }
+.sp-chart .l { fill: none; stroke: var(--mint); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.sp-chart .hover { position: absolute; top: 0; bottom: 0; background: rgba(255,255,255,.05); border-radius: 4px; pointer-events: none; display: none; }
+.sp-chart .hover.show { display: block; }
+.sp-chart .x { position: absolute; left: 0; right: 0; top: calc(100% + 8px); height: 16px; }
+.sp-chart .x span { position: absolute; transform: translateX(-50%); font: 500 11px var(--mono); color: var(--dim); white-space: nowrap; }
+.sp-chart .tip { position: absolute; top: 6px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 3px; padding: 8px 11px; border: 1px solid var(--edge); border-radius: 10px; background: var(--raised); font-size: 12.5px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .1s; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 2; }
+.sp-chart .tip.show { opacity: 1; }
+.sp-chart .tip b { font-weight: 600; margin-bottom: 2px; }
+.dash-totals { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.dash-totals b { color: var(--text); font-variant-numeric: tabular-nums; }
+.dash-status.removed i { background: var(--ruby); }
+
 @media (max-width: 980px) {
   .adv-grid { grid-template-columns: 1fr; }
   .adv-side { position: static; }
@@ -78,4 +126,9 @@
 }
 @media (max-width: 620px) {
   .adv-options.place, .adv-options.days, .adv-form .row2 { grid-template-columns: 1fr; }
+  .dash-seg { display: flex; width: 100%; }
+  .dash-seg button { flex: 1; padding: 0 6px; font-size: 12.5px; }
+  .sp-chart { grid-template-columns: 34px 1fr 30px; }
+  .sp-chart .y span { right: 6px; font-size: 10px; }
+  .sp-chart .yr span { left: 6px; }
 }

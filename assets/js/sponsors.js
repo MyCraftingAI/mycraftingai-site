@@ -10,6 +10,11 @@
  * An impression counts once the banner is at least half on screen for a second
  * while the visitor is looking at the page; the server also drops repeats.
  * Clicks go through the server's /r/<id> redirect, which counts them.
+ *
+ * Video banners (short, wide, muted MP4 / WebM) loop silently and play only while at
+ * least half on screen and the tab is visible; with "reduce motion" on they wait for a
+ * click on their play button.  Every video has a pause button, and if it can't be played
+ * the banner falls back to its name as a plain link.
  */
 (function () {
   "use strict";
@@ -35,24 +40,84 @@
     });
   }
 
+  function reducedMotion() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  /** The picture or video inside the banner link. */
+  function media(banner) {
+    var size = ' width="' + (banner.width || "") + '" height="' + (banner.height || "") + '"';
+    if (banner.media !== "video") {
+      return '<img src="' + esc(banner.image) + '" alt="' + esc(banner.title) + '"' + size + ' loading="lazy" decoding="async">';
+    }
+    return '<video muted loop playsinline disablepictureinpicture disableremoteplayback preload="metadata"' + size +
+      ' aria-label="' + esc(banner.title) + '"><source src="' + esc(banner.image) + '"' +
+      (banner.type ? ' type="' + esc(banner.type) + '"' : "") + "></video>";
+  }
+
+  /** Muted loop that plays only while it can be seen; a button pauses it for good. */
+  function wireVideo(box, banner) {
+    var video = box.querySelector("video"), btn = box.querySelector("[data-sp-play]");
+    if (!video) return;
+    video.muted = true;  // some browsers ignore the attribute when set through innerHTML
+    var held = reducedMotion(), visible = false;
+    function label() {
+      var playing = !video.paused;
+      btn.setAttribute("aria-label", playing ? "Pause video" : "Play video");
+      btn.setAttribute("title", playing ? "Pause" : "Play");
+      btn.classList.toggle("paused", !playing);
+    }
+    function sync() {
+      if (!video.isConnected) { document.removeEventListener("visibilitychange", sync); return; }
+      if (visible && !held && !document.hidden) {
+        var p = video.play();
+        if (p && p.catch) p.catch(function () { held = true; label(); });  // autoplay refused: wait for a click
+      } else if (!video.paused) video.pause();
+    }
+    btn.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      held = !video.paused;
+      if (!held) visible = true;
+      sync();
+    });
+    video.addEventListener("play", label);
+    video.addEventListener("pause", label);
+    video.querySelector("source").addEventListener("error", function () {  // can't be played here: show the name instead
+      var link = box.querySelector(".sp-img");
+      link.classList.add("sp-fallback");
+      link.innerHTML = "<span>" + esc(banner.title) + "</span>";
+      btn.remove();
+    });
+    if (typeof IntersectionObserver === "function") {
+      new IntersectionObserver(function (entries) {
+        visible = entries[entries.length - 1].intersectionRatio >= 0.5; sync();
+      }, { threshold: [0, 0.5] }).observe(video);
+    } else visible = true;
+    document.addEventListener("visibilitychange", sync);
+    label(); sync();
+  }
+
   /** Draw a banner. With {preview: true} nothing is counted and the link goes nowhere. */
   function render(box, banner, opts) {
     opts = opts || {};
     box.classList.remove("ad-house", "ad-live");
     box.classList.add("ad-sponsor");
-    var href = opts.preview ? "#" : banner.href;
+    var href = opts.preview ? "#" : banner.href, video = banner.media === "video";
     box.innerHTML =
       '<span class="ad-label">Sponsored</span>' +
       '<div class="sp-banner">' +
+      '<div class="sp-media' + (video ? " is-video" : "") + '">' +
       '<a class="sp-img" href="' + esc(href) + '" target="_blank" rel="sponsored noopener" title="' + esc(banner.title) + '">' +
-      '<img src="' + esc(banner.image) + '" alt="' + esc(banner.title) + '" width="' + (banner.width || "") +
-      '" height="' + (banner.height || "") + '" loading="lazy" decoding="async"></a>' +
+      media(banner) + "</a>" +
+      (video ? '<button type="button" class="sp-play" data-sp-play aria-label="Pause video"><i></i></button>' : "") +
+      "</div>" +
       (banner.serverIp
         ? '<div class="sp-meta"><span>Server IP</span><span class="sp-ip"><span>' + esc(banner.serverIp) +
           '</span><button type="button" data-copy-ip>Copy IP</button></span></div>'
         : "") +
       "</div>";
     if (opts.preview) box.querySelector(".sp-img").addEventListener("click", function (e) { e.preventDefault(); });
+    if (video) wireVideo(box, banner);
     var copy = box.querySelector("[data-copy-ip]");
     if (copy) {
       copy.addEventListener("click", function () {

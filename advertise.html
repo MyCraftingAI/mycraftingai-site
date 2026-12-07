@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/site.css?v=20261201">
-  <link rel="stylesheet" href="assets/css/sponsor.css?v=20261207">
+  <link rel="stylesheet" href="assets/css/sponsor.css?v=20261208c">
 </head>
 <body data-page="advertise">
   <header data-site-header></header>
@@ -60,7 +60,7 @@
 
               <div class="adv-step">
                 <h2><span class="n">3</span>Your banner</h2>
-                <p class="sub">PNG, JPG, WebP or GIF, at most 2 MB, in one of these exact sizes. Wide banners show at the top and bottom of the page, rectangles at the side.</p>
+                <p class="sub" data-banner-sub>PNG, JPG, WebP or GIF, at most 2 MB, in one of these exact sizes. Wide banners show at the top and bottom of the page, rectangles at the side.</p>
                 <label class="adv-drop" data-drop>
                   <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden data-file>
                   <b data-drop-title>Choose an image or drop it here</b>
@@ -181,14 +181,31 @@
             <div class="dash-stat"><span>IP copies</span><b data-d="ipCopies">0</b></div>
             <div class="dash-stat"><span>Time left</span><b data-d="left">-</b></div>
           </div>
-          <div class="adv-grid" style="margin-top:22px">
+          <div class="adv-step dash-perf">
+            <div class="dash-perf-head">
+              <div>
+                <h2>Performance</h2>
+                <p class="sub" data-c-sub>Impressions and clicks over time.</p>
+              </div>
+              <div class="dash-seg" role="group" aria-label="Date range" data-c-range>
+                <button type="button" data-r="today" aria-pressed="false">Today</button>
+                <button type="button" data-r="7d" aria-pressed="false">7 days</button>
+                <button type="button" data-r="30d" aria-pressed="true" class="on">30 days</button>
+                <button type="button" data-r="all" aria-pressed="false">All time</button>
+              </div>
+            </div>
+            <div class="dash-legend"><span><i class="imp"></i>Impressions</span><span><i class="clk"></i>Clicks</span><span data-c-ip hidden><i class="ipc"></i>IP copies (in the tooltip)</span></div>
+            <div class="sp-chart" data-c-chart><div class="empty">Loading&hellip;</div></div>
+            <div class="dash-totals" data-c-totals></div>
+          </div>
+          <div class="adv-grid" style="margin-top:16px">
             <div class="adv-step">
               <h2>Edit your banner</h2>
               <p class="sub">Changes show right away. We look over every change; a banner that breaks the content policy is paused.</p>
               <form class="adv-form" data-edit-form novalidate>
                 <label class="adv-drop" data-edit-drop style="min-height:90px">
                   <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden data-edit-file>
-                  <b data-edit-drop-title>Replace the image (optional)</b>
+                  <b data-edit-drop-title>Replace the banner (optional)</b>
                   <span data-edit-drop-text>Same sizes as before: 728x90, 1456x180, 300x250 or 600x500.</span>
                   <span class="bar"><i data-edit-bar></i></span>
                 </label>
@@ -231,9 +248,9 @@
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/plans.js?v=20261204"></script>
-  <script src="assets/js/api.js?v=20261207a"></script>
+  <script src="assets/js/api.js?v=20261208"></script>
   <script src="assets/js/ui.js?v=20261207"></script>
-  <script src="assets/js/sponsors.js?v=20261207a"></script>
-  <script src="assets/js/advertise.js?v=20261207"></script>
+  <script src="assets/js/sponsors.js?v=20261208"></script>
+  <script src="assets/js/advertise.js?v=20261208d"></script>
 </body>
 </html>

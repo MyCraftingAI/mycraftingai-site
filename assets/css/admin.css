@@ -441,3 +441,27 @@ body[data-page="admin"] { background: var(--ground); }
 .ad-ended[open] > summary::before { transform: rotate(90deg); }
 .ad-ended > summary:hover { color: var(--text); }
 [data-rev-foot] { margin-top: 12px; }
+
+/* Sponsors: new campaign, per-ad stats */
+.ad-kpis.sp-kpis { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 900px) { .ad-kpis.sp-kpis { grid-template-columns: repeat(2, 1fr); } }
+.sp-new-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 22px; align-items: start; }
+.sp-new-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sp-new-preview { position: sticky; top: 16px; border: 1px solid var(--rim); border-radius: 12px; padding: 14px; background: rgba(255,255,255,.015); }
+.sp-new-preview small { display: block; margin-bottom: 10px; color: var(--muted); font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .07em; }
+.sp-drop { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 6px !important; min-height: 116px; padding: 16px; border: 1px dashed var(--edge); border-radius: 12px; background: #0b0b0f; text-align: center; cursor: pointer; }
+.sp-drop:hover, .sp-drop.over { border-color: var(--azure); }
+.sp-drop b { color: var(--text); font-weight: 600; font-size: 14px; }
+.sp-drop span { font-size: 12.5px; }
+.sp-drop .bar { width: 220px; height: 4px; border-radius: 3px; background: var(--rim); overflow: hidden; display: none; }
+.sp-drop .bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+.sp-drop.busy .bar { display: block; }
+.sp-card { margin-bottom: 12px; }
+.sp-thumb { flex: 0 1 auto; max-width: min(360px, 42%); line-height: 0; }
+.sp-stats { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.sp-stats .ad-chart { margin-top: 14px; }
+.sp-legend { display: flex; gap: 16px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.sp-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sp-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+@media (max-width: 1100px) { .sp-new-grid { grid-template-columns: 1fr; } .sp-new-preview { position: static; } }
+@media (max-width: 620px) { .sp-new-two { grid-template-columns: 1fr; } .sp-thumb { max-width: 100%; } }

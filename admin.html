@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/site.css?v=20261201">
-  <link rel="stylesheet" href="assets/css/admin.css?v=20261207b">
+  <link rel="stylesheet" href="assets/css/admin.css?v=20261208b">
 </head>
 <body data-page="admin">
   <div class="ad-gate" data-gate>
@@ -246,11 +246,13 @@
       <section class="ad-view" data-view="sponsors" hidden>
         <div class="ad-head">
           <button class="ad-menu" data-menu aria-label="Menu">☰</button>
-          <div><h1>Sponsors</h1><p>Banners bought on <a href="advertise.html" target="_blank" rel="noopener">/advertise</a>. Approve, pause or reject in one click; edits by advertisers are flagged for a look.</p></div>
+          <div><h1>Sponsors</h1><p>Banners bought on <a href="advertise.html" target="_blank" rel="noopener">/advertise</a> and our own ads. Approve, pause, remove and see each ad's numbers over time.</p></div>
           <div class="ad-grow"></div>
           <button class="btn btn-ghost btn-sm" data-sp-refresh>Refresh</button>
+          <button class="btn btn-primary btn-sm" data-sp-new-open>New campaign</button>
         </div>
-        <div class="ad-grid ad-kpis" data-sp-kpis></div>
+        <div class="ad-grid ad-kpis sp-kpis" data-sp-kpis></div>
+        <div data-sp-new hidden style="margin-top:14px"></div>
         <div class="ad-card" data-sp-settings style="margin:14px 0"><div class="ad-skel"></div></div>
         <div class="ad-chips" data-sp-chips></div>
         <div data-sp-list><div class="ad-skel"></div></div>
@@ -605,11 +607,11 @@
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/plans.js?v=20261204"></script>
-  <script src="assets/js/api.js?v=20261207a"></script>
+  <script src="assets/js/api.js?v=20261208"></script>
   <script src="assets/js/ui.js?v=20261207"></script>
-  <script src="assets/js/admin.js?v=20261207b"></script>
+  <script src="assets/js/admin.js?v=20261208"></script>
   <script src="assets/js/admin-community.js?v=20261118b"></script>
   <script src="assets/js/admin-learning.js?v=20261126r"></script>
-  <script src="assets/js/admin-sponsors.js?v=20261207a"></script>
+  <script src="assets/js/admin-sponsors.js?v=20261208b"></script>
 </body>
 </html>

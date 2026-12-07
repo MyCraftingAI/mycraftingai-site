@@ -455,12 +455,13 @@
         live: mode === "live",
         base: base,
         offer: function () { return call("GET", "/v1/sponsors/offer"); },
-        /** Raw upload of the banner file; resolves {banner, width, height, shape}. */
+        /** Raw upload of the banner image or video; resolves {banner, width, height, shape, media, seconds}. */
         upload: function (file, progress) {
           if (mode !== "live") return fail("not_live", 503, "Sponsorships load from the live server.");
           return new Promise(function (resolve, reject) {
             var x = new XMLHttpRequest();
             x.open("POST", base + "/v1/sponsors/banner?filename=" + encodeURIComponent(file.name));
+            x.withCredentials = true;  // signed-in admins may upload video even when it's off for advertisers
             x.setRequestHeader("Content-Type", "application/octet-stream");
             x.upload.onprogress = function (e) { if (e.lengthComputable && progress) progress(e.loaded / e.total); };
             x.onload = function () {
@@ -475,6 +476,10 @@
         create: function (d) { return call("POST", "/v1/sponsors/campaigns", d); },
         get: function (id, token) { return call("GET", "/v1/sponsors/campaigns/" + encodeURIComponent(id), undefined, token); },
         update: function (id, token, d) { return call("PATCH", "/v1/sponsors/campaigns/" + encodeURIComponent(id), d, token); },
+        /** Impressions / clicks / IP copies per hour (today) or day; range is today, 7d, 30d or all. */
+        stats: function (id, token, range) {
+          return call("GET", "/v1/sponsors/campaigns/" + encodeURIComponent(id) + "/stats?range=" + encodeURIComponent(range || "30d"), undefined, token);
+        },
         link: function (email) { return call("POST", "/v1/sponsors/link", { email: email }); },
         serve: function (place, count) { return call("GET", "/v1/sponsors/serve?place=" + encodeURIComponent(place) + "&count=" + (count || 3)); },
         seen: function (ids) { quiet("/v1/sponsors/seen", { ids: ids }); },
@@ -630,7 +635,10 @@
           list: function (status) { return request("GET", "/v1/admin/sponsors?status=" + encodeURIComponent(status || "")); },
           action: function (id, action, note) { return request("POST", "/v1/admin/sponsors/" + encodeURIComponent(id), { action: action, note: note || "" }); },
           settings: function (changes) { return request("PUT", "/v1/admin/sponsors/settings", changes); },
-          product: function () { return request("POST", "/v1/admin/sponsors/product"); }
+          product: function () { return request("POST", "/v1/admin/sponsors/product"); },
+          /** One of our own campaigns: {placement, days (0 = no end), banner, title, url, serverIp, note}. */
+          create: function (body) { return request("POST", "/v1/admin/sponsors", body); },
+          stats: function (id, range) { return request("GET", "/v1/admin/sponsors/" + encodeURIComponent(id) + "/stats?range=" + encodeURIComponent(range || "30d")); }
         },
         learning: {
           overview: function () { return request("GET", "/v1/admin/repair-learning"); },
