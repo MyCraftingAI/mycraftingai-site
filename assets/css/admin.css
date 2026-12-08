@@ -479,6 +479,9 @@ body[data-page="admin"] { background: var(--ground); }
 .sp-aud-place { display: grid; grid-template-columns: auto auto auto auto 1fr; gap: 5px 6px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; }
 .sp-aud-place > span:first-child { grid-column: 1 / -1; font-weight: 600; }
 .sp-aud-place:first-of-type { border-top: 0; }
+.sp-aud-fact { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.sp-aud-fact:first-of-type { border-top: 0; }
+.sp-aud-fact b { color: var(--text); font-variant-numeric: tabular-nums; }
 .sp-aud-place .bar { grid-column: 1 / -1; order: 9; height: 5px; border-radius: 3px; background: var(--rim); overflow: hidden; }
 .sp-aud-place .bar i { display: block; height: 100%; background: var(--accent); }
 .sp-aud-place b { font-variant-numeric: tabular-nums; }

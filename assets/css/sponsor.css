@@ -23,7 +23,6 @@
 .sp-ip button.done { color: var(--mint); border-color: rgba(61,214,140,.4); }
 /* A sponsor banner carries its own design: no card around it, just the label and a thin rim. */
 .ad-box.ad-sponsor { min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
-.unlock-sponsor { margin: 22px auto 0; max-width: 760px; }
 
 /* -- /advertise ------------------------------------------------------------------------- */
 .adv-grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 28px; align-items: start; }
@@ -34,7 +33,7 @@
 .adv-step h2 .n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: var(--raised); border: 1px solid var(--rim); font: 600 12px var(--mono); color: var(--muted); }
 .adv-step .sub { margin: 6px 0 18px; color: var(--muted); font-size: 14.5px; }
 .adv-options { display: grid; gap: 10px; }
-.adv-options.place { grid-template-columns: repeat(3, 1fr); }
+.adv-options.place { grid-template-columns: 1fr; }
 .adv-options.days { grid-template-columns: repeat(3, 1fr); }
 .adv-opt { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 14px; border: 1px solid var(--rim); border-radius: 12px; background: #0d0d12; cursor: pointer; text-align: left; color: var(--text); font: inherit; transition: border-color .15s, background .15s; }
 .adv-opt:hover { border-color: var(--edge); }

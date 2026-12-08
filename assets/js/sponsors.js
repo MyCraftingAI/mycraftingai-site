@@ -2,7 +2,7 @@
  * Sponsor banners (direct sponsorships bought on /advertise).
  *
  *   MCA.sponsor.render(box, banner, {preview})  draw one banner into a box
- *   MCA.sponsor.fill(place, boxes)              fetch banners for "download" or "rewarded",
+ *   MCA.sponsor.fill(place, boxes)              fetch banners for "download" (the only ad place),
  *                                               fill the boxes that fit, resolve the unused boxes
  *
  * Each box says which shape fits it with data-sponsor-shape="wide" or "rect".

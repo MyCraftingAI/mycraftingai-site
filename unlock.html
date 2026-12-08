@@ -11,8 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=20261201">
-  <link rel="stylesheet" href="assets/css/sponsor.css?v=20261209">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261210b">
 </head>
 <body>
   <header data-site-header></header>
@@ -24,8 +23,6 @@
       <h1>Loading your unlock&hellip;</h1>
       <p class="lede">One moment.</p>
     </section>
-    <div class="ad-box unlock-sponsor" data-unlock-sponsor="wide" data-sponsor-shape="wide" hidden></div>
-    <div class="ad-box unlock-sponsor" data-unlock-sponsor="rect" data-sponsor-shape="rect" hidden style="max-width:340px"></div>
     <p class="unlock-fine">
       Ads are served by Google and support the Free plan. Watching is always optional: you can close this page,
       or <a href="index.html#pricing">upgrade</a> for every tool with no ads. Each ad gives one reward, with a daily limit.
@@ -39,18 +36,7 @@
   <script src="assets/js/plans.js?v=20261204"></script>
   <script src="assets/js/api.js?v=20261209"></script>
   <script src="assets/js/ui.js?v=20261207"></script>
-  <script src="assets/js/sponsors.js?v=20261209"></script>
   <script src="assets/js/ads.js?v=20261207"></script>
-  <script>
-    // Sponsors who bought the rewarded screen: one banner while the visitor waits (none if no campaign is live).
-    (function () {
-      var boxes = document.querySelectorAll("[data-unlock-sponsor]");
-      MCA.sponsor.fill("rewarded", [boxes[0]]).then(function (left) {
-        if (left.length) return MCA.sponsor.fill("rewarded", [boxes[1]]).then(function (l2) { if (!l2.length) boxes[1].hidden = false; });
-        boxes[0].hidden = false;
-      });
-    })();
-  </script>
   <script src="assets/js/unlock.js?v=20261206"></script>
 </body>
 </html>

@@ -47,7 +47,7 @@ window.MCA_CONFIG = {
     slots: {
       downloadTop: "7617513329",     /* AdSense "MCA Download Top" (horizontal, responsive) */
       downloadSide: "4018334614",    /* AdSense "MCA Download Side" (square, responsive) */
-      downloadBottom: "2493499951"   /* AdSense "MCA Download Bottom" (horizontal, responsive) */
+      downloadBottom: "2493499951"   /* AdSense "MCA Download Bottom" (horizontal, responsive; shown under the download status) */
     },
     rewardedAdUnit: "",
     downloadDelay: 10

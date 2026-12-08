@@ -58,7 +58,7 @@
     var sub = $("[data-banner-sub]");
     if (sub) sub.innerHTML = "An image (PNG, JPG, WebP or GIF, at most 2 MB) in one of these exact sizes, or a short wide video " +
       "(MP4 or WebM, at most " + v.maxMb + " MB and " + v.maxSeconds + " seconds, " + esc(v.sizes.join(" or ")) + "). " +
-      "Wide banners show at the top and bottom of the page, rectangles at the side. Videos play silently on a loop.";
+      "Wide banners show above and right under the download status, rectangles beside it. Videos play silently on a loop.";
     var editText = $("[data-edit-drop-text]");
     if (editText) editText.textContent = "Images: 728x90, 1456x180, 300x250 or 600x500. Videos: " + v.sizes.join(" or ") + ", up to " + v.maxSeconds + " s.";
   }
@@ -150,15 +150,14 @@
   }
 
   // == buying ================================================================================
-  var pick = { placement: "combo", days: 14 };
+  var pick = { placement: "download", days: 14 };
   var banner = null;  // last upload
   var buyNotice = $("[data-buy-notice]");
   var form = $("[data-buy-form]");
 
   var PLACE_TEXT = {
-    download: "Above and beside the download on the get page, seen by every Free download.",
-    rewarded: "On the 15-second screen people watch to unlock tools.",
-    combo: "Both places, for the most views."
+    download: "Every download of the app passes through this page. Three ad places, all on screen as soon as it opens: " +
+      "a wide banner above the download status, one right under it, and a rectangle beside it."
   };
 
   function bonusFor(base) { return offer && offer.bonus.active ? Math.min(base, offer.bonus.maxDays) : 0; }
@@ -180,6 +179,8 @@
   function drawOptions() {
     var places = $("[data-places]"), dayBox = $("[data-days]");
     places.innerHTML = ""; dayBox.innerHTML = "";
+    var ids = offer.placements.map(function (p) { return p.id; });
+    if (ids.indexOf(pick.placement) < 0) pick.placement = ids[0];
     offer.placements.forEach(function (p) {
       var from = offer.prices[p.id][String(offer.days[0])];
       places.appendChild(option(places, p.id,

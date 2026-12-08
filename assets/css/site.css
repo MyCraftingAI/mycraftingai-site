@@ -649,12 +649,13 @@ main, .site-footer { position: relative; z-index: 1; }
 .ad-tall { min-height: 280px; }
 
 /* --------------------------------------------------------- download wait */
-.get { max-width: var(--max); margin: 0 auto; padding: 34px 24px 70px; }
-.get-hero { text-align: center; max-width: 720px; margin: 0 auto 26px; }
-.get-hero .mark { width: 60px; height: 60px; margin: 0 auto 16px; display: block; }
+.get { max-width: var(--max); margin: 0 auto; padding: 22px 24px 70px; }
+.get-hero { text-align: center; max-width: 720px; margin: 0 auto 20px; }
+.get-hero .mark { width: 52px; height: 52px; margin: 0 auto 12px; display: block; }
 .get-hero h1 { font-size: clamp(28px, 4.4vw, 40px); }
 .get-hero p { color: var(--muted); margin: 10px auto 0; font-size: 17px; }
-.get-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 22px; margin-top: 26px; align-items: start; }
+.get-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 22px; margin-top: 18px; align-items: start; }
+.get-grid > * { min-width: 0; }  /* a 728 px banner must shrink, not widen the column */
 .get-card { background: var(--surface); border: 1px solid var(--rim); border-radius: 18px; padding: 26px; }
 .get-status { display: flex; align-items: center; gap: 18px; }
 .get-ring { --p: 0; flex: 0 0 76px; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center;
@@ -681,6 +682,7 @@ main, .site-footer { position: relative; z-index: 1; }
 .get-after a.direct { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .get-hash { font: 500 12px var(--mono); color: var(--dim); word-break: break-all; }
 .get-section { margin-top: 22px; }
+.get-grid .ad-box.get-section { margin-top: 16px; }  /* the third ad place, kept within the first screen */
 .get-section h3 { font: 600 13px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 12px; }
 .get-list { margin: 0; padding-left: 20px; color: var(--muted); font-size: 14.5px; line-height: 1.7; }
 .get-list b { color: var(--text); }
