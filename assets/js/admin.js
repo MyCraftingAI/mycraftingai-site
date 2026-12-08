@@ -471,7 +471,7 @@
       $("[data-ads-kpis]").innerHTML = [
         kpi("Unlocks granted", num(granted), num(f.build.granted) + " Build & Run · " + num(f.textures.granted) + " Texture"),
         kpi("Requested in app", num(requested), (d.completion == null ? "-" : d.completion + "%") + " completed"),
-        kpi("Google ads vs ours", num(d.sources.google) + " / " + num(d.sources.house), "rewarded ads / MyCraftingAI message"),
+        kpi("Sponsors vs ours", num(d.sources.sponsor || 0) + " / " + num(d.sources.house), "unlocks with sponsor banners / our notices only"),
         kpi("Build & Runs used", num(f.build.spent), num(d.live.creditsWaiting) + " unlocked but not used yet"),
         kpi("Live right now", num(d.live.textures + d.live.build), num(d.live.textures) + " Texture · " + num(d.live.build) + " Build passes"),
         kpi("Daily limit reached", num(f.build.limit + f.textures.limit), "times someone wanted more", f.build.limit + f.textures.limit > 0)
@@ -499,7 +499,7 @@
         var color = ev.event === "granted" ? "#3dd68c" : ev.event === "limit" ? "#f5b74a" : ev.event === "admin" ? "#8a5cf6" : "#4f63f5";
         var what = ev.kind === "build" ? "Build & Run" : "Texture Studio";
         return '<div class="ad-ev"><i style="background:' + color + '"></i><div><div><a href="#users/' + esc(ev.userId) + '" data-open-user="' + esc(ev.userId) + '">' + esc(ev.username || ev.email) + "</a> " +
-          esc(EVENT_TEXT[ev.event] || ev.event) + " " + what + (ev.source ? ' <span class="ad-tag info">' + esc(ev.source === "house" ? "our message" : ev.source) + "</span>" : "") +
+          esc(EVENT_TEXT[ev.event] || ev.event) + " " + what + (ev.source ? ' <span class="ad-tag info">' + esc(ev.source === "house" ? "our notices" : ev.source === "sponsor" ? "sponsors" : ev.source === "google" ? "Google (old)" : ev.source) + "</span>" : "") +
           '</div></div><time title="' + esc(when(ev.at)) + '">' + since(ev.at) + "</time></div>";
       }).join("") : '<div class="ad-empty">Nothing yet.</div>';
     }, function (e) { toast(errText(e), true); });
@@ -778,7 +778,7 @@
     if (!r) return '<div class="ad-card"><p class="ad-muted">Unlock data is not available.</p></div>';
     var s = r.status, b = s.build, t = s.textures, cb = r.counts.build || {}, ct = r.counts.textures || {};
     function left(sec) { return sec > 0 ? Math.floor(sec / 60) + "m " + ("0" + sec % 60).slice(-2) + "s left" : "none"; }
-    return '<div class="ad-card"><h3>Ad unlocks</h3><p class="ad-sub">' + (r.eligible ? "Free account - can unlock Build & Run and Texture Studio with a short ad." : "Paid plan - includes these tools, no ads needed.") + "</p>" +
+    return '<div class="ad-card"><h3>Ad unlocks</h3><p class="ad-sub">' + (r.eligible ? "Free account - can unlock Build & Run and Texture Studio with a sponsored unlock." : "Paid plan - includes these tools, no ads needed.") + "</p>" +
       '<div class="ad-mini">' +
         "<div><small>Build & Run credits</small><b>" + num(b.credits) + "</b></div>" +
         "<div><small>Build pass</small><b>" + left(b.secondsLeft) + "</b></div>" +
@@ -2679,7 +2679,7 @@
   var FIND = { items: [], sel: 0, users: [], userQuery: "", timer: null };
   var VIEW_WORDS = {
     dashboard: "overview kpi tokens today plans sign-ups attention", insights: "downloads active app versions thinking top users charts export csv",
-    ads: "ads adsense unlock rewarded funnel", revenue: "subscriptions money revenue mrr dodo payments billing", gifts: "coin gifts bonus free coins tokens",
+    ads: "ads unlock rewarded funnel sponsors", revenue: "subscriptions money revenue mrr dodo payments billing", gifts: "coin gifts bonus free coins tokens",
     users: "accounts people search customers", messages: "email broadcast send newsletter mailbox", settings: "live maintenance pause sign-ups theme season promotion discount sale announcement banner terms privacy legal",
     server: "limits rate limit queue priority head start security sessions lockout model routing provider address timeout email",
     pricing: "plans prices price subscription builder pro studio enterprise allowance monthly yearly annual 12 months bonus first month coins tokens features 3d studio version converter sounds recipes loot particles thinking high top-up topup packages discount percent fee dodo payments sales",

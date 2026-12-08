@@ -58,7 +58,7 @@
     var sub = $("[data-banner-sub]");
     if (sub) sub.innerHTML = "An image (PNG, JPG, WebP or GIF, at most 2 MB) in one of these exact sizes, or a short wide video " +
       "(MP4 or WebM, at most " + v.maxMb + " MB and " + v.maxSeconds + " seconds, " + esc(v.sizes.join(" or ")) + "). " +
-      "Wide banners show above and right under the download status, rectangles beside it. Videos play silently on a loop.";
+      "Wide banners show above and right under the main card on both pages, rectangles beside it. Videos play silently on a loop.";
     var editText = $("[data-edit-drop-text]");
     if (editText) editText.textContent = "Images: 728x90, 1456x180, 300x250 or 600x500. Videos: " + v.sizes.join(" or ") + ", up to " + v.maxSeconds + " s.";
   }
@@ -156,8 +156,8 @@
   var form = $("[data-buy-form]");
 
   var PLACE_TEXT = {
-    download: "Every download of the app passes through this page. Three ad places, all on screen as soon as it opens: " +
-      "a wide banner above the download status, one right under it, and a rectangle beside it."
+    download: "Your banner rotates through six ad places on two pages: the download page, which every download of the app " +
+      "passes through, and the unlock page, where Free users unlock tools. Each page has three places, all on screen as soon as it opens."
   };
 
   function bonusFor(base) { return offer && offer.bonus.active ? Math.min(base, offer.bonus.maxDays) : 0; }

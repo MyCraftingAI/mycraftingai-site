@@ -2,7 +2,7 @@
  * Sponsor banners (direct sponsorships bought on /advertise).
  *
  *   MCA.sponsor.render(box, banner, {preview})  draw one banner into a box
- *   MCA.sponsor.fill(place, boxes)              fetch banners for "download" (the only ad place),
+ *   MCA.sponsor.fill(place, boxes)              fetch banners for "download" or "rewarded" (unlock page),
  *                                               fill the boxes that fit, resolve the unused boxes
  *
  * Each box says which shape fits it with data-sponsor-shape="wide" or "rect".
@@ -178,7 +178,7 @@
   function fill(place, boxes) {
     boxes = Array.prototype.slice.call(boxes || []);
     if (!boxes.length || !api() || !api().live) return Promise.resolve(boxes);
-    return api().serve(place, Math.min(6, boxes.length)).then(function (data) {
+    return api().serve(place, 6).then(function (data) {  // a mix of shapes, so every box can find one
       var banners = (data && data.banners) || [];
       var left = [];
       boxes.forEach(function (box) {

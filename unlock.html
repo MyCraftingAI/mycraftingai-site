@@ -4,39 +4,49 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Unlock in MyCraftingAI</title>
-  <meta name="description" content="Free plan: watch one short ad to unlock Build & Run or Texture Studio in the MyCraftingAI desktop app.">
+  <meta name="description" content="Free plan: keep this page open for a few seconds while our sponsors are shown to unlock Build & Run or Texture Studio in the MyCraftingAI desktop app.">
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=20261210b">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261211c">
+  <link rel="stylesheet" href="assets/css/sponsor.css?v=20261211">
 </head>
-<body>
+<body data-sponsor-place="rewarded">
   <header data-site-header></header>
-  <main class="unlock">
-    <section class="unlock-card" data-unlock aria-live="polite">
-      <div class="unlock-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="30" height="30"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2H9V7a3 3 0 0 1 5.8-1.1 1 1 0 1 0 1.9-.6A5 5 0 0 0 12 2Z"/></svg>
+  <main class="unlock unlock-ads">
+    <div class="ad-box ad-leader" data-ad-slot="unlockTop" data-sponsor-shape="wide" aria-label="Sponsored"></div>
+    <div class="unlock-grid">
+      <div>
+        <section class="unlock-card" data-unlock aria-live="polite">
+          <div class="unlock-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="30" height="30"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2H9V7a3 3 0 0 1 5.8-1.1 1 1 0 1 0 1.9-.6A5 5 0 0 0 12 2Z"/></svg>
+          </div>
+          <h1>Loading your unlock&hellip;</h1>
+          <p class="lede">One moment.</p>
+        </section>
+        <div class="ad-box ad-leader unlock-below" data-ad-slot="unlockBottom" data-sponsor-shape="wide" aria-label="Sponsored"></div>
       </div>
-      <h1>Loading your unlock&hellip;</h1>
-      <p class="lede">One moment.</p>
-    </section>
+      <aside class="unlock-side">
+        <div class="ad-box ad-tall" data-ad-slot="unlockSide" data-sponsor-shape="rect" aria-label="Sponsored"></div>
+      </aside>
+    </div>
     <p class="unlock-fine">
-      Ads are served by Google and support the Free plan. Watching is always optional: you can close this page,
-      or <a href="index.html#pricing">upgrade</a> for every tool with no ads. Each ad gives one reward, with a daily limit.
-      See our <a href="terms.html#ads">Terms</a>, <a href="privacy.html#advertising">Privacy Policy</a> and
-      <a href="#" data-cookie-settings>Cookie settings</a>.
+      Sponsor banners support the Free plan. Nothing here asks you to click: keeping this page open in front is all it takes,
+      and you can close it at any time or <a href="index.html#pricing">upgrade</a> for every tool with no ads. Unlocks have a daily limit.
+      See our <a href="terms.html#ads">Terms</a> and <a href="privacy.html#advertising">Privacy Policy</a>.
     </p>
   </main>
   <footer data-site-footer></footer>
 
   <script src="assets/js/config.js"></script>
-  <script src="assets/js/plans.js?v=20261204"></script>
+  <script src="assets/js/plans.js?v=20261211"></script>
   <script src="assets/js/api.js?v=20261209"></script>
-  <script src="assets/js/ui.js?v=20261207"></script>
-  <script src="assets/js/ads.js?v=20261207"></script>
-  <script src="assets/js/unlock.js?v=20261206"></script>
+  <script src="assets/js/ui.js?v=20261211"></script>
+  <script src="assets/js/sponsors.js?v=20261211"></script>
+  <script src="assets/js/ads.js?v=20261211"></script>
+  <script src="assets/js/unlock.js?v=20261211c"></script>
 </body>
 </html>

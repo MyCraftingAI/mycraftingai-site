@@ -31,25 +31,12 @@ window.MCA_CONFIG = {
   /* Never change: the desktop app listens only on this host. */
   desktopCallbackHost: "127.0.0.1",
 
-  /* Advertising - only on the download page (get.html) and the unlock page
-     (unlock.html); never on account, sign-in, pricing or legal pages.
-     Leave a value empty and that place shows a MyCraftingAI notice instead.
-       client          Google AdSense publisher id, e.g. "ca-pub-1234567890123456".
-                       Also add website/ads.txt with your publisher id.
-       slots           AdSense display ad unit ids for the download page.
-       rewardedAdUnit  Google Ad Manager rewarded ad unit path, e.g.
-                       "/1234567/mycraftingai_rewarded". Rewarded ads are the
-                       only format Google allows in exchange for a reward;
-                       ordinary AdSense units must never be used for that.
+  /* Ad places - only on the download page (get.html) and the unlock page
+     (unlock.html); never on account, sign-in, pricing or legal pages. They show
+     sponsor banners bought on /advertise, or MyCraftingAI notices when none is
+     live. No third-party ad network is used.
        downloadDelay   Seconds the download page waits before the download. */
   ads: {
-    client: "ca-pub-7730731521219274",
-    slots: {
-      downloadTop: "7617513329",     /* AdSense "MCA Download Top" (horizontal, responsive) */
-      downloadSide: "4018334614",    /* AdSense "MCA Download Side" (square, responsive) */
-      downloadBottom: "2493499951"   /* AdSense "MCA Download Bottom" (horizontal, responsive; shown under the download status) */
-    },
-    rewardedAdUnit: "",
     downloadDelay: 10
   }
 };

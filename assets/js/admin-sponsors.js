@@ -77,15 +77,17 @@
 
   /** The text to paste into an email or media kit (last 30 days, honest numbers only). */
   function audSummary(a) {
-    var h = a.headline["30d"], n = kit().num;
+    var h = a.headline["30d"], n = kit().num, pl = h.placements || {};
     var since = a.viewersSince && (Date.now() - new Date(a.viewersSince + "T00:00:00Z")) < 30 * 86400000
       ? " (unique viewers counted since " + dayText(a.viewersSince) + ")" : "";
     var lines = [
       "MyCraftingAI audience, last 30 days" + since + ":",
-      "- " + n(h.viewers) + " different people opened our download page, " + n(h.views) + " page views in all (about " +
+      "- " + n(h.viewers) + " different people saw our ad pages, " + n(h.views) + " page views in all (about " +
         n(Math.round(h.avgViews)) + " a day).",
-      "- " + n(h.downloads) + " downloads of the app started there.",
-      "- The page has three sponsor places, all on screen as soon as it opens."
+      "- Download page: " + n((pl.download || {}).views || 0) + " views; unlock page (Free users unlocking tools): " +
+        n((pl.rewarded || {}).views || 0) + " views.",
+      "- " + n(h.downloads) + " downloads of the app started.",
+      "- Each page has three sponsor places, all on screen as soon as it opens; every banner rotates through all six."
     ];
     if (h.impressions) lines.push("- Sponsor banners: " + n(h.impressions) + " viewable impressions (at least half on screen for a second), " +
       h.ctr.toFixed(2) + "% click rate.");
@@ -100,28 +102,30 @@
     var t = a.totals, h = a.headline, n = kit().num, one = a.granularity === "hour";
     var perDay = one ? "" : "about " + n(Math.round(t.views / Math.max(1, a.buckets.length))) + " a day";
     var m = h["30d"], fact = function (label, value) { return '<div class="sp-aud-fact"><span>' + label + "</span><b>" + value + "</b></div>"; };
-    var facts = fact("Page views", n(m.views)) + fact("Unique viewers", n(m.viewers)) +
+    var mp = m.placements || {}, place = function (id) { return mp[id] || { views: 0, viewers: 0 }; };
+    var facts = fact("Download page views", n(place("download").views)) + fact("Unlock page views", n(place("rewarded").views)) +
+      fact("Unique viewers", n(m.viewers)) +
       fact("Views per viewer", m.viewers ? (m.views / m.viewers).toFixed(1) : "-") +
       fact("Downloads started", n(m.downloads)) + fact("Sponsor impressions", n(m.impressions)) +
       fact("Clicks", n(m.clicks) + (m.impressions ? " (" + m.ctr.toFixed(2) + "%)" : ""));
     var since = a.viewersSince ? "Unique viewers are counted since " + dayText(a.viewersSince) + ", estimated from hashed network addresses (no list of visitors is kept). " : "Unique viewers are counted from the first page view after this update. ";
     host.innerHTML =
       '<div class="ad-inline" style="justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">' +
-      '<div><h3>Audience</h3><p class="ad-sub" style="margin:2px 0 0">People who opened the download page, where all three sponsor places are. Use these numbers when you talk to advertisers.</p></div>' +
+      '<div><h3>Audience</h3><p class="ad-sub" style="margin:2px 0 0">People who saw our ad pages: the download page and the unlock page, three sponsor places each. Use these numbers when you talk to advertisers.</p></div>' +
       '<div class="ad-inline" style="gap:8px;flex-wrap:wrap"><div class="ad-seg" role="group" aria-label="Audience range">' + AUD_RANGES.map(function (r) {
         return '<button type="button" data-aud-range="' + r[0] + '"' + (r[0] === st.audRange ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + r[1] + "</button>";
       }).join("") + '</div><button type="button" class="btn btn-ghost btn-sm" data-aud-copy>Copy summary for advertisers</button></div></div>' +
       '<div class="sp-aud-tiles">' +
       audTile("Unique viewers", n(t.viewers), "today " + n(h.today.viewers) + " · 7 days " + n(h["7d"].viewers) + " · this month " + n(h.month.viewers), true) +
-      audTile("Download page views", n(t.views), perDay || "today, hour by hour") +
+      audTile("Ad page views", n(t.views), perDay || "today, hour by hour") +
       audTile("Sponsor impressions", n(t.impressions), a.liveCampaigns + " campaign" + (a.liveCampaigns === 1 ? "" : "s") + " running now") +
       audTile("Clicks", n(t.clicks), t.ctr.toFixed(2) + "% click rate") +
-      audTile("Downloads started", n(t.downloads), t.views ? Math.round(t.downloads / t.views * 100) + "% of page views" : "from the download page") +
+      audTile("Downloads started", n(t.downloads), "from the download page") +
       "</div>" +
       '<div class="sp-aud-body"><div><div class="ad-muted" style="font-size:12.5px" data-aud-sub></div>' +
       '<div class="ad-chart" data-aud-chart></div>' +
-      '<div class="sp-legend"><span><i style="background:#4f63f5"></i>Download page views</span><span><i style="background:#3dd68c;height:3px"></i>Unique viewers</span></div></div>' +
-      '<div class="sp-aud-side"><small>Download page, last 30 days</small>' + facts +
+      '<div class="sp-legend"><span><i style="background:#4f63f5"></i>Ad page views</span><span><i style="background:#3dd68c;height:3px"></i>Unique viewers</span></div></div>' +
+      '<div class="sp-aud-side"><small>Last 30 days</small>' + facts +
       '<p class="ad-muted" style="font-size:12px;margin:12px 0 0">' + esc(since) + "Impressions count once a banner is at least half on screen for a second while the visitor is looking.</p></div></div>";
     var rows = kit().bucketDays(a.buckets, ["viewers"]), monthly = rows.length && rows[0].month;
     $("[data-aud-sub]", host).textContent = "Per " + kit().per(a.granularity, monthly) + " (UTC) · " + kit().periodLine(a.period) +
@@ -185,7 +189,7 @@
       '<span data-sp-drop-text>Images: ' + IMAGE_SIZES.join(", ") + " (2 MB). Videos: " + esc(v.sizes.join(" or ")) +
       ", MP4 or WebM, up to " + v.maxSeconds + " s (" + v.maxMb + " MB).</span>" +
       '<span class="bar"><i data-sp-bar></i></span></label>' +
-      '<div class="sp-new-two"><label>Shows on<input class="input" value="Download page (3 ad places)" disabled>' +
+      '<div class="sp-new-two"><label>Shows on<input class="input" value="Download and unlock pages (6 ad places)" disabled>' +
       '<input type="hidden" name="placement" value="' + esc((o.placements[0] || { id: "download" }).id) + '"></label>' +
       '<label>Runs for<select name="days">' + RUN_TIMES.map(function (r) { return '<option value="' + r[0] + '">' + r[1] + "</option>"; }).join("") + "</select></label></div>" +
       '<label>Name shown with the banner<input class="input" name="title" maxlength="60" placeholder="e.g. MyCraftingAI Discord"></label>' +

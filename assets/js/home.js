@@ -891,7 +891,7 @@
     DATA.features.forEach(function (f) {
       body += row(f.label, plans.map(function (p) {
         if (p.features.indexOf(f.id) !== -1) return YES;
-        if ((p.rewarded || []).indexOf(f.id) !== -1) return '<td title="Unlock with a short ad on our website">With a short ad</td>';
+        if ((p.rewarded || []).indexOf(f.id) !== -1) return '<td title="Keep our sponsored unlock page open for a few seconds">With a sponsored unlock</td>';
         return NO;
       }));
     });

@@ -338,8 +338,8 @@
    * would use them must check MCA.consent.allows("analytics") or listen for
    * the "mca:consent" event. The choice is kept for 12 months. */
   var CONSENT_KEY = "mca_cookie_consent";
-  /* v2 added "advertising" (personalised ads on the download and unlock
-     pages), so everyone is asked again once. */
+  /* v2 added "advertising" for Google ads, which the site no longer uses; that
+     category is gone again (narrowing a choice needs no new question). */
   var CONSENT_VERSION = 2;
   var CONSENT_DAYS = 365;
 
@@ -352,10 +352,10 @@
     } catch (e) { return null; }
   }
 
-  function saveConsent(prefs, analytics, advertising) {
+  function saveConsent(prefs, analytics) {
     var value = {
       v: CONSENT_VERSION, at: Date.now(), essential: true,
-      preferences: !!prefs, analytics: !!analytics, advertising: !!advertising
+      preferences: !!prefs, analytics: !!analytics
     };
     try { localStorage.setItem(CONSENT_KEY, JSON.stringify(value)); } catch (e) { /* private mode: ask again next time */ }
     window.MCA.consent.current = value;
@@ -378,7 +378,7 @@
       '<div class="cookie-main">' +
       '<div class="cookie-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5Zm-3.5 7a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm5 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM8 15.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"/></svg></div>' +
       '<div class="cookie-text"><b>We value your privacy</b>' +
-      '<p>We use essential cookies to keep you signed in and to protect your account. With your permission we\'d also use optional cookies to remember your preferences, understand how the site is used and show personalised ads on our download and unlock pages. ' +
+      '<p>We use essential cookies to keep you signed in and to protect your account. With your permission we\'d also use optional cookies to remember your preferences and understand how the site is used. ' +
       'Read our <a href="privacy.html#cookies">Cookie Policy</a>.</p></div>' +
       '<div class="cookie-actions">' +
       '<button class="btn btn-ghost" type="button" data-consent="custom">Customize</button>' +
@@ -391,15 +391,12 @@
       '<span class="switch"><input type="checkbox" data-opt="preferences"><i></i></span></label>' +
       '<label class="cookie-opt"><span><b>Analytics</b><small>Anonymous statistics that help us improve pages. Off unless you allow it.</small></span>' +
       '<span class="switch"><input type="checkbox" data-opt="analytics"><i></i></span></label>' +
-      '<label class="cookie-opt"><span><b>Personalised advertising</b><small>Lets Google and its partners use cookies to show ads based on your interests on the download and unlock pages. If this is off, those pages show non-personalised ads.</small></span>' +
-      '<span class="switch"><input type="checkbox" data-opt="advertising"><i></i></span></label>' +
       '<div class="cookie-actions"><button class="btn btn-primary" type="button" data-consent="save">Save choices</button></div>' +
       "</div>";
     document.body.appendChild(bar);
     if (current) {
       bar.querySelector('[data-opt="preferences"]').checked = !!current.preferences;
       bar.querySelector('[data-opt="analytics"]').checked = !!current.analytics;
-      bar.querySelector('[data-opt="advertising"]').checked = !!current.advertising;
     }
     requestAnimationFrame(function () { bar.classList.add("show"); });
     function close() {
@@ -416,12 +413,11 @@
         bar.classList.toggle("expanded", !box.hidden);
         return;
       }
-      if (choice === "all") saveConsent(true, true, true);
-      else if (choice === "essential") saveConsent(false, false, false);
+      if (choice === "all") saveConsent(true, true);
+      else if (choice === "essential") saveConsent(false, false);
       else saveConsent(
         bar.querySelector('[data-opt="preferences"]').checked,
-        bar.querySelector('[data-opt="analytics"]').checked,
-        bar.querySelector('[data-opt="advertising"]').checked
+        bar.querySelector('[data-opt="analytics"]').checked
       );
       close();
     });

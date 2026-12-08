@@ -704,19 +704,26 @@ main, .site-footer { position: relative; z-index: 1; }
 .unlock-card .lede { color: var(--muted); margin: 10px auto 0; max-width: 44ch; }
 .unlock-reward { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 8px 14px; border-radius: 999px; background: rgba(79,99,245,.12); border: 1px solid rgba(138,160,255,.25); font: 600 14px var(--font); color: #cfd6ff; }
 .unlock-actions { margin-top: 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.unlock-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 26px; text-align: left; }
-.unlock-steps div { background: rgba(255,255,255,.025); border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 13.5px; color: var(--muted); }
-.unlock-steps b { display: block; color: var(--text); font: 600 12px var(--mono); margin-bottom: 4px; }
 .unlock-progress { margin: 22px auto 6px; max-width: 380px; }
+.unlock-note { margin: 14px auto 0; max-width: 46ch; color: var(--dim); font-size: 13px; }
 .unlock-progress .get-bar { margin: 0 0 10px; }
 .unlock-progress small { color: var(--muted); font: 500 12.5px var(--mono); }
-.unlock-sponsor { margin-top: 20px; text-align: left; border: 1px solid var(--rim); border-radius: 14px; padding: 18px; background: linear-gradient(135deg, rgba(79,99,245,.12), rgba(61,214,140,.06)); }
-.unlock-sponsor .ad-label { position: static; display: block; margin-bottom: 8px; }
-.unlock-sponsor b { font: 600 17px var(--display); }
-.unlock-sponsor p { margin: 6px 0 12px; color: var(--muted); font-size: 14.5px; }
+/* The unlock page with its three ad places (wide top, wide under the card, rectangle beside it). */
+.unlock.unlock-ads { max-width: 1100px; padding-top: 18px; }
+.unlock-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 22px; margin-top: 18px; align-items: start; }
+.unlock-grid > * { min-width: 0; }
+/* Compact card so all three ad places fit on a laptop screen. */
+.unlock-ads .unlock-card { padding: 24px 26px; }
+.unlock-ads .unlock-icon { width: 54px; height: 54px; margin-bottom: 12px; border-radius: 15px; }
+.unlock-ads .unlock-icon svg { width: 26px; height: 26px; }
+.unlock-ads .unlock-reward { margin-top: 14px; }
+.unlock-ads .unlock-actions { margin-top: 18px; flex-direction: row; flex-wrap: wrap; justify-content: center; }
+.unlock-below { margin-top: 16px; }
+.unlock-side { position: sticky; top: 90px; }
+@media (max-width: 900px) { .unlock-grid { grid-template-columns: 1fr; } .unlock-side { position: static; } }
 .unlock-fine { margin-top: 18px; color: var(--dim); font-size: 12.5px; line-height: 1.55; }
 .unlock-fine a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 560px) { .unlock-steps { grid-template-columns: 1fr; } .unlock-card { padding: 24px 18px; } }
+@media (max-width: 560px) { .unlock-card { padding: 24px 18px; } }
 
 /* Paused while the page isn't in front (download and unlock pages). */
 .get-ring.paused { background: conic-gradient(var(--amber) calc(var(--p) * 1%), rgba(255,255,255,.07) 0); }

@@ -1,8 +1,9 @@
 /*
  * Unlock page: the MyCraftingAI app opens unlock.html#t=<ticket> for a Free
- * account. The visitor chooses to watch one Google rewarded ad; when the ad
- * reports the reward, the server marks the ticket granted and the app unlocks
- * on its own. If no ad is available, a short MyCraftingAI message plays instead.
+ * account. The page has three ad places (sponsor banners, or MyCraftingAI
+ * notices when no sponsor is live). The visitor starts the unlock and keeps the
+ * page in front for a few seconds; the server times it from heartbeats, marks
+ * the ticket granted and the app unlocks on its own. Nobody is asked to click.
  *
  * The ticket is a single-use capability: it is read from the URL fragment
  * (never sent to the web server in a request line), then removed from the
@@ -16,7 +17,7 @@
   var KEY = "mca_unlock_ticket";
   var ticket = "";
   var info = null;
-  var source = "";  // "google" (rewarded ad) or "house" (our own message), sent with the claim
+  var source = "house";  // "sponsor" when at least one sponsor banner is showing, else "house"; sent with the claim
 
   /** Anonymous page counter; never allowed to break the page. */
   function track(name) {
@@ -63,23 +64,23 @@
     failed("Something went wrong", (err && err.message) || "Please try again from the app.");
   }
 
+  /** How long the unlock takes, as the server said (15 s unless changed). */
+  function seconds() { return Math.max(5, Number(info && info.minSeconds) || 15); }
+
   function intro(notice) {
     var title = info.kind === "build" ? "Unlock Build & Run" : "Unlock Texture Studio";
     var lede = info.kind === "build"
-      ? "Watch one short ad and MyCraftingAI unlocks one Build & Run: compile your mod, launch Minecraft and fix errors automatically."
-      : "Watch one short ad and MyCraftingAI unlocks Texture Studio and the pixel-art AI for " + esc(info.reward.replace(/ of Texture Studio$/, "")) + ".";
+      ? "Keep this page open for " + seconds() + " seconds while our sponsors are shown. Then build your mod, launch Minecraft and fix errors automatically, once."
+      : "Keep this page open for " + seconds() + " seconds while our sponsors are shown. Then use Texture Studio and the pixel-art AI for " + esc(info.reward.replace(/ of Texture Studio$/, "")) + ".";
     render("lock", "",
       "<h1>" + title + "</h1>" +
       '<p class="lede">' + lede + "</p>" +
       '<span class="unlock-reward">You get: ' + esc(info.reward) + "</span>" +
       (notice ? '<p class="lede" style="color:var(--amber);margin-top:14px">' + esc(notice) + "</p>" : "") +
       '<div class="unlock-actions">' +
-      '<button class="btn btn-primary btn-lg" type="button" data-watch>Watch a short ad</button>' +
+      '<button class="btn btn-primary btn-lg" type="button" data-watch>Start the unlock</button>' +
       '<a class="btn btn-ghost" href="index.html#pricing">Or upgrade for no ads</a></div>' +
-      '<div class="unlock-steps">' +
-      "<div><b>1 · Watch</b>Watch the ad to the end. Keep this page in front: the timer pauses if you switch away.</div>" +
-      "<div><b>2 · Unlock</b>We confirm it and unlock your app automatically.</div>" +
-      "<div><b>3 · Create</b>Go back to MyCraftingAI. No need to keep this page.</div></div>");
+      '<p class="unlock-note">The timer pauses if you switch to another tab or program. We unlock your app automatically when it ends.</p>');
     card.querySelector("[data-watch]").addEventListener("click", watch);
   }
 
@@ -133,31 +134,19 @@
     })();
   }
 
-  function loading() {
+  function timed(secs) {
+    track(source === "sponsor" ? "unlock.sponsor" : "unlock.house");
     render("play", "",
-      "<h1>Loading a short ad&hellip;</h1>" +
-      '<p class="lede">The ad opens on top of this page. Watch it to the end to get your reward.</p>' +
-      '<div class="unlock-progress"><div class="get-bar"><i style="width:35%;animation:none"></i></div><small>Requesting an ad from Google</small></div>');
-  }
-
-  function sponsor(seconds) {
-    source = "house";
-    track("unlock.house");
-    render("play", "",
-      "<h1>A short message from MyCraftingAI</h1>" +
-      '<p class="lede">No ad is available for you right now, so here is a quick note from us instead. Your unlock is on its way.</p>' +
-      '<div class="unlock-sponsor"><span class="ad-label">From MyCraftingAI</span>' +
-      "<b>Builder unlocks every tool, with no ads</b>" +
-      "<p>Texture Studio and Build & Run whenever you need them, Low and Normal thinking, and 2,000 Coins a month (3,000 in your first) for $5.63 a month.</p>" +
-      '<a class="btn btn-ghost btn-sm" href="index.html#pricing" target="_blank" rel="noopener">See plans</a></div>' +
+      "<h1>Unlocking&hellip;</h1>" +
+      '<p class="lede">Keep this page in front. Your reward is on its way; the banners around this card are from our sponsors.</p>' +
       '<div class="unlock-progress" data-progress><div class="get-bar"><i></i></div><small></small></div>');
-    progress(seconds, "Unlocking soon", claim);
+    progress(secs, "Unlocking", claim);
   }
 
   function claiming(seconds) {
     render("play", "",
       "<h1>Finishing up&hellip;</h1>" +
-      '<p class="lede">Thanks for watching. We\'re confirming your reward.</p>' +
+      '<p class="lede">Thanks for waiting. We\'re confirming your reward.</p>' +
       '<div class="unlock-progress" data-progress><div class="get-bar"><i></i></div><small></small></div>');
     progress(seconds, "Confirming", claim);
   }
@@ -193,19 +182,7 @@
       info = r || info;
       if (info.status === "granted") { done(); return; }
       startBeats();
-      var fallbackSeconds = Math.max(5, Number(info.secondsLeft) || Number(info.minSeconds) || 15);
-      if (!(MCA.ads && MCA.ads.rewardedConfigured)) { sponsor(fallbackSeconds); return; }
-      loading();
-      MCA.ads.rewarded({
-        ready: function () {
-          source = "google";
-          track("unlock.google");
-          render("play", "", "<h1>Ad playing</h1><p class=\"lede\">Watch to the end to unlock your reward.</p>");
-        },
-        granted: claim,
-        closed: function () { stopBeats(); track("unlock.closed"); intro("The ad was closed before the end, so nothing was unlocked yet. You can try again."); },
-        unavailable: function () { sponsor(fallbackSeconds); }
-      });
+      timed(Math.max(5, Number(info.secondsLeft) || seconds()));
     }, fromError).catch(unexpected);
   }
 
@@ -223,9 +200,13 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
+    // The ad places fill on every visit, with or without an unlock link.
+    if (window.MCA && MCA.ads) {
+      MCA.ads.display().then(function (r) { if (r && r.sponsored) source = "sponsor"; }, function () { /* notices stay */ });
+    }
     ticket = readTicket();
     if (!ticket) {
-      failed("Open this page from the app", "In MyCraftingAI on the Free plan, press Build & Run or open Texture Studio and choose Watch ad. This page then opens with your personal unlock link.");
+      failed("Open this page from the app", "In MyCraftingAI on the Free plan, press Build & Run or open Texture Studio and choose the ad unlock. This page then opens with your personal unlock link.");
       return;
     }
     // Safety net: if the server doesn't answer at all, don't spin forever.

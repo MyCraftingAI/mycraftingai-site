@@ -26,8 +26,8 @@ window.MCA_PLANS = {
         "Pay only for what the AI really uses",
         "Mod Assistant and code editor",
         "Thinking mode: None (fastest, fewest Coins)",
-        "Build & Run: one short ad per run",
-        "Texture Studio: 5 minutes per short ad"
+        "Build & Run: one short sponsored unlock per run",
+        "Texture Studio: 5 minutes per sponsored unlock"
       ],
       "popular": false,
       "thinking": [
