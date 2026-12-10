@@ -233,11 +233,211 @@
             whenReady(function () { legalPrompt(me); });
           }
         }
+        if (me && me.popups && me.popups.length && !(me.legal && (me.legal.needsUsername || me.legal.accepted === false))) {
+          queuePopups(me.popups);
+        }
         return me;
       });
     };
     api.me.legalGated = true;
   }
+
+  /* ------------------------------------------------- pop-up messages
+   * A message the MyCraftingAI team wrote to this account in the admin panel.
+   * It comes with /v1/me (every page load) or, while a page stays open, after the
+   * 30-second heartbeat says one is waiting ("mca:popups" from api.js). Shown once:
+   * "OK, got it" tells the server it was read, so the app won't show it again either.
+   * When the team allows replies, the pop-up has a reply box (a reply also counts as
+   * read), and an answer from the team shows the conversation so far above it.
+   * Server: backend/app/services/user_messages.py. */
+  var POPUP_SKIP_PAGES = ["welcome.html", "login.html", "signup.html", "forgot.html", "desktop.html", "unlock.html", "404.html"];
+  var popupQueue = [], popupKnown = {}, popupOpen = false;
+
+  function apiRoot() { return String(cfg.apiBase || "").replace(/\/+$/, ""); }
+
+  function queuePopups(list) {
+    if (POPUP_SKIP_PAGES.indexOf(currentPage()) !== -1 || !list) return;
+    list.forEach(function (m) {
+      if (m && m.id && !popupKnown[m.id]) { popupKnown[m.id] = 1; popupQueue.push(m); }
+    });
+    whenReady(nextPopup);
+  }
+
+  function fetchPopups() {
+    var base = apiRoot();
+    if (!base || !window.fetch) return;
+    fetch(base + "/v1/users/messages", { credentials: "include", headers: { "Accept": "application/json" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (r) { if (r && r.messages) queuePopups(r.messages); }, function () { /* next heartbeat */ });
+  }
+
+  function popupMark(id, what) {
+    var base = apiRoot();
+    if (!base || !window.fetch) return;
+    try {
+      fetch(base + "/v1/users/messages/" + encodeURIComponent(id) + "/" + what, {
+        method: "POST", credentials: "include", keepalive: true, headers: { "Accept": "application/json" }
+      }).catch(function () { /* shows again next time */ });
+    } catch (e) { /* very old browser */ }
+  }
+
+  /** Plain text -> paragraphs; https links become links. */
+  function popupText(text) {
+    return String(text || "").split(/\n\s*\n/).map(function (para) {
+      var html = escapeHtml(para.trim()).replace(/\n/g, "<br>").replace(/https:\/\/[^\s<]+[^\s<.,;:!?)]/g, function (url) {
+        return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + "</a>";
+      });
+      return html ? "<p>" + html + "</p>" : "";
+    }).join("");
+  }
+
+  function popupStyle() {
+    if (document.getElementById("mca-popup-style")) return;
+    var css = document.createElement("style");
+    css.id = "mca-popup-style";
+    css.textContent =
+      ".popup-msg{z-index:210}" +
+      ".popup-msg .modal-card{max-width:520px;box-shadow:0 30px 80px rgba(0,0,0,.55);animation:popup-in .22s ease-out}" +
+      ".popup-msg .popup-head{display:flex;align-items:center;justify-content:space-between;gap:12px}" +
+      ".popup-msg .popup-x{width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer}" +
+      ".popup-msg .popup-x:hover,.popup-msg .popup-x:focus-visible{background:rgba(255,255,255,.07);color:var(--text)}" +
+      ".popup-msg h3{margin-top:16px;overflow-wrap:anywhere}" +
+      ".popup-msg .popup-body{margin-top:10px;max-height:min(52vh,420px);overflow:auto;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}" +
+      ".popup-msg .popup-body p{margin:0 0 10px}" +
+      ".popup-msg .popup-body a{color:var(--accent);text-decoration:underline}" +
+      ".popup-msg .popup-when{margin-top:12px;font:12px var(--mono);color:var(--dim)}" +
+      ".popup-msg .actions{align-items:center}" +
+      ".popup-msg .popup-more{margin-right:auto;font-size:13px;color:var(--dim)}" +
+      ".popup-msg .popup-thread{margin-top:14px;display:flex;flex-direction:column;gap:8px;max-height:min(30vh,260px);overflow:auto;padding:2px 2px 12px;border-bottom:1px solid var(--rim)}" +
+      ".popup-msg .popup-line{max-width:85%;padding:8px 12px;border-radius:12px;font-size:14px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}" +
+      ".popup-msg .popup-line small{display:block;font:11px var(--mono);color:var(--dim);margin-bottom:2px;white-space:normal}" +
+      ".popup-msg .popup-line.team{align-self:flex-start;background:rgba(255,255,255,.05);border:1px solid var(--rim);color:var(--muted);border-bottom-left-radius:4px}" +
+      ".popup-msg .popup-line.you{align-self:flex-end;background:rgba(79,99,245,.16);border:1px solid rgba(79,99,245,.35);color:var(--text);border-bottom-right-radius:4px}" +
+      ".popup-msg .popup-reply{margin-top:14px}" +
+      ".popup-msg .popup-reply textarea{width:100%;min-height:84px;max-height:220px;resize:vertical;padding:10px 12px;border-radius:10px;border:1px solid var(--rim);background:rgba(0,0,0,.25);color:var(--text);font:14px/1.5 var(--font,inherit)}" +
+      ".popup-msg .popup-reply textarea:focus{outline:none;border-color:var(--accent)}" +
+      ".popup-msg .popup-reply-foot{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:12px;color:var(--dim)}" +
+      ".popup-msg .popup-reply-err{color:#ff9a9d}" +
+      ".popup-msg .popup-sent{margin-top:14px;padding:10px 12px;border-radius:10px;background:rgba(61,214,140,.1);border:1px solid rgba(61,214,140,.35);color:var(--text);font-size:14px}" +
+      "@keyframes popup-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}" +
+      "@media (prefers-reduced-motion:reduce){.popup-msg .modal-card{animation:none}}";
+    document.head.appendChild(css);
+  }
+
+  function nextPopup() {
+    if (popupOpen || !popupQueue.length || !document.body) return;
+    if (document.querySelector(".legal-modal.open")) { setTimeout(nextPopup, 3000); return; }
+    var m = popupQueue.shift();
+    popupOpen = true;
+    popupStyle();
+    var sent = "";
+    try {
+      sent = new Date(m.sentAt).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    } catch (e) { sent = ""; }
+    var more = popupQueue.length;
+    var host = document.createElement("div");
+    host.className = "modal popup-msg open";
+    host.setAttribute("role", "dialog");
+    host.setAttribute("aria-modal", "true");
+    host.setAttribute("aria-labelledby", "popup-title");
+    host.setAttribute("aria-describedby", "popup-body");
+    host.innerHTML =
+      '<div class="modal-card">' +
+      '<div class="popup-head"><span class="chip"><span class="dot"></span>Message from MyCraftingAI</span>' +
+      '<button type="button" class="popup-x" data-popup-close aria-label="Close">&times;</button></div>' +
+      '<h3 id="popup-title">' + escapeHtml(m.title || "A message from MyCraftingAI") + "</h3>" +
+      popupThread(m.thread) +
+      '<div class="popup-body" id="popup-body">' + popupText(m.body) + "</div>" +
+      (sent ? '<div class="popup-when">Sent ' + escapeHtml(sent) + "</div>" : "") +
+      (m.allowReply ? '<div class="popup-reply" data-popup-reply><label class="sr-only" for="popup-reply-text">Your reply</label>' +
+        '<textarea id="popup-reply-text" maxlength="2000" placeholder="Write a reply to the MyCraftingAI team…"></textarea>' +
+        '<div class="popup-reply-foot"><span data-popup-reply-note>Ctrl+Enter sends</span><span data-popup-reply-count>0 / 2,000</span></div></div>' : "") +
+      '<div class="actions">' + (more ? '<span class="popup-more">' + more + " more message" + (more > 1 ? "s" : "") + "</span>" : "") +
+      (m.allowReply ? '<button type="button" class="btn btn-ghost" data-popup-close>' + (more ? "Next" : "Close") + "</button>" +
+        '<button type="button" class="btn btn-primary" data-popup-send disabled>Send reply</button>'
+        : '<button type="button" class="btn btn-primary" data-popup-close>' + (more ? "Next" : "OK, got it") + "</button>") + "</div></div>";
+    var before = document.activeElement;
+    function close() {
+      document.removeEventListener("keydown", onKey);
+      popupMark(m.id, "seen");
+      host.remove();
+      popupOpen = false;
+      if (before && before.focus && document.contains(before)) { try { before.focus(); } catch (e) { /* ignore */ } }
+      setTimeout(nextPopup, 250);
+    }
+    var area = host.querySelector("#popup-reply-text"), sendBtn = host.querySelector("[data-popup-send]");
+    function sendReply() {
+      var text = area.value.trim();
+      if (!text || sendBtn.disabled) return;
+      sendBtn.disabled = true; area.disabled = true;
+      sendBtn.textContent = "Sending…";
+      var note = host.querySelector("[data-popup-reply-note]");
+      var base = apiRoot();
+      fetch(base + "/v1/users/messages/" + encodeURIComponent(m.id) + "/reply", {
+        method: "POST", credentials: "include",
+        headers: { "Accept": "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({ body: text })
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok) throw new Error((d && d.error && d.error.message) || "Couldn't send your reply. Try again.");
+        });
+      }).then(function () {
+        var box = host.querySelector("[data-popup-reply]");
+        box.outerHTML = '<div class="popup-sent" role="status">&#10003; Sent. Thanks - the MyCraftingAI team will read it and answer here.</div>';
+        sendBtn.remove();
+        var done = host.querySelector(".actions [data-popup-close]");
+        done.className = "btn btn-primary";
+        if (done.textContent === "Close") done.textContent = "OK";
+        done.focus();
+      }, function (err) {
+        sendBtn.disabled = false; area.disabled = false; sendBtn.textContent = "Send reply";
+        note.className = "popup-reply-err"; note.textContent = err.message || "Couldn't send your reply. Try again.";
+        area.focus();
+      });
+    }
+    if (area) {
+      area.addEventListener("input", function () {
+        sendBtn.disabled = !area.value.trim();
+        host.querySelector("[data-popup-reply-count]").textContent = area.value.length.toLocaleString("en-US") + " / 2,000";
+      });
+      area.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendReply(); }
+      });
+      sendBtn.addEventListener("click", sendReply);
+    }
+    function onKey(e) {
+      if (e.key === "Escape") {
+        if (area && document.contains(area) && area.value.trim()) return;  // don't lose a reply being written
+        e.preventDefault(); close();
+      }
+      if (e.key === "Tab") {  // keep focus inside the message
+        var f = host.querySelectorAll("button:not([disabled]), a[href], textarea:not([disabled])"), first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    }
+    host.querySelectorAll("[data-popup-close]").forEach(function (b) { b.addEventListener("click", close); });
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(host);
+    popupMark(m.id, "shown");
+    var ok = area || host.querySelector(".btn-primary");
+    if (ok) ok.focus();
+    var thread = host.querySelector(".popup-thread");
+    if (thread) thread.scrollTop = thread.scrollHeight;
+  }
+
+  /** The conversation so far (an answer from the team): chat bubbles, oldest first. */
+  function popupThread(lines) {
+    if (!lines || !lines.length) return "";
+    return '<div class="popup-thread" aria-label="Earlier messages">' + lines.map(function (l) {
+      var at = "";
+      try { at = new Date(l.at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { at = ""; }
+      return '<div class="popup-line ' + (l.from === "you" ? "you" : "team") + '"><small>' + (l.from === "you" ? "You" : "MyCraftingAI") +
+        (at ? " · " + escapeHtml(at) : "") + "</small>" + escapeHtml(l.body) + "</div>";
+    }).join("") + "</div>";
+  }
+
+  document.addEventListener("mca:popups", fetchPopups);
 
   function whenReady(fn) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);

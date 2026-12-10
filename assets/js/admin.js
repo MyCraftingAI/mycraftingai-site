@@ -268,6 +268,7 @@
     if (view === "community" && window.MCA.adminCommunity) window.MCA.adminCommunity.load();
     if (view === "learning" && window.MCA.adminLearning) window.MCA.adminLearning.load();
     if (view === "sponsors" && window.MCA.adminSponsors) window.MCA.adminSponsors.load();
+    if (view === "messages" && window.MCA.adminPopups) window.MCA.adminPopups.load();
     window.scrollTo(0, 0);
   }
 
@@ -1008,7 +1009,7 @@
     if (!u.verified) t.push('<span class="ad-tag warn">unverified</span>');
     if (u.twoFactor) t.push('<span class="ad-tag info">2-step</span>');
     if (u.dailyLimitOverride != null) t.push('<span class="ad-tag info">custom limit</span>');
-    if (u.debt) t.push('<span class="ad-tag warn" title="Coins owed after the last request">owes ' + fmt(u.debt) + "</span>");
+    if (u.debt) t.push('<span class="ad-tag warn" title="AI requests cost this much more than the account had: the balance is below 0">owes ' + fmt(u.debt) + "</span>");
     if (u.hasNote) t.push('<span class="ad-tag plan">note</span>');
     return t.join("") || '<span class="ad-muted">active</span>';
   }
@@ -1024,17 +1025,21 @@
   /** What's left, or what is owed, in one short line. */
   function leftText(c) {
     if (c.total == null) return "no limit";
-    if (c.debt) return '<span style="color:var(--amber, #f5b74a)">owes ' + fmt(c.debt) + "</span>";
+    if (c.debt) return '<span style="color:var(--ruby)">balance −' + fmt(c.debt) + "</span>";
     return fmt(Math.max(0, c.left)) + " left";
   }
+  /** Coins really spent: what the account had, plus whatever went past 0 (owed). */
+  function spentUnits(c) { return (c.used || 0) + (c.debt || 0); }
   function usage(u) {
     var c = u.coins;
     if (c) {
       var foot = '<div class="ad-muted" style="font-size:11px">' + leftText(c) + " · " + esc(scopeText(c)) + "</div>";
       if (c.total == null) return '<span class="ad-mono">' + fmt(c.used) + '</span> <span class="ad-muted">/ ∞</span>' + foot;
-      var p = c.total ? Math.min(100, c.used / c.total * 100) : 0;
+      var spent = spentUnits(c);
+      var p = c.total ? Math.min(100, spent / c.total * 100) : 0;
       var colour = c.debt || p >= 100 ? "var(--ruby)" : p > 80 ? "var(--amber)" : "var(--accent)";
-      return '<span class="ad-mono">' + fmt(c.used) + '</span> <span class="ad-muted">/ ' + fmt(c.total) + "</span>" +
+      var title = c.debt ? ' title="Spent ' + fmt(spent) + " of " + fmt(c.total) + " Coins: " + fmt(c.debt) + ' more than the account had"' : "";
+      return '<span class="ad-mono"' + title + (c.debt ? ' style="color:var(--ruby)"' : "") + ">" + fmt(spent) + '</span> <span class="ad-muted">/ ' + fmt(c.total) + "</span>" +
         '<div class="ad-meter"><i style="width:' + (c.used ? Math.max(2, p) : 0) + "%;background:" + colour + '"></i></div>' + foot;
     }
     var when = '<div class="ad-muted" style="font-size:11px">' + spanOf(u) + "</div>";
@@ -1134,7 +1139,7 @@
 
   /* --------------------------------------------------------- user panel */
   var TABS = [["overview", "Overview"], ["ai", "AI & limits"], ["unlocks", "Unlocks"], ["plan", "Plan"], ["purchases", "Purchases"], ["security", "Security"],
-    ["messages", "Email"], ["notes", "Notes"], ["activity", "Activity"], ["danger", "Danger zone"]];
+    ["messages", "Messages"], ["notes", "Notes"], ["activity", "Activity"], ["danger", "Danger zone"]];
 
   function openUser(id, tab) {
     state.tab = tab || "overview";
@@ -1172,6 +1177,7 @@
           '<button class="ad-x" data-close aria-label="Close">✕</button></div>' +
         '<div class="ad-quick">' +
           '<button class="btn btn-sm" data-q="email">✉ Email</button>' +
+          '<button class="btn btn-sm" data-q="popup" title="A message window on their screen in the app and on the website">💬 Pop-up</button>' +
           (u.aiEnabled ? '<button class="btn btn-warn btn-sm" data-q="pause">Pause AI</button>' : '<button class="btn btn-ok btn-sm" data-q="resume">Resume AI</button>') +
           '<button class="btn btn-sm" data-q="bonus">+ Coins</button>' +
           '<button class="btn btn-sm" data-q="signout">Sign out everywhere</button>' +
@@ -1192,7 +1198,7 @@
     body.innerHTML = html;
     body.scrollTop = 0;
     if (state.tab === "overview") miniChart(u);
-    if (state.tab === "messages") wireUserMail(u);
+    if (state.tab === "messages") { wireUserMail(u); if (window.MCA.adminPopups) window.MCA.adminPopups.user(u); }
   }
 
   function coinCards(u) {
@@ -1204,10 +1210,12 @@
     }
     var ends = c.scope === "starter" && c.starter && c.starter.expiresAt ? "valid until " + when(c.starter.expiresAt)
       : c.scope === "month" && c.periodEndsAt ? "renews " + when(c.periodEndsAt) : c.scope === "today" ? "refills 00:00 UTC" : "";
-    return "<div><small>Coins used</small><b>" + fmt(c.used) + '</b><span class="ad-muted" style="font-size:12px">' +
+    var spent = c.total == null ? c.used : spentUnits(c);
+    return "<div><small>Coins used</small><b" + (c.debt ? ' style="color:var(--ruby)"' : "") + ">" + fmt(spent) + '</b><span class="ad-muted" style="font-size:12px">' +
         (c.total == null ? "no limit" : "of " + fmt(c.total)) + " · " + esc(scopeText(c)) + "</span></div>" +
-      "<div><small>Coins left</small><b" + (c.debt ? ' style="color:var(--amber, #f5b74a)"' : "") + ">" + (c.total == null ? "Unlimited" : fmt(Math.max(0, c.left))) + "</b>" +
-        '<span class="ad-muted" style="font-size:12px">' + (c.debt ? "owes " + fmt(c.debt) + " from the last request" : esc(ends)) + "</span></div>";
+      "<div><small>" + (c.debt ? "Balance" : "Coins left") + "</small><b" + (c.debt ? ' style="color:var(--ruby)"' : "") + ">" +
+        (c.total == null ? "Unlimited" : c.debt ? "−" + fmt(c.debt) : fmt(Math.max(0, c.left))) + "</b>" +
+        '<span class="ad-muted" style="font-size:12px">' + (c.debt ? "owes " + fmt(c.debt) + " · spent past 0" : esc(ends)) + "</span></div>";
   }
 
   function tabOverview(u) {
@@ -1344,7 +1352,7 @@
               ' <span class="ad-muted">· ' + esc(scopeText(u.coins)) + "</span></span></div>"
           : '<div class="r"><span>Available ' + span + "</span><b>" + tokens(u.dailyLimit) + "</b></div>" +
             '<div class="r"><span>Used ' + span + "</span><span>" + fmt(u.usedToday) + " Coins</span></div>") +
-        (u.debt ? '<div class="r"><span>Owed after the last request</span><span><b style="color:var(--amber, #f5b74a)">' + fmt(u.debt) + " Coins</b> <button class=\"btn btn-ghost btn-sm\" data-debt-clear>Forgive</button></span></div>" : "") + "</div>" +
+        (u.debt ? '<div class="r"><span>Owed (spent past 0)</span><span><b style="color:var(--amber, #f5b74a)">' + fmt(u.debt) + " Coins</b> <button class=\"btn btn-ghost btn-sm\" data-debt-clear>Forgive</button></span></div>" : "") + "</div>" +
         '<div class="ad-inline" style="margin-top:12px"><input class="input" type="number" min="0" step="1" data-limit placeholder="' + (monthly ? "Custom Coins per billing period, e.g. 5000" : "Custom Coins per day, e.g. 50") + '"><button class="btn" data-limit-save>Set allowance</button>' +
         (u.dailyLimitOverride != null ? '<button class="btn btn-ghost" data-limit-clear>Use plan default</button>' : "") + "</div></div>" +
       ((u.gifts || []).length ? '<div class="ad-card"><h3>Coin gifts</h3><p class="ad-sub">Active gifts on this account (manage them in Coin gifts).</p><div class="ad-rows">' + u.gifts.map(function (g) {
@@ -1441,7 +1449,8 @@
 
   function tabMessages(u) {
     var sent = (u.activity || []).filter(function (e) { return e.action === "email"; });
-    return '<div class="ad-card"><h3>Write to ' + esc(u.username) + "</h3><p class=\"ad-sub\">Sent to " + esc(u.email) + " and saved in the activity log.</p>" +
+    return '<div data-popup-user></div>' +  /* pop-up message card: admin-popups.js */
+      '<div class="ad-card"><h3>Write to ' + esc(u.username) + "</h3><p class=\"ad-sub\">Sent to " + esc(u.email) + " and saved in the activity log.</p>" +
       '<div class="ad-form"><label>From<select data-um-from>' + senderOptions("support") + "</select></label>" +
       '<label>Template<select data-um-template><option value="">- start from scratch -</option><option value="support">Support reply</option><option value="welcome">Welcome</option><option value="upgrade">Upgrade offer</option><option value="feature">New feature</option></select></label>' +
       '<label>Subject<input class="input" data-um-subject maxlength="200"></label>' +
@@ -1519,6 +1528,7 @@
 
     var q = t.dataset.q;
     if (q === "email") { state.tab = "messages"; return renderPanel(u); }
+    if (q === "popup") { state.tab = "messages"; renderPanel(u); var pp = $("[data-pp-body]"); if (pp) pp.focus(); return; }
     if (q === "copy") { navigator.clipboard && navigator.clipboard.writeText(u.id); return toast("User ID copied"); }
     if (q === "pause") { state.tab = "ai"; return renderPanel(u); }
     if (q === "resume") return run(t, A.update(u.id, { aiPaused: false, notifyUser: true }), null, "Resuming").then(function (d) { applied(d, "AI resumed - user notified"); });
@@ -1543,7 +1553,7 @@
     }
     if (t.matches("[data-limit-clear]")) return run(t, A.update(u.id, { clearDailyLimit: true }), null, "Saving").then(function (d) { applied(d, "Back to the plan's limit"); });
     if (t.matches("[data-debt-clear]")) {
-      return ask({ title: "Forgive " + fmt(u.debt) + " owed Coins?", text: u.username + "'s last AI request cost more than they had left. Forgiving it brings the balance back up by that amount; it isn't charged anywhere else.", ok: "Forgive" }).then(function (v) {
+      return ask({ title: "Forgive " + fmt(u.debt) + " owed Coins?", text: u.username + "'s AI requests cost " + fmt(u.debt) + " Coins more than they had. Forgiving it brings the balance back up by that amount; it isn't charged anywhere else.", ok: "Forgive" }).then(function (v) {
         if (v) run(t, A.update(u.id, { clearDebt: true }), null, "Saving").then(function (d) { applied(d, "Owed Coins forgiven"); });
       });
     }
@@ -3265,7 +3275,8 @@
     users: function () { return loadUsers(); }, activity: function () { loadEvents(); },
     community: function () { if (window.MCA.adminCommunity) return window.MCA.adminCommunity.load(true); },
     learning: function () { if (window.MCA.adminLearning) return window.MCA.adminLearning.load(true); },
-    sponsors: function () { if (window.MCA.adminSponsors) return window.MCA.adminSponsors.load(true); } };
+    sponsors: function () { if (window.MCA.adminSponsors) return window.MCA.adminSponsors.load(true); },
+    messages: function () { if (window.MCA.adminPopups) return window.MCA.adminPopups.load(); } };
   var lastTouch = 0;
   ["pointerdown", "keydown", "wheel"].forEach(function (t) {
     document.addEventListener(t, function () { lastTouch = Date.now(); }, { passive: true });
@@ -3318,7 +3329,7 @@
   setInterval(presenceTick, 5000);
 
   /* Shared helpers for admin-community.js (The Workshop moderation view). */
-  window.MCA.adminKit = { ask: ask, toast: toast, run: run, since: since, when: when, num: num, openUser: function (id) { openUser(id); },
+  window.MCA.adminKit = { ask: ask, toast: toast, run: run, since: since, when: when, num: num, openUser: function (id, tab) { openUser(id, tab); },
     downloadBlob: downloadBlob, quiet: function () { return !!state.quiet; },
     chart: chart, bucketDays: bucketDays, per: per, periodLine: periodLine, errText: errText };
 

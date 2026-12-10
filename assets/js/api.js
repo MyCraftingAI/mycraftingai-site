@@ -340,7 +340,10 @@
       } catch (e) { /* very old browser */ }
       return;
     }
-    live("POST", "/v1/users/presence", { state: "online" }).catch(function (e) {
+    live("POST", "/v1/users/presence", { state: "online" }).then(function (r) {
+      // A pop-up message from the team is waiting: ui.js fetches and shows it.
+      if (r && r.popups) { try { document.dispatchEvent(new CustomEvent("mca:popups", { detail: r.popups })); } catch (e) { /* old browser */ } }
+    }, function (e) {
       if (e && e.status === 401) presenceStop();  // signed out
     });
   }
