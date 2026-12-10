@@ -694,9 +694,11 @@
     var per = promoPlans(p);
     var html = '<div class="ad-promo-mode">' +
       '<button type="button" data-promo-mode="0" class="' + (on ? "" : "on") + '"><b>Same prices</b>Normal prices everywhere, no code.</button>' +
-      '<button type="button" data-promo-mode="1" class="' + (on ? "on" : "") + '"><b>Run a promotion</b>Sale prices on the website, discount applied automatically at checkout.</button></div>';
+      '<button type="button" data-promo-mode="1" class="' + (on ? "on" : "") + '"><b>Run a promotion</b>Sale prices on plans and/or Coin top-ups, discount applied automatically at checkout.</button></div>';
     if (on) {
-      var live = p ? Object.keys(per).map(function (id) { return cap(id) + " " + per[id].percent + "% (" + per[id].code + ")"; }).join(" · ") : "";
+      var tpct = p && p.topup ? Number(p.topup.percent) || 0 : 0;
+      var live = p ? Object.keys(per).map(function (id) { return cap(id) + " " + per[id].percent + "% (" + per[id].code + ")"; })
+        .concat(tpct ? ["Coin top-ups " + tpct + "%"] : []).join(" · ") : "";
       var monthsNow = p ? (p.months || "") : "";
       var monthChoices = [["", "Every month while subscribed"], [1, "First month only"], [2, "First 2 months"], [3, "First 3 months"],
                           [6, "First 6 months"], [12, "First 12 months"]];
@@ -717,11 +719,18 @@
             '<span class="ad-pct"><input class="input" type="number" min="1" max="90" data-promo-pct="' + id + '" value="' + esc(spec ? spec.percent : 30) + '"><i>%</i></span>' +
             '<input class="input" data-promo-code="' + id + '" maxlength="16" value="' + esc(spec ? spec.code : "") + '" placeholder="Automatic" style="text-transform:uppercase" title="3-16 letters and numbers. Leave empty and one is made for you.">' +
             '<span class="ad-promo-price" data-promo-price="' + id + '"></span></div>';
-        }).join("") + "</div>" +
+        }).join("") +
+        // Coin top-ups: the server prices them itself, so there is no Dodo code to make.
+        '<div class="ad-promo-row' + (tpct ? "" : " off") + '" data-promo-topup-row>' +
+          '<label class="ad-check"><input type="checkbox" data-promo-topup' + (tpct ? " checked" : "") + "> <b>Coin top-ups</b></label>" +
+          '<span class="ad-pct"><input class="input" type="number" min="1" max="90" data-promo-tpct value="' + esc(tpct || 20) + '"><i>%</i></span>' +
+          '<span class="ad-muted" style="font-size:13px">No code needed - every pack and custom amount gets this % off</span>' +
+          '<span class="ad-promo-price" data-promo-tprice></span></div>' +
+        "</div>" +
         '<div class="ad-row-actions" style="margin-top:-4px"><button class="btn btn-ghost btn-sm" data-promo-same>Use the first plan\'s discount and code for all</button></div>' +
         '<label>Terms (optional)<input class="input" data-promo-terms maxlength="160" value="' + esc(p ? p.terms : "") + '" placeholder="e.g. First 3 months, new subscriptions only"></label>' +
         '<label class="ad-check"><input type="checkbox" data-promo-yearly' + (!p || p.yearly !== false ? " checked" : "") + '> Also discount yearly billing <small class="ad-hint">same % off the yearly price - the first year when "Discount lasts" is limited, otherwise every year</small></label>' +
-        '<div class="ad-hint">Nothing to set up in Dodo Payments: when you start or update the promotion, the server creates the matching Dodo discount for each plan (same percentage, only for that plan, ending when the sale ends) and applies it to every checkout automatically. Ending the promotion removes them. Codes are optional - leave them empty and they are made for you.</div>' +
+        '<div class="ad-hint">Nothing to set up in Dodo Payments: when you start or update the promotion, the server creates the matching Dodo discount for each plan (same percentage, only for that plan, ending when the sale ends) and applies it to every checkout automatically. Ending the promotion removes them. Codes are optional - leave them empty and they are made for you. Coin top-ups need no discount in Dodo: the server charges the sale price itself. You can run a sale on plans only, top-ups only, or both.</div>' +
         '<div class="ad-row-actions"><button class="btn btn-primary" data-promo-save>' + (p ? "Update promotion" : "Start promotion") + "</button>" +
         (p ? '<button class="btn btn-ghost" data-promo-stop>End promotion</button>' : "") + "</div>";
     } else if (p) {
@@ -758,6 +767,18 @@
       cell.innerHTML = on && pct ? "<s>$" + plan.price.toFixed(2) + "</s> <b>$" + (Math.round(plan.price * (100 - pct)) / 100).toFixed(2) + "</b>"
         : "<b>$" + plan.price.toFixed(2) + "</b> <span class=\"ad-muted\">normal</span>";
     });
+    var trow = $("[data-promo-topup-row]");
+    if (trow) {
+      var ton = $("[data-promo-topup]", trow).checked;
+      var tp = Math.max(0, Math.min(90, Number($("[data-promo-tpct]", trow).value) || 0));
+      var per1000 = Number(((window.MCA_PLANS || {}).topup || {}).pricePer1000Coins) || 0;
+      trow.classList.toggle("off", !ton);
+      $("[data-promo-tpct]", trow).disabled = !ton;
+      var tcell = $("[data-promo-tprice]", trow);
+      tcell.innerHTML = !per1000 ? "" : ton && tp
+        ? "<s>$" + per1000.toFixed(2) + "</s> <b>$" + (Math.round(per1000 * (100 - tp)) / 100).toFixed(2) + "</b> <span class=\"ad-muted\">/ 1,000</span>"
+        : "<b>$" + per1000.toFixed(2) + "</b> <span class=\"ad-muted\">/ 1,000 · normal</span>";
+    }
   }
   function annPreview() {
     var box = $("[data-ann-preview]"); if (!box) return;
@@ -3163,18 +3184,25 @@
         if (code && !/^[A-Z0-9]{3,16}$/.test(code) && !badCode) badCode = cap(id);
         perPlan[id] = { percent: Number($('[data-promo-pct="' + id + '"]').value), code: code };
       });
-      if (!Object.keys(perPlan).length) return toast("Turn on at least one plan.", true);
+      var topOn = !!($("[data-promo-topup]") && $("[data-promo-topup]").checked);
+      var topPct = topOn ? Number($("[data-promo-tpct]").value) : 0;
+      if (!Object.keys(perPlan).length && !topOn) return toast("Turn on at least one plan or Coin top-ups.", true);
+      if (topOn && !(topPct >= 1 && topPct <= 90)) return toast("Coin top-ups: the discount must be between 1 and 90 percent.", true);
       if (badCode) return toast(badCode + ": a code must be 3-16 letters and numbers - or leave it empty for an automatic one.", true);
       var monthsP = $("[data-promo-months]").value;
       var promo = { label: $("[data-promo-label]").value.trim(), terms: $("[data-promo-terms]").value.trim(),
         plans: perPlan, until: untilP ? new Date(untilP).toISOString() : null, months: monthsP ? Number(monthsP) : null,
         yearly: !!($("[data-promo-yearly]") && $("[data-promo-yearly]").checked) };
-      var summary = Object.keys(perPlan).map(function (id) { return cap(id) + " " + perPlan[id].percent + "% off"; }).join(", ") +
+      if (topOn) promo.topup = { percent: topPct };
+      var planIds = Object.keys(perPlan);
+      var summary = (planIds.length ? planIds.map(function (id) { return cap(id) + " " + perPlan[id].percent + "% off"; }).join(", ") +
         (promo.months ? " for the first " + promo.months + (promo.months === 1 ? " month" : " months") : " every month") +
-        (promo.yearly ? (promo.months ? ", and the first year of yearly billing" : ", also on yearly billing") : ", monthly billing only");
+        (promo.yearly ? (promo.months ? ", and the first year of yearly billing" : ", also on yearly billing") : ", monthly billing only") : "") +
+        (topOn ? (planIds.length ? "; " : "") + "Coin top-ups " + topPct + "% off" : "");
       var btnP = t.closest("[data-promo-save]");
       return ask({ title: "Start " + (promo.label || "the promotion") + "?",
-                   text: summary + ". The matching Dodo Payments discounts are created now, and the website shows the sale prices right away.",
+                   text: summary + "." + (planIds.length ? " The matching Dodo Payments discounts are created now, and" : "") +
+                     " the website shows the sale prices right away.",
                    ok: "Go live" }).then(function (v) {
         // Once it's live, the optional "email customers about this promotion" card opens.
         if (v) { state.promoNotify = true; saveConfig(btnP, { promotion: promo }, "Promotion is live - discounts ready in Dodo Payments"); }
@@ -3252,10 +3280,10 @@
   });
   document.addEventListener("input", function (e) {
     if (e.target.matches && e.target.matches("[data-ann-text], [data-ann-link], [data-ann-linktext]")) annPreview();
-    if (e.target.matches && e.target.matches("[data-promo-pct]")) promoPreview();
+    if (e.target.matches && e.target.matches("[data-promo-pct], [data-promo-tpct]")) promoPreview();
   });
   document.addEventListener("change", function (e) {
-    if (e.target.matches && e.target.matches("[data-promo-plan]")) promoPreview();
+    if (e.target.matches && e.target.matches("[data-promo-plan], [data-promo-topup]")) promoPreview();
   });
   document.addEventListener("change", function (e) {
     if (e.target.matches && e.target.matches("[data-ann-level]")) annPreview();

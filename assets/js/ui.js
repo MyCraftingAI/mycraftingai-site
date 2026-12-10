@@ -789,21 +789,27 @@
     var promo = look && look.promotion;
     var greet = GREET[theme];
     if (!greet && !promo) return;
-    var key = "mca_strip_dismissed", id = theme + "|" + (promo ? JSON.stringify(promo.plans) + promo.label : "");
+    var key = "mca_strip_dismissed", id = theme + "|" + (promo ? JSON.stringify(promo.plans) + JSON.stringify(promo.topup || null) + promo.label : "");
     try { if (localStorage.getItem(key) === id) return; } catch (e) { /* private mode */ }
     var planIds = promo ? (Array.isArray(promo.plans) ? promo.plans : Object.keys(promo.plans || {})) : [];
+    var topPct = promo && promo.topup ? Number(promo.topup.percent) || 0 : 0;
     var plans = planIds.map(function (p) { return p.charAt(0).toUpperCase() + p.slice(1); }).join(", ");
-    var maxPct = promo ? (promo.maxPercent || promo.percent) : 0, minPct = promo ? (promo.minPercent || promo.percent) : 0;
+    var planPcts = promo && promo.plans && !Array.isArray(promo.plans)
+      ? planIds.map(function (id) { return Number((promo.plans[id] || {}).percent) || 0; }) : [];
+    var maxPct = planPcts.length ? Math.max.apply(null, planPcts) : (promo ? (promo.percent || promo.maxPercent) : 0);
+    var minPct = planPcts.length ? Math.min.apply(null, planPcts) : (promo ? (promo.percent || promo.minPercent) : 0);
     var months = promo && promo.months ? (promo.months === 1 ? "first month" : "first " + promo.months + " months") : "";
     var bar = document.createElement("div");
     bar.className = "season-strip";
     bar.innerHTML = '<div class="wrap">' +
       (greet ? '<span class="em" aria-hidden="true">' + greet[0] + "</span><span><b>" + escapeHtml(greet[1]) + "</b></span>" : "") +
       (promo ? "<span>" + (greet ? "&middot; " : "") + "<b>" + escapeHtml(promo.label) + ":</b> " +
-        (maxPct === minPct ? maxPct + "% off " : "up to " + maxPct + "% off ") + escapeHtml(plans) +
-        (months ? " for your " + months : "") + " &middot; applied automatically at checkout" +
+        (planIds.length ? (maxPct === minPct ? maxPct + "% off " : "up to " + maxPct + "% off ") + escapeHtml(plans) +
+          (months ? " for your " + months : "") : "") +
+        (topPct ? (planIds.length ? " and " : "") + topPct + "% off Coin top-ups" : "") +
+        " &middot; applied automatically at checkout" +
         (promo.terms ? " &middot; " + escapeHtml(promo.terms) : "") + "</span>" +
-        '<a class="go" href="index.html#pricing">See plans &rarr;</a>' : "") +
+        (planIds.length ? '<a class="go" href="index.html#pricing">See plans &rarr;</a>' : '<a class="go" href="index.html#topup">Buy Coins &rarr;</a>') : "") +
       '<button type="button" aria-label="Hide">&times;</button></div>';
     bar.querySelector("button").addEventListener("click", function () {
       try { localStorage.setItem(key, id); } catch (e) { /* ignore */ }

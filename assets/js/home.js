@@ -595,13 +595,16 @@
     var pack = (t.packs || []).filter(function (p) { return Number(p.coins) === coins; })[0];
     if (pack && pack.totalCents != null) {  // the live catalogue sends the server's own quote
       return { coins: coins, baseCents: pack.baseCents, priceCents: pack.priceCents, feeCents: pack.feeCents,
-               totalCents: pack.totalCents, discount: pack.discountPercent || 0 };
+               totalCents: pack.totalCents, discount: pack.discountPercent || 0, promo: pack.promoPercent || 0 };
     }
     var priceCents = pack ? (pack.priceCents != null ? pack.priceCents : Math.round(pack.price * 100)) : baseCents;
+    var promo = Number(t.promoPercent) || 0;  // a running top-up promotion (Live settings)
+    if (promo) priceCents = Math.max(1, Math.round(priceCents * (100 - promo) / 100));
     var feeCents = grossCents(priceCents, t) - priceCents;
     var saved = Math.max(0, baseCents - priceCents);
     return { coins: coins, baseCents: baseCents, priceCents: priceCents, feeCents: feeCents,
-             totalCents: priceCents + feeCents, discount: baseCents && saved ? Math.round(saved * 100 / baseCents) : 0 };
+             totalCents: priceCents + feeCents, discount: baseCents && saved ? Math.round(saved * 100 / baseCents) : 0,
+             promo: promo };
   }
 
   /* ====================================================== calculator */
@@ -943,7 +946,8 @@
       var q = quote(coins);
       var t = DATA.topup;
       $("#topup-tokens").textContent = coinsFmt(coins);
-      $("#topup-rate").textContent = q.discount ? "Package price (" + q.discount + "% off)" : "Price (" + money(t.pricePer1000Coins * 100) + " per 1,000 Coins)";
+      $("#topup-rate").textContent = q.promo ? "Sale price (" + q.discount + "% off)"
+        : q.discount ? "Package price (" + q.discount + "% off)" : "Price (" + money(t.pricePer1000Coins * 100) + " per 1,000 Coins)";
       $("#topup-price").textContent = money(q.priceCents);
       $("#topup-fee").textContent = money(q.feeCents);
       $("#topup-total").textContent = money(q.totalCents);
@@ -961,6 +965,7 @@
       $("#topup-hint").textContent = "Any amount from " + coinsFmt(l.min) + " to " + coinsFmt(l.max) +
         " Coins, in steps of " + coinsFmt(l.step) + ".";
       if (Number(amount.value) < l.min || Number(amount.value) > l.max) { amount.value = range.value = String(Math.max(l.min, 1000)); }
+      saleNote(Number(t.promoPercent) || 0);
       packsHost.innerHTML = (t.packs || []).map(function (p) {
         var q = quote(Number(p.coins));
         return '<article class="pack reveal in">' + (q.discount ? '<span class="save">Save ' + q.discount + "%</span>" : "") +
@@ -987,6 +992,25 @@
     });
     topupRender = render;
     render();
+    document.addEventListener("mca:look", function () { if (topupRender) saleNote(Number(DATA.topup.promoPercent) || 0); });
+  }
+
+  /** "Christmas sale: 25% off Coins" above the packs while a top-up promotion runs. */
+  function saleNote(percent) {
+    var host = $("#topup-packs");
+    if (!host) return;
+    var note = $("#topup-sale");
+    if (!percent) { if (note) note.remove(); return; }
+    if (!note) {
+      note = document.createElement("p");
+      note.id = "topup-sale";
+      note.className = "topup-sale";
+      note.style.cssText = "text-align:center;margin:0 0 18px";
+      host.parentNode.insertBefore(note, host);
+    }
+    var promo = (window.MCA && window.MCA.look && window.MCA.look.promotion) || {};
+    note.innerHTML = '<span class="chip"><span class="dot"></span>' + esc(promo.label || "Sale") + ": " + percent +
+      "% off every pack and any amount &middot; applied automatically at checkout</span>";
   }
 
   /** Swap the built-in plans.js for the live catalogue the admin manages. */

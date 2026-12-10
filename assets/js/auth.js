@@ -895,7 +895,8 @@
           var exact = (base + Math.round(Number(topup.feeFixed) * 100)) / (1 - Number(topup.feePercent) / 100);
           return Math.floor(Math.round(exact * 100) / 100 + 0.5);
         })();
-        line.textContent = "1,000 Coins cost $" + (cents / 100).toFixed(2) +
+        var sale = pack && pack.promoPercent ? " (" + pack.promoPercent + "% off right now)" : "";
+        line.textContent = "1,000 Coins cost $" + (cents / 100).toFixed(2) + sale +
           ", payment fee included. Paid securely on this site with Dodo Payments.";
       }
       show(window.MCA_PLANS && window.MCA_PLANS.topup);
