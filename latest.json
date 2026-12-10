@@ -1,10 +1,10 @@
 {
-  "version": "1.1.20",
+  "version": "1.1.21",
   "url": "https://github.com/MyCraftingAI/mycraftingai-site/releases/latest/download/MyCraftingAI-Setup.exe",
-  "size": 53717137,
-  "sha256": "6f6132fe71dbe57f00d4a5bb940814f4cc6a87d220471b411d87660bdf09eaa4",
-  "published": "2026-12-10T10:26:48Z",
+  "size": 53709992,
+  "sha256": "6f7bc6c2c5ba36fd46b8295e8231d99aec4b28f226f930bddc638ef9834f3cc9",
+  "published": "2026-12-10T21:55:21Z",
   "minOS": "Windows 10 (64-bit)",
   "available": true,
-  "notes": "- **Messages from the team**: when MyCraftingAI sends you a message it now pops up in the app (and on the website), once. Some messages have a reply box, so you can write back to the team right from the pop-up.\n- **Cleaner sidebar tags**: the plan and \"Watch ad\" tags next to locked tools are now small, tidy labels, and an active unlock shows its time left in green."
+  "notes": "- **Clearer messages when a reply is long**: when an answer is too long, the activity panel now says so in plain words and retries with a shorter answer, instead of talking about \"tokens\".\n- **Coin sales in the title bar**: when Coin top-ups are on sale, the sale line at the top of the app says so, next to the plan discounts."
 }

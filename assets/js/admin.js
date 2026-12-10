@@ -513,7 +513,35 @@
   var SUB_LABEL = { active: "Active", pending: "Starting", past_due: "Payment due", on_hold: "On hold - payment failed",
                     cancelling: "Cancelling", cancelled: "Cancelled", expired: "Ended", paused: "Paused",
                     failed: "Payment failed - never started" };
+  /* Payment safety net (billing watchdog) on the Revenue page. */
+  var WD_KIND = { restored: ["good", "Coins given back"], month: ["good", "Paid month applied"], state: ["info", "Status copied from Dodo"] };
+  function renderWatchdog(d) {
+    var last = d.lastRun, c = (last && last.counts) || {};
+    var badge = $("[data-wd-badge]");
+    if (badge) { badge.hidden = !d.fixesThisWeek; badge.textContent = d.fixesThisWeek || ""; badge.title = "Payment safety net fixes in the last 7 days"; }
+    var lastText = !last ? "Not run yet - the first check runs about 2 minutes after the server starts"
+      : last.error ? "Failed " + since(last.at) + " (" + last.error + "); it tries again in 30 minutes"
+      : since(last.at) + " · checked " + num(c.checked || 0) + " subscription" + (c.checked === 1 ? "" : "s") + " with Dodo · " +
+        num((c.zeroed || 0) + (c.months || 0) + (c.states || 0)) + " fixed";
+    $("[data-wd-state]").innerHTML =
+      '<div class="r"><span>Last check</span><span>' + esc(lastText) + "</span></div>" +
+      '<div class="r"><span>Next check</span><span>' + (d.nextRunAt ? esc(when(d.nextRunAt)) : "within 30 minutes") + "</span></div>" +
+      (d.dodoConnected ? "" : '<div class="r"><span>Dodo</span><span class="ad-tag warn">Not connected: only paid months showing 0 Coins are checked</span></div>');
+    $("[data-wd-events]").innerHTML = d.events.length ? d.events.map(function (e) {
+      var k = WD_KIND[e.kind] || ["info", e.kind];
+      var who = e.username || e.email ? esc(e.username || "-") + (e.email ? " · " + esc(e.email) : "") : "account " + esc(e.userId || "-");
+      return '<div class="ad-ev"' + (e.userId ? ' data-open-user="' + esc(e.userId) + '" style="cursor:pointer"' : "") + '><i></i><div><span class="ad-tag ' + k[0] + '">' + esc(k[1]) + "</span> " + esc(e.text) +
+        '<div class="who">' + who + (e.subscriptionId ? " · " + esc(e.subscriptionId) : "") + "</div></div><time>" + esc(since(e.at)) + "</time></div>";
+    }).join("") : '<div class="ad-empty">Nothing needed fixing. Payments and Coins are in step with Dodo.</div>';
+  }
+  function loadWatchdog() {
+    return A.watchdog().then(renderWatchdog).catch(function () {
+      $("[data-wd-state]").innerHTML = '<div class="ad-empty">The safety net status couldn\'t be read right now.</div>';
+    });
+  }
+
   function loadRevenue() {
+    loadWatchdog();
     if (!$("[data-view=revenue] [data-range-picker] .ad-seg")) renderRangePickers();
     A.revenue(rangeQuery()).then(function (r) {
       var c = r.counts, running = c.active + c.pastDue, f = r.fees || {}, rec = r.received;
@@ -2710,7 +2738,7 @@
   var FIND = { items: [], sel: 0, users: [], userQuery: "", timer: null };
   var VIEW_WORDS = {
     dashboard: "overview kpi tokens today plans sign-ups attention", insights: "downloads active app versions thinking top users charts export csv",
-    ads: "ads unlock rewarded funnel sponsors", revenue: "subscriptions money revenue mrr dodo payments billing", gifts: "coin gifts bonus free coins tokens",
+    ads: "ads unlock rewarded funnel sponsors", revenue: "subscriptions money revenue mrr dodo payments billing watchdog safety net missing coins renewal", gifts: "coin gifts bonus free coins tokens",
     users: "accounts people search customers", messages: "email broadcast send newsletter mailbox", settings: "live maintenance pause sign-ups theme season promotion discount sale announcement banner terms privacy legal",
     server: "limits rate limit queue priority head start security sessions lockout model routing provider address timeout email",
     pricing: "plans prices price subscription builder pro studio enterprise allowance monthly yearly annual 12 months bonus first month coins tokens features 3d studio version converter sounds recipes loot particles thinking high top-up topup packages discount percent fee dodo payments sales",
@@ -2916,6 +2944,7 @@
         if (mine) state.me.id = mine.id;
       });
       loadSenders();
+      A.watchdog().then(renderWatchdog).catch(function () {});  // the Revenue badge
       route();
     }, function (err) {
       if (err.code === "unauthorized" || err.status === 401) return gate("Sign in required", "Sign in with your admin account to continue.", "Sign in", "login.html?next=" + encodeURIComponent("admin.html"));
@@ -2987,6 +3016,17 @@
     var t = e.target;
     if (t.closest("[data-panel]")) return panelClick(e);
     var nav = t.closest("[data-nav]"); if (nav) return go(nav.dataset.nav);
+    var wdRun = t.closest("[data-wd-run]");
+    if (wdRun) {
+      wdRun.disabled = true; wdRun.textContent = "Checking...";
+      A.watchdogRun().then(function (d) {
+        renderWatchdog(d);
+        var c = d.counts || {}, fixed = (c.zeroed || 0) + (c.months || 0) + (c.states || 0);
+        toast(fixed ? "Fixed " + fixed + (fixed === 1 ? " account" : " accounts") + ". See the list below." : "All good: nothing needed fixing.");
+      }).catch(function (err) { toast((err && err.message) || "The check didn't run.", true); })
+        .then(function () { wdRun.disabled = false; wdRun.textContent = "Check now"; });
+      return;
+    }
     if (t.closest("[data-menu]")) return $("[data-side]").classList.toggle("open");
     if (t.matches("[data-panel-back]")) return closePanel();
     if (t.closest("[data-pick], [data-check-all]") || t.closest("td.ck")) return;

@@ -597,6 +597,8 @@
         githubRefresh: function () { return request("POST", "/v1/admin/insights/github-refresh", {}); },
         rewards: function (q) { return request("GET", "/v1/admin/rewards" + rq(q)); },
         revenue: function (q) { return request("GET", "/v1/admin/revenue" + rq(q)); },
+        watchdog: function () { return request("GET", "/v1/admin/billing-watchdog"); },
+        watchdogRun: function () { return request("POST", "/v1/admin/billing-watchdog/run", {}); },
         health: function () { return request("GET", "/v1/admin/health"); },
         config: function () { return request("GET", "/v1/admin/config"); },
         setConfig: function (changes) { return request("PATCH", "/v1/admin/config", { changes: changes }); },
