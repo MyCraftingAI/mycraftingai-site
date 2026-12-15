@@ -319,8 +319,32 @@
     return fail("error", 404, "Unknown preview route " + path);
   }
 
+  /* -------------------------------------------------------- time zone */
+  /* Statistics (any request with ?range=) come back in the viewer's time zone: days start at
+     their own midnight and hour bars show their own clock. The admin panel can pick another
+     zone; it is kept in this browser only. */
+  var TZ_KEY = "mca_admin_tz";
+  function browserZone() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch (e) { return "UTC"; }
+  }
+  function statsZone() {
+    try { return localStorage.getItem(TZ_KEY) || browserZone(); } catch (e) { return browserZone(); }
+  }
+  function withZone(path) {
+    return /[?&]range=/.test(path) && !/[?&]tz=/.test(path) ? path + "&tz=" + encodeURIComponent(statsZone()) : path;
+  }
+  window.MCA_TZ = {
+    get: statsZone,
+    browser: browserZone,
+    /** "" = follow this computer's zone. */
+    set: function (zone) {
+      try { if (zone) localStorage.setItem(TZ_KEY, zone); else localStorage.removeItem(TZ_KEY); } catch (e) { /* private mode */ }
+    },
+    custom: function () { try { return !!localStorage.getItem(TZ_KEY); } catch (e) { return false; } }
+  };
+
   function request(method, path, body) {
-    if (mode === "live") return live(method, path, body);
+    if (mode === "live") return live(method, withZone(path), body);
     if (mode === "preview") return preview(method, path, body);
     return fail("not_live", 503);
   }
@@ -438,7 +462,7 @@
         var options = { method: method, credentials: "include", headers: { "Accept": "application/json" } };
         if (token) options.headers["X-Campaign-Token"] = token;
         if (body !== undefined) { options.headers["Content-Type"] = "application/json"; options.body = JSON.stringify(body); }
-        return fetch(base + path, options).then(function (r) {
+        return fetch(base + withZone(path), options).then(function (r) {
           return r.json().catch(function () { return {}; }).then(function (d) {
             if (r.ok) return d;
             var err = (d && d.error) || {};
@@ -687,6 +711,20 @@
               return r.blob();
             });
           }
+        },
+        /** AI updates: the knowledge pack every desktop app downloads (rules, Auto-Healer fixes). */
+        aiPacks: {
+          overview: function () { return request("GET", "/v1/admin/ai-packs"); },
+          get: function (id) { return request("GET", "/v1/admin/ai-packs/" + encodeURIComponent(id)); },
+          draft: function (fromVersion) { return request("POST", "/v1/admin/ai-packs/drafts", fromVersion ? { fromVersion: fromVersion } : {}); },
+          save: function (id, title, notes, pack) {
+            return request("PUT", "/v1/admin/ai-packs/drafts/" + encodeURIComponent(id), { title: title || "", notes: notes || "", pack: pack });
+          },
+          discard: function (id) { return request("DELETE", "/v1/admin/ai-packs/drafts/" + encodeURIComponent(id)); },
+          publish: function (id, popup) { return request("POST", "/v1/admin/ai-packs/drafts/" + encodeURIComponent(id) + "/publish", { popup: popup || {} }); },
+          rollback: function (version, popup) { return request("POST", "/v1/admin/ai-packs/rollback", { version: version, popup: popup || {} }); },
+          importLessons: function (bundle) { return request("POST", "/v1/admin/ai-packs/import-lessons", bundle ? { bundle: bundle } : {}); },
+          popupPreview: function (popup) { return request("POST", "/v1/admin/ai-packs/popup-preview", popup || {}); }
         },
         /** Daily metrics as CSV, downloaded with the session cookie. */
         exportMetrics: function (days) {

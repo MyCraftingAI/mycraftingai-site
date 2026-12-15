@@ -272,7 +272,8 @@
 
   function startBuy() {
     view("buy");
-    if (!api.live) { $("[data-closed]").hidden = false; return; }
+    var cfg = window.MCA_CONFIG || {};
+    if (!api.live || cfg.sponsorsOpen === false) { $("[data-closed]").hidden = false; return; }
     api.offer().then(function (o) {
       offer = o;
       if (!o.open) { $("[data-closed]").hidden = false; return; }

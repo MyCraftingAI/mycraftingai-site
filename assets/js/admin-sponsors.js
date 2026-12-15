@@ -128,7 +128,7 @@
       '<div class="sp-aud-side"><small>Last 30 days</small>' + facts +
       '<p class="ad-muted" style="font-size:12px;margin:12px 0 0">' + esc(since) + "Impressions count once a banner is at least half on screen for a second while the visitor is looking.</p></div></div>";
     var rows = kit().bucketDays(a.buckets, ["viewers"]), monthly = rows.length && rows[0].month;
-    $("[data-aud-sub]", host).textContent = "Per " + kit().per(a.granularity, monthly) + " (UTC) · " + kit().periodLine(a.period) +
+    $("[data-aud-sub]", host).textContent = "Per " + kit().per(a.granularity, monthly) + " (" + kit().tzLabel() + ") · " + kit().periodLine(a.period) +
       (monthly ? " · viewers per month are the busiest day's" : "");
     kit().chart($("[data-aud-chart]", host), rows, "views", "viewers", function (d) {
       return "<b>" + d.day + "</b><br>" + n(d.views) + " ad page views · " + n(d.viewers) + (d.month ? " viewers on the busiest day" : " unique viewers") +
@@ -360,7 +360,7 @@
       var rows = kit().bucketDays(r.buckets), monthly = rows.length && rows[0].month, t = r.totals;
       $("[data-sp-stats-title]", box).textContent = kit().num(t.impressions) + " impressions · " + kit().num(t.clicks) + " clicks · " +
         t.ctr.toFixed(2) + "% CTR · " + kit().num(t.ipCopies) + " IP copies";
-      $("[data-sp-stats-sub]", box).textContent = "Per " + kit().per(r.granularity, monthly) + " (UTC) · " + kit().periodLine(r.period);
+      $("[data-sp-stats-sub]", box).textContent = "Per " + kit().per(r.granularity, monthly) + " (" + kit().tzLabel() + ") · " + kit().periodLine(r.period);
       kit().chart($("[data-sp-chart]", box), rows, "impressions", "clicks", function (d) {
         return "<b>" + d.day + "</b><br>" + kit().num(d.impressions) + " impressions · " + kit().num(d.clicks) + " clicks" +
           (d.impressions ? " (" + (d.clicks / d.impressions * 100).toFixed(1) + "%)" : "") + "<br>" + kit().num(d.ipCopies) + " IP copies";

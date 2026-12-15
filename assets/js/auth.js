@@ -124,6 +124,85 @@
     return true;
   }
 
+  var providersPromise = null;
+  function providersOnce() {
+    if (!providersPromise) providersPromise = api.providers();
+    return providersPromise;
+  }
+
+  /**
+   * Google reCAPTCHA when the server has it on (GET /v1/auth/providers -> captcha).
+   * v2 shows the "I'm not a robot" box above the submit button; v3 is invisible.
+   * Returns {token(action) -> Promise<string|null>, reset()}; with no captcha the
+   * token is null and the server doesn't ask for one.
+   */
+  function wireCaptcha(form) {
+    var state = { cfg: null, widget: null, ready: null };
+    var box = document.createElement("div");
+    box.className = "captcha-box";
+    box.hidden = true;
+    var submit = $('button[type="submit"]', form);
+    form.insertBefore(box, submit);
+
+    function load(src) {
+      return new Promise(function (resolve, reject) {
+        window.mcaCaptchaLoaded = resolve;
+        var s = document.createElement("script");
+        s.src = src; s.async = true; s.defer = true;
+        s.onerror = function () { reject(new Error("captcha")); };
+        document.head.appendChild(s);
+      });
+    }
+    if (api.mode === "live") {
+      state.ready = providersOnce().then(function (p) {
+        var c = p && p.captcha;
+        if (!c || !c.siteKey) return null;
+        state.cfg = c;
+        if (c.version === "v3") {
+          return load("https://www.google.com/recaptcha/api.js?onload=mcaCaptchaLoaded&render=" + encodeURIComponent(c.siteKey));
+        }
+        box.hidden = false;
+        box.innerHTML = '<div class="captcha-wait">Loading the robot check…</div>';
+        return load("https://www.google.com/recaptcha/api.js?onload=mcaCaptchaLoaded&render=explicit").then(function () {
+          box.innerHTML = "";
+          state.widget = window.grecaptcha.render(box, { sitekey: c.siteKey, theme: "dark" });
+        });
+      }).catch(function () {
+        if (state.cfg) {
+          box.hidden = false;
+          box.innerHTML = '<div class="captcha-wait">The robot check couldn\'t load. Check your connection or turn off a blocker for google.com, then reload.</div>';
+        }
+        return null;
+      });
+    } else {
+      state.ready = Promise.resolve(null);
+    }
+
+    return {
+      token: function (action) {
+        return state.ready.then(function () {
+          var c = state.cfg, g = window.grecaptcha;
+          if (!c) return null;
+          if (!g) throw new Error("The robot check didn't load. Reload the page and try again.");
+          if (c.version === "v3") {
+            return new Promise(function (resolve, reject) {
+              g.ready(function () { g.execute(c.siteKey, { action: action }).then(resolve, reject); });
+            });
+          }
+          var answer = state.widget === null ? "" : g.getResponse(state.widget);
+          if (!answer) throw new Error("Please tick “I'm not a robot” first.");
+          return answer;
+        });
+      },
+      /** Answers work once: after any reply from the server, ask for a new one. */
+      reset: function () {
+        if (state.cfg && state.cfg.version !== "v3" && window.grecaptcha && state.widget !== null) {
+          try { window.grecaptcha.reset(state.widget); } catch (e) { /* widget gone */ }
+        }
+      }
+    };
+  }
+
   function wireGoogle(root, failureRoot) {
     function hide(button) { button.hidden = true; var d = $(".divider", root); if (d) d.hidden = true; }
     $$("[data-google]", root).forEach(function (button) {
@@ -132,7 +211,7 @@
         // The button stays visible (no flicker). It is removed only when the
         // server explicitly says Google sign-in is switched off. If the server
         // can't be reached, keep it and explain - never fail silently.
-        api.providers().then(function (p) {
+        providersOnce().then(function (p) {
           if (p && p.google === false) hide(button);
         }, function () {
           notice(failureRoot || root, "warn",
@@ -240,6 +319,7 @@
     if (/desktop\.html/.test(next)) $("[data-desktop-hint]").textContent = "Sign in to connect the MyCraftingAI app.";
     if (guardOffline(form)) return;
     wireGoogle(form);
+    var robot = wireCaptcha(form);
 
     // Back from Google with 2-step verification on: #2fa=<challenge>&email=<masked>.
     var hash = new URLSearchParams(location.hash.replace(/^#/, ""));
@@ -259,8 +339,11 @@
       var submit = $('button[type="submit"]', form);
       busy(submit, true, "Signing in");
       notice(form, "", "");
-      api.login({ email: email, password: password }).then(goNext, function (err) {
+      robot.token("login").then(function (captcha) {
+        return api.login({ email: email, password: password, captcha: captcha || undefined });
+      }).then(goNext, function (err) {
         busy(submit, false);
+        robot.reset();
         if (err.code === "two_factor_required" && err.data && err.data.challenge) {
           twoFactorStep(err.data.challenge, err.data.email);
           return;
@@ -305,6 +388,7 @@
 
     if (guardOffline(form)) return;
     wireGoogle(form);
+    var robot = wireCaptcha(form);
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -317,11 +401,14 @@
       var submit = $('button[type="submit"]', form);
       busy(submit, true, "Creating account");
       notice(form, "", "");
-      api.signup({ name: name, email: address, password: password, plan: plan || "free", acceptTerms: true }).then(function (r) {
+      robot.token("signup").then(function (captcha) {
+        return api.signup({ name: name, email: address, password: password, plan: plan || "free", acceptTerms: true, captcha: captcha || undefined });
+      }).then(function (r) {
         busy(submit, false);
         showVerify(address, r.previewCode);
       }, function (err) {
         busy(submit, false);
+        robot.reset();
         notice(form, "error", err.message);
       });
     });

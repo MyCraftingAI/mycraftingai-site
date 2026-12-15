@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/site.css?v=20261211c">
-  <link rel="stylesheet" href="assets/css/admin.css?v=20261210">
+  <link rel="stylesheet" href="assets/css/admin.css?v=20261216b">
 </head>
 <body data-page="admin">
   <div class="ad-gate" data-gate>
@@ -40,6 +40,7 @@
       <button class="ad-nav" data-nav="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>Messages</button>
       <button class="ad-nav" data-nav="community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Community<span class="ad-count warn" data-cm-badge hidden></span></button>
       <button class="ad-nav" data-nav="learning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.3-.6-.6-2.3z"/></svg>Repair learning<span class="ad-count warn" data-rl-badge hidden>Paused</span></button>
+      <button class="ad-nav" data-nav="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><rect x="7" y="7" width="10" height="10" rx="2.5"/><path d="M10 12h4M12 10v4"/></svg>AI updates<span class="ad-count warn" data-ai-badge hidden>Draft</span></button>
       <button class="ad-nav" data-nav="sponsors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="10" rx="2"/><path d="M7 20h10M12 16v4"/></svg>Sponsors<span class="ad-count warn" data-sp-badge hidden></span></button>
       <button class="ad-nav" data-nav="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h12"/><path d="M20 18h0"/><circle cx="18" cy="18" r="2"/></svg>Live settings<span class="ad-count warn" data-switch-badge hidden>!</span></button>
       <button class="ad-nav" data-nav="server"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/><path d="M11 7.5h6M11 16.5h6"/></svg>Server settings<span class="ad-count" data-srv-badge hidden></span></button>
@@ -72,13 +73,17 @@
         </div>
         <div class="ad-grid ad-kpis" data-kpis></div>
         <div class="ad-grid ad-kpis" data-kpis2></div>
+        <div class="ad-grid ad-kpis ad-kpis3" data-kpis3></div>
         <div class="ad-grid ad-two">
           <div class="ad-card">
             <div class="ad-inline" style="justify-content:space-between">
-              <div><h3>Coins spent</h3><p class="ad-sub" style="margin:0" data-chart-tokens-sub>Coins charged for AI and requests per day (UTC)</p></div>
+              <div><h3 data-chart-tokens-title>Coins spent</h3><p class="ad-sub" style="margin:0" data-chart-tokens-sub>Coins charged for AI and requests per day (UTC)</p></div>
+              <div class="ad-seg" data-chart-metric role="group" aria-label="What the bars show">
+                <button class="on" data-metric="coins">Coins</button><button data-metric="aiTokens">Tokens</button><button data-metric="usd">DeepSeek $</button>
+              </div>
             </div>
             <div class="ad-chart" data-chart-tokens></div>
-            <div class="ad-legend"><span><i style="background:#4f63f5"></i>Coins</span><span><i style="background:#3dd68c"></i>Users who used AI</span></div>
+            <div class="ad-legend"><span><i style="background:#4f63f5" data-chart-metric-dot></i><span data-chart-metric-name>Coins</span></span><span><i style="background:#3dd68c"></i>Users who used AI</span></div>
           </div>
           <div class="ad-card">
             <h3>Plans</h3><p class="ad-sub">Who's on what right now</p>
@@ -310,6 +315,25 @@
         </div>
       </section>
 
+      <!-- AI updates -->
+      <section class="ad-view" data-view="ai" hidden>
+        <div class="ad-head">
+          <button class="ad-menu" data-menu aria-label="Menu">&#9776;</button>
+          <div><h1>AI updates</h1><p>Extra rules and automatic fixes the app's AI uses on top of its built-in instructions. When you publish a new version, every app downloads it within a few hours. No app release is needed.</p></div>
+          <div class="ad-grow"></div>
+          <button class="btn btn-ghost btn-sm" data-ai-refresh>Refresh</button>
+        </div>
+        <div class="ad-grid ad-kpis" data-ai-kpis><div class="ad-skel"></div></div>
+        <div class="ad-card" data-ai-live style="margin-top:14px"><div class="ad-skel"></div></div>
+        <div class="ad-card" data-ai-draft style="margin-top:14px"></div>
+        <div class="ad-card" style="margin-top:14px">
+          <h3>Version history</h3>
+          <p class="ad-sub">Every published version. "Roll back" publishes an older version again as a new number, so apps switch back too.</p>
+          <div data-ai-history><div class="ad-skel"></div></div>
+        </div>
+        <input type="file" accept=".json,application/json" data-ai-file hidden>
+      </section>
+
       <!-- Live settings -->
       <section class="ad-view" data-view="settings" hidden>
         <div class="ad-head">
@@ -331,10 +355,6 @@
           <div class="ad-inline" style="justify-content:space-between;align-items:flex-start"><div><h3>Theme</h3><p class="ad-sub">The look of the website and the desktop app. Open apps switch within seconds - no restart.</p></div><a class="btn btn-ghost btn-sm" data-theme-preview target="_blank" rel="noopener">Preview website ↗</a></div>
           <div class="ad-themes" data-cfg-themes></div>
           <div class="ad-rows" data-cfg-theme-switches style="margin-top:6px"></div>
-        </div>
-        <div class="ad-card">
-          <h3>Prices &amp; promotions</h3><p class="ad-sub">Keep prices the same, or run a sale on plans and/or Coin top-ups. The website shows the sale prices and the server applies the discount at checkout; the app shows the offer in its title bar.</p>
-          <div class="ad-form" data-cfg-promo></div>
         </div>
         <div class="ad-card">
           <h3>Announcement</h3><p class="ad-sub">A banner on the website and/or a message in the app (shown once per announcement).</p>
@@ -370,7 +390,7 @@
       <section class="ad-view" data-view="pricing" hidden>
         <div class="ad-head">
           <button class="ad-menu" data-menu aria-label="Menu">☰</button>
-          <div><h1>Plans &amp; pricing</h1><p>Prices, Coin allowances, features, thinking limits, Coin top-ups and the AI cost of a Coin. Saved changes reach the website, the server and every open app within seconds.</p></div>
+          <div><h1>Plans &amp; pricing</h1><p>Promotions, prices, Coin allowances, features, thinking limits, Coin top-ups and the AI cost of a Coin. Saved changes reach the website, the server and every open app within seconds.</p></div>
           <div class="ad-grow"></div>
           <button class="btn btn-ghost btn-sm" data-pr-reset>Reset to built-in</button>
           <button class="btn btn-primary btn-sm" data-pr-save disabled>Save changes</button>
@@ -382,6 +402,10 @@
           Top-up prices are charged exactly as computed here: total = (base price + fixed fee) / (1 − fee %), so the base price is what you keep.
         </div>
         <div data-pr-notice></div>
+        <div class="ad-card" id="promotions">
+          <h3>Promotions &amp; sales</h3><p class="ad-sub">Keep prices the same, or run a sale on plans and/or Coin top-ups. The website shows the sale prices and the server applies the discount at checkout; the app shows the offer in its title bar.</p>
+          <div class="ad-form" data-cfg-promo><div class="ad-skel"></div></div>
+        </div>
         <div data-pr><div class="ad-skel"></div></div>
         <div class="ad-card" data-pr-sales>
           <h3>Top-up sales</h3><p class="ad-sub">Coin top-ups bought on the website (refunded orders excluded).</p>
@@ -426,6 +450,7 @@
           <span class="ad-grow"></span>
           <span data-total></span>
         </div>
+        <p class="ad-muted" style="font-size:12.5px;margin:8px 2px 0">Countries come from the address each person last used: <a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a> (CC BY 4.0). Flags: flag-icons (MIT).</p>
         <div class="ad-bulk" data-bulk hidden>
           <b data-bulk-count>0 selected</b>
           <button class="btn btn-warn btn-sm" data-bulk-act="pause_ai">Pause AI</button>
@@ -579,7 +604,7 @@
           <div class="ad-inline" style="gap:8px;margin-top:22px"><button class="btn btn-ghost btn-sm" data-keys-help>How switching works</button><button class="btn btn-primary btn-sm" data-key-add>+ Add key</button></div>
         </div>
         <div class="ad-provider" data-provider></div>
-        <div class="ad-tablewrap"><table class="ad-table ad-keys" style="min-width:860px"><thead><tr><th>Key</th><th>Pool</th><th>Status</th><th>Users</th><th>Last check</th><th class="ad-right">Actions</th></tr></thead><tbody data-keys></tbody></table></div>
+        <div class="ad-tablewrap"><table class="ad-table ad-keys" style="min-width:960px"><thead><tr><th>Key</th><th>Pool</th><th>Status</th><th>Users</th><th>AI calls</th><th>Last check</th><th class="ad-right">Actions</th></tr></thead><tbody data-keys></tbody></table></div>
         <div class="ad-section-title">Mailboxes</div>
         <div class="ad-card">
           <div class="ad-rows" data-mailboxes></div>
@@ -616,14 +641,15 @@
     </div>
   </div>
 
-  <script src="assets/js/config.js"></script>
+  <script src="assets/js/config.js?v=20261216l"></script>
   <script src="assets/js/plans.js?v=20261211"></script>
-  <script src="assets/js/api.js?v=20261211p"></script>
-  <script src="assets/js/ui.js?v=20261211t"></script>
-  <script src="assets/js/admin.js?v=20261211f"></script>
+  <script src="assets/js/api.js?v=20261215t"></script>
+  <script src="assets/js/ui.js?v=20261216l"></script>
+  <script src="assets/js/admin.js?v=20261216a"></script>
   <script src="assets/js/admin-community.js?v=20261118b"></script>
   <script src="assets/js/admin-learning.js?v=20261126r"></script>
-  <script src="assets/js/admin-sponsors.js?v=20261211"></script>
+  <script src="assets/js/admin-sponsors.js?v=20261215t"></script>
   <script src="assets/js/admin-popups.js?v=20261211e"></script>
+  <script src="assets/js/admin-ai.js?v=20261214b"></script>
 </body>
 </html>

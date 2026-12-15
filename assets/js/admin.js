@@ -54,14 +54,103 @@
   }
   var RANGES = [["today", "Today"], ["7d", "7 days"], ["30d", "30 days"], ["month", "This month"], ["last_month", "Last month"],
     ["year", "This year"], ["all", "All time"], ["custom", "Custom"]];
+  /* ------------------------------------------------ time zone of the charts */
+  /* Every chart, table and "today" number is in the admin's time zone (this computer's, or
+     the one picked in the clock chip). api.js adds it to each request with ?range=. */
+  var TZ = window.MCA_TZ || { get: function () { return "UTC"; }, browser: function () { return "UTC"; }, set: function () {}, custom: function () { return false; } };
+  function tzName() { return TZ.get(); }
+  /** "Baku" from "Asia/Baku"; "UTC" stays "UTC". */
+  function tzCity(zone) {
+    zone = zone || tzName();
+    return zone === "UTC" ? "UTC" : zone.split("/").pop().replace(/_/g, " ");
+  }
+  /** "UTC+4", "UTC−3:30", "UTC" - the zone's offset right now. */
+  function tzOffset(zone) {
+    zone = zone || tzName();
+    try {
+      var part = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "shortOffset" }).formatToParts(new Date())
+        .filter(function (x) { return x.type === "timeZoneName"; })[0];
+      var text = part ? part.value.replace("GMT", "UTC") : "UTC";
+      return text === "UTC" ? "UTC" : text.replace("-", "−");
+    } catch (e) { return "UTC"; }
+  }
+  /** "Baku time (UTC+4)" or "UTC". */
+  function tzLabel() {
+    var zone = tzName();
+    return zone === "UTC" ? "UTC" : tzCity(zone) + " time (" + tzOffset(zone) + ")";
+  }
+  /** Short, for chart tooltips: "Baku time" / "UTC". */
+  function tzTag() { return tzName() === "UTC" ? "UTC" : tzCity() + " time"; }
+  /** The wall clock in the charts' zone: "17:11". */
+  function tzClock(at) {
+    try {
+      return new Intl.DateTimeFormat("en-GB", { timeZone: tzName(), hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(at || new Date());
+    } catch (e) { return (at || new Date()).toISOString().slice(11, 16); }
+  }
+  /** Today's date in the charts' zone as YYYY-MM-DD. */
+  function tzToday() {
+    try {
+      return new Intl.DateTimeFormat("en-CA", { timeZone: tzName(), year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    } catch (e) { return new Date().toISOString().slice(0, 10); }
+  }
+  /** 00:00 UTC (the Free plan refill) on the admin's clock: "04:00 Baku time"; "" when the zone is UTC. */
+  function utcMidnightHere() {
+    if (tzName() === "UTC") return "";
+    var d = new Date(); d.setUTCHours(24, 0, 0, 0);
+    return tzClock(d) + " " + tzTag();
+  }
+  function refillText() {
+    var here = utcMidnightHere();
+    return "00:00 UTC" + (here ? " (" + here + ")" : "");
+  }
+  function zoneList() {
+    var list = [];
+    try { list = Intl.supportedValuesOf("timeZone").slice(); } catch (e) { list = []; }
+    [TZ.browser(), tzName(), "UTC"].forEach(function (z) { if (z && list.indexOf(z) < 0) list.unshift(z); });
+    return list;
+  }
+  function clockChip() {
+    return '<button type="button" class="ad-clock" data-tz-open aria-haspopup="dialog" title="Days and hours in every chart and table use this clock. Click to change.">' +
+      '<span class="ad-clock-ic" aria-hidden="true">🕒</span><b data-clock>' + esc(tzClock()) + "</b>" +
+      '<span data-clock-zone>' + esc(tzLabel()) + "</span></button>";
+  }
+  function tickClocks() {
+    var now = tzClock(), label = tzLabel();
+    $$("[data-clock]").forEach(function (el) { el.textContent = now; });
+    $$("[data-clock-zone]").forEach(function (el) { el.textContent = label; });
+  }
+  setInterval(tickClocks, 15000);
+  function pickZone() {
+    var current = tzName(), mine = TZ.browser();
+    ask({
+      title: "Clock for charts and tables",
+      text: "Days start at midnight on this clock, and hour bars show this clock's hours. It's saved in this browser only. This computer is on " + tzCity(mine) + " (" + tzOffset(mine) + ").",
+      fields: [{ name: "zone", label: "Time zone", type: "select", value: TZ.custom() ? current : "",
+                 options: [["", "This computer: " + mine + " (" + tzOffset(mine) + ")"]].concat(zoneList().map(function (z) {
+                   return [z, z.replace(/_/g, " ") + " (" + tzOffset(z) + ")"];
+                 })) }],
+      ok: "Use this clock"
+    }).then(function (v) {
+      if (!v) return;
+      TZ.set(v.zone || "");
+      tickClocks();
+      toast("Charts now use " + tzLabel() + ".");
+      setRange(state.range);
+      if (state.user && state.tab === "overview") miniChart(state.user);
+    });
+  }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("[data-tz-open]")) { e.preventDefault(); pickZone(); }
+  });
+
   function rangeQuery() {
     var r = state.range;
     return "range=" + encodeURIComponent(r.key) + (r.key === "custom" ? "&start=" + encodeURIComponent(r.start) + "&end=" + encodeURIComponent(r.end) : "");
   }
   function isoDay(d) { return d.toISOString().slice(0, 10); }
   function renderRangePickers() {
-    var r = state.range, today = isoDay(new Date());
-    var first = r.start || isoDay(new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1)));
+    var r = state.range, today = tzToday();
+    var first = r.start || today.slice(0, 8) + "01";
     $$("[data-range-picker]").forEach(function (host) {
       host.innerHTML = '<div class="ad-seg ad-range-seg" role="group" aria-label="Date range">' + RANGES.map(function (x) {
         return '<button type="button" data-range-key="' + x[0] + '"' + (r.key === x[0] ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + x[1] + "</button>";
@@ -71,7 +160,7 @@
           '<span class="ad-muted">to</span>' +
           '<input class="input" type="date" data-range-end max="' + today + '" value="' + esc(r.end || today) + '" aria-label="To">' +
           '<button type="button" class="btn btn-sm" data-range-apply>Apply</button></div>' +
-        '<div class="ad-range-label" data-range-label>' + esc(periodLine(state.period)) + "</div>";
+        '<div class="ad-range-foot"><div class="ad-range-label" data-range-label>' + esc(periodLine(state.period)) + "</div>" + clockChip() + "</div>";
     });
   }
   /** "This month (December) · 1 Dec 2026 – 3 Dec 2026"; a custom range shows its dates once. */
@@ -121,7 +210,8 @@
     return out;
   }
 
-  /** A chart bucket in words: "7 Dec 2026 · 13:00–14:00 UTC" (hour) or "Mon 7 Dec 2026" (day). */
+  /** A chart bucket in words: "7 Dec 2026 · 17:00–18:00 Baku time" (hour) or "Mon 7 Dec 2026" (day).
+      The keys are already on the admin's clock, so they are only formatted here (as UTC = as they are). */
   function bucketLabel(key, month) {
     if (month || !key) return key;
     var hour = /^(\d{4}-\d{2}-\d{2})T(\d{2}):00$/.exec(key);
@@ -129,7 +219,7 @@
     if (isNaN(d)) return key;
     if (hour) {
       var h = Number(hour[2]), pad = function (n) { return (n < 10 ? "0" : "") + n + ":00"; };
-      return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) + " · " + pad(h) + "–" + pad((h + 1) % 24) + " UTC";
+      return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) + " · " + pad(h) + "–" + pad((h + 1) % 24) + " " + tzTag();
     }
     return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   }
@@ -150,6 +240,20 @@
   function coinText(c) {
     var v = Number(c || 0), s = Math.abs(v);
     return v.toLocaleString("en-US", { maximumFractionDigits: s >= 100 ? 1 : s >= 1 ? 2 : 3 });
+  }
+  /** Provider cost in US dollars: cents for big sums, more digits for tiny ones. */
+  function dollars(v) {
+    var n = Number(v || 0), a = Math.abs(n);
+    return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: a >= 10 ? 2 : a >= 0.1 ? 3 : 4 });
+  }
+  /** Token counts short: 950, 12.4K, 3.1M. */
+  function tokenCount(n) {
+    var v = Number(n || 0);
+    function short(x, unit, big) { return (x).toFixed(big ? 0 : 1).replace(/\.0$/, "") + unit; }
+    if (v >= 1e9) return short(v / 1e9, "B", v >= 1e11);
+    if (v >= 1e6) return short(v / 1e6, "M", v >= 1e8);
+    if (v >= 1e3) return short(v / 1e3, "K", v >= 1e5);
+    return String(Math.round(v));
   }
   /** Ledger units (milli-coins - what the server counts usage in) as Coins. */
   function fmt(units) { return units == null ? "-" : coinText(Number(units) / 1000); }
@@ -174,6 +278,26 @@
     var has = !!u.appSince;
     var label = has ? "Uses the desktop app (since " + new Date(u.appSince).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + ")" : "Hasn't signed in to the desktop app yet";
     return '<span class="ad-app ' + (has ? "yes" : "no") + '" title="' + esc(label) + '" aria-label="' + esc(label) + '" role="img">' + APP_ICON + "</span>";
+  }
+  /** The desktop app version they last used ("v1.1.21"); amber when the download page has a newer one. */
+  function appVer(u) {
+    if (!u.appVersion) return "";
+    var latest = state.latestApp || "", old = latest && versionBelow(u.appVersion, latest);
+    var seen = u.appVersionAt ? " - last seen " + new Date(u.appVersionAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+    var tip = "Desktop app v" + u.appVersion + seen + (old ? " - older than the download page (v" + latest + ")" : latest ? " - up to date" : "");
+    return '<span class="ad-ver' + (old ? " old" : "") + '" title="' + esc(tip) + '">v' + esc(u.appVersion) + "</span>";
+  }
+  /** Country flag (assets/flags, from the address they last used); a faint box when not known yet. */
+  var REGION_NAMES = null;
+  function countryName(code) {
+    try { REGION_NAMES = REGION_NAMES || new Intl.DisplayNames(["en"], { type: "region" }); return REGION_NAMES.of(code) || code; }
+    catch (e) { return code; }
+  }
+  function flag(u) {
+    var code = String(u.country || "").toUpperCase();
+    if (!/^[A-Z]{2}$/.test(code)) return '<i class="ad-flag none" title="Country not known yet - it fills in the next time they use the site or app"></i>';
+    var name = countryName(code);
+    return '<img class="ad-flag" src="assets/flags/' + code.toLowerCase() + '.svg" alt="' + esc(name) + '" title="' + esc(name) + '" loading="lazy" width="18" height="13.5">';
   }
   function initial(u) { return esc(((u.username || u.email || "?").charAt(0) || "?").toUpperCase()); }
   function errText(e) { return (e && e.message) || "Something went wrong."; }
@@ -267,6 +391,7 @@
     if (view === "system") loadSystem();
     if (view === "community" && window.MCA.adminCommunity) window.MCA.adminCommunity.load();
     if (view === "learning" && window.MCA.adminLearning) window.MCA.adminLearning.load();
+    if (view === "ai" && window.MCA.adminAi) window.MCA.adminAi.load();
     if (view === "sponsors" && window.MCA.adminSponsors) window.MCA.adminSponsors.load();
     if (view === "messages" && window.MCA.adminPopups) window.MCA.adminPopups.load();
     window.scrollTo(0, 0);
@@ -278,7 +403,7 @@
   }
 
   function loadDashboard() {
-    $("[data-today]").textContent = "Live numbers · " + new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + " · days in UTC";
+    $("[data-today]").textContent = "Live numbers · " + new Date(tzToday() + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }) + " · " + tzLabel();
     if (!$("[data-range-picker] .ad-seg")) renderRangePickers();
     A.overview(rangeQuery()).then(function (o) {
       var u = o.users, t = o.tokens, keys = o.providerKeys || {}, p = o.period || {}, span = spanText(p.range);
@@ -291,7 +416,7 @@
         kpi("On a paid plan", num(u.paying), (u.subscribed != null
           ? num(u.subscribed) + " subscribed · " + num(Math.max(0, u.paying - u.subscribed)) + " given by an admin"
           : (u.total ? Math.round(u.paying / u.total * 100) + "% of all users" : "-")) + (p.newPaying ? " · +" + num(p.newPaying) + " new" : "")),
-        kpi("Coins spent", coinText(p.coins != null ? p.coins : 0), num(p.requests) + " AI requests · " + num(p.aiUsers) + " users · " + fmt(t.allTime) + " all-time"),
+        kpi("Coins spent", coinText(p.coins != null ? p.coins : 0), num(p.requests) + " AI requests · " + num(p.aiUsers) + " users · " + tokenCount((p.provider || {}).tokens) + " tokens · " + fmt(t.allTime) + " all-time"),
         kpi("AI keys", num(keys.active || 0) + " active", num(keys.degraded || 0) + " need attention · " + num(keys.disabled || 0) + " off", (keys.degraded || 0) > 0 || !(keys.active > 0))
       ].join("");
       var usersSub = $("[data-kpis] .ad-kpi .s");  // "N online now" keeps itself current (presenceTick)
@@ -312,9 +437,30 @@
         return '<button data-goto-status="' + a[0] + '">' + esc(a[1]) + "<b>" + num(a[2]) + "</b></button>";
       }).join("");
       fillPlanFilter(o.plans);
+      renderProviderSpend(p, o.providerAllTime, span);
     }, function (e) { toast(errText(e), true); });
     loadCharts();
     loadGlance();
+  }
+
+  /** Third KPI row: what DeepSeek billed, the tokens behind it and how well Coins match it. */
+  function renderProviderSpend(p, all, span) {
+    var host = $("[data-kpis3]");
+    if (!host) return;
+    var v = p.provider || {}, a = all || {}, rate = v.usdPer1000Coins || a.usdPer1000Coins;
+    state.coinRate = rate || state.coinRate;
+    var sync = v.syncPercent, off = sync != null && Math.abs(sync - 100) > 2;
+    var syncText = sync == null ? "-" : (sync >= 99.95 && sync <= 100.05 ? "100%" : sync.toFixed(1) + "%");
+    var syncSub = sync == null
+      ? "No calls with a recorded DeepSeek cost " + span
+      : "DeepSeek billed " + dollars(v.measuredUsd) + " for calls whose Coins are worth " + dollars(v.measuredUsd / (sync / 100)) + " · " + span;
+    host.innerHTML = [
+      kpi("Spent on DeepSeek", dollars(v.usd), (v.estimatedUsd > 0.00005 ? "≈ " + dollars(v.estimatedUsd) + " of it estimated from Coins (before costs were recorded) · " : "") + span + " · " + dollars(a.usd) + " all-time"),
+      kpi("AI tokens", tokenCount(v.tokens), tokenCount(v.inputTokens) + " in (" + tokenCount(v.cachedTokens) + " cached) · " + tokenCount(v.outputTokens) + " out · " + span + " · " + tokenCount(a.tokens) + " all-time"),
+      kpi("Coins vs DeepSeek cost", syncText, syncSub + (rate ? " · 1,000 Coins = $" + Number(rate).toFixed(2) + " (100 Coins = $" + (rate / 10).toFixed(3) + ")" : ""), off)
+    ].join("");
+    var cards = host.querySelectorAll(".ad-kpi");
+    if (cards[2]) cards[2].title = "100% means the Coins charged and the DeepSeek bill match exactly. Above 100%: DeepSeek cost more than the Coins charged (for example a broken stream charged an estimate). Below 100%: Coins charged a little more (each call is rounded up).";
   }
 
   /** Second KPI row: downloads, app users, ad unlocks, revenue and switches. */
@@ -388,7 +534,7 @@
         kpi("AI requests", num(ai), num(d.features.textures) + " from Texture Studio")
       ].join("");
       var dlSub = $("[data-ins-dl-sub]");
-      if (dlSub) dlSub.textContent = "Download page views and installer downloads started, per " + per(d.granularity, d.days.length && d.days[0].month) + " (UTC)";
+      if (dlSub) dlSub.textContent = "Download page views and installer downloads started, per " + per(d.granularity, d.days.length && d.days[0].month) + " (" + tzLabel() + ")";
       chart($("[data-ins-dl]"), d.days, "downloads", "downloadViews", function (x) {
         return "<b>" + x.day + "</b><br>" + num(x.downloads) + " downloads · " + num(x.downloadViews) + " page views<br>" + num(x.signups) + " new accounts";
       }, "#3dd68c", "#8aa0ff");
@@ -715,7 +861,12 @@
     $("[data-cfg-theme-switches]").innerHTML =
       toggleRow("theme_effects", "Seasonal decorations on the website", v.theme_effects ? "On - snow, leaves, bats... drift gently (hidden for people who prefer less motion)" : "Off - colours only", v.theme_effects) +
       toggleRow("theme_app", "Use the theme in the desktop app", v.theme_app ? "On - accent colours and a title-bar badge follow the theme" : "Off - the app keeps its classic look", v.theme_app);
+    renderPromo(v, f);
+  }
 
+  /** Promotions & sales (Plans & pricing): same prices, or a sale on plans and/or Coin top-ups. */
+  function renderPromo(v, f) {
+    if (!$("[data-cfg-promo]")) return;
     var p = v.promotion, on = state.promoMode != null ? state.promoMode : !!p;
     state.promoMode = on;
     var plans = (f.promotion && f.promotion.plans) || ["builder", "pro", "studio"];
@@ -973,7 +1124,7 @@
         kpi("Uptime", upText, "since the last restart"),
         kpi("Database", h.database.ms + " ms", h.database.ok ? "responding" : "problem", !h.database.ok),
         kpi("Redis", h.redis.ms + " ms", h.redis.ok ? "responding" : "problem", !h.redis.ok),
-        kpi("Server time", new Date(h.serverTime).toISOString().slice(11, 16) + " UTC", new Date(h.serverTime).toISOString().slice(0, 10)),
+        kpi("Server time", new Date(h.serverTime).toISOString().slice(11, 16) + " UTC", tzName() === "UTC" ? new Date(h.serverTime).toISOString().slice(0, 10) : tzClock(new Date(h.serverTime)) + " " + tzLabel()),
         kpi("Switches", h.switches.aiPaused ? "AI paused" : "Normal", (h.switches.signupsOpen ? "sign-ups open" : "sign-ups closed") + " · " + (h.switches.rewardsEnabled ? "unlocks on" : "unlocks off"), h.switches.aiPaused || !h.switches.signupsOpen)
       ].join("");
       var i = h.integrations;
@@ -987,14 +1138,39 @@
     }, function (e) { toast(errText(e), true); });
   }
 
+  /* What the bars of the first dashboard chart show (Coins, tokens or DeepSeek dollars). */
+  var CHART_METRICS = {
+    coins: { title: "Coins spent", sub: "Coins charged for AI and requests", name: "Coins", color: "#4f63f5" },
+    aiTokens: { title: "AI tokens", sub: "Tokens sent to and received from DeepSeek", name: "Tokens", color: "#e0a63b" },
+    usd: { title: "Spent on DeepSeek", sub: "What DeepSeek billed, in US dollars", name: "DeepSeek $", color: "#e5484d" }
+  };
+  function drawUsageChart() {
+    var s = state.chartStats;
+    if (!s) return;
+    var key = CHART_METRICS[state.chartMetric] ? state.chartMetric : "coins", m = CHART_METRICS[key];
+    var days = bucketDays(s.days, ["aiUsers"]), monthly = days.length && days[0].month, label = s.period ? s.period.label : "";
+    $("[data-chart-tokens-title]").textContent = m.title;
+    $("[data-chart-tokens-sub]").textContent = m.sub + " per " + per(s.granularity, monthly) + " (" + tzLabel() + ") · " + label;
+    $("[data-chart-metric-name]").textContent = m.name;
+    $("[data-chart-metric-dot]").style.background = m.color;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-chart-metric] button"), function (b) {
+      b.classList.toggle("on", b.getAttribute("data-metric") === key);
+    });
+    chart($("[data-chart-tokens]"), days, key, "aiUsers", function (d) {
+      var worth = d.coins * ((state.coinRate || 0.3) / 1000);
+      return "<b>" + d.day + "</b><br>" + coinText(d.coins) + " Coins · " + num(d.requests) + " requests<br>" +
+        tokenCount(d.aiTokens) + " tokens · DeepSeek " + dollars(d.usd) +
+        (d.usd > 0 && worth > 0 ? " (" + (d.usd / worth * 100).toFixed(1) + "% of the Coins' worth)" : "") + "<br>" +
+        num(d.aiUsers) + (d.month ? " users on the busiest day" : " users used AI");
+    }, m.color);
+  }
+
   function loadCharts() {
     A.stats(rangeQuery()).then(function (s) {
+      state.chartStats = s;
+      drawUsageChart();
       var days = bucketDays(s.days, ["aiUsers"]), monthly = days.length && days[0].month, label = s.period ? s.period.label : "";
-      $("[data-chart-tokens-sub]").textContent = "Coins charged for AI and requests per " + per(s.granularity, monthly) + " (UTC) · " + label;
-      $("[data-chart-signups-sub]").textContent = "Accounts created per " + per(s.granularity, monthly) + " (UTC) · " + label;
-      chart($("[data-chart-tokens]"), days, "coins", "aiUsers", function (d) {
-        return "<b>" + d.day + "</b><br>" + coinText(d.coins) + " Coins · " + num(d.requests) + " requests<br>" + num(d.aiUsers) + (d.month ? " users on the busiest day" : " users used AI");
-      });
+      $("[data-chart-signups-sub]").textContent = "Accounts created per " + per(s.granularity, monthly) + " (" + tzLabel() + ") · " + label;
       chart($("[data-chart-signups]"), days, "signups", null, function (d) { return "<b>" + d.day + "</b><br>" + num(d.signups) + " new accounts"; }, "#8a5cf6");
     }, function () {});
   }
@@ -1120,10 +1296,11 @@
     if (!state.quiet) $("[data-rows]").innerHTML = '<tr><td colspan="8"><div class="ad-skel" style="margin:10px 0"></div><div class="ad-skel" style="margin:10px 0;width:70%"></div></td></tr>';
     return A.users({ query: s.query, page: s.page, plan: s.plan, status: s.status, sort: s.sort }).then(function (d) {
       s.page = d.page; s.pages = d.pages; s.rows = d.users;
+      if (d.latestApp) state.latestApp = d.latestApp;
       $("[data-rows]").innerHTML = d.users.length ? d.users.map(function (u) {
         return '<tr data-id="' + esc(u.id) + '"' + (state.selected[u.id] ? ' class="sel"' : "") + ">" +
           '<td class="ck"><input type="checkbox" data-pick="' + esc(u.id) + '"' + (state.selected[u.id] ? " checked" : "") + ' aria-label="Select"></td>' +
-          '<td><div class="ad-user"><span class="ad-avatar">' + initial(u) + "</span><div><b>" + appBadge(u) + esc(u.username) + "</b><span>" + esc(u.email) + "</span></div></div></td>" +
+          '<td><div class="ad-user"><span class="ad-avatar">' + initial(u) + "</span><div><b>" + appBadge(u) + flag(u) + esc(u.username) + appVer(u) + "</b><span>" + esc(u.email) + "</span></div></div></td>" +
           "<td>" + planTag(u) + "</td><td>" + usage(u) + "</td>" +
           "<td>" + (u.aiEnabled ? '<span class="ad-tag good">on</span>' : '<span class="ad-tag warn" title="' + esc(u.aiReason || "") + '">paused</span>') + "</td>" +
           "<td>" + statusTags(u) + "</td>" +
@@ -1220,9 +1397,11 @@
     p.innerHTML =
       '<div class="ad-panel-head">' +
         '<div class="ad-panel-top"><span class="ad-avatar lg">' + initial(u) + '</span><div class="ad-grow">' +
-          "<h2>" + appBadge(u) + esc(u.username) + " " + planTag(u) + (u.admin ? '<span class="ad-tag good">admin</span>' : "") +
+          "<h2>" + appBadge(u) + flag(u) + esc(u.username) + appVer(u) + " " + planTag(u) + (u.admin ? '<span class="ad-tag good">admin</span>' : "") +
           (u.active ? "" : '<span class="ad-tag bad">disabled</span>') + (u.aiEnabled ? "" : '<span class="ad-tag warn">AI paused</span>') + "</h2>" +
-          '<div class="em">' + esc(u.email) + " · joined " + since(u.created) + " · <span data-pres-line>" + presenceLine(u) + "</span></div></div>" +
+          '<div class="em">' + esc(u.email) + " · joined " + since(u.created) + " · <span data-pres-line>" + presenceLine(u) + "</span>" +
+            " · " + (u.appVersion ? "app v" + esc(u.appVersion) + (state.latestApp && versionBelow(u.appVersion, state.latestApp) ? ' <span class="ad-tag warn">update available (v' + esc(state.latestApp) + ")</span>" : "")
+              : u.appSince ? "app version not reported yet" : "no desktop app yet") + "</div></div>" +
           '<button class="ad-x" data-close aria-label="Close">✕</button></div>' +
         '<div class="ad-quick">' +
           '<button class="btn btn-sm" data-q="email">✉ Email</button>' +
@@ -1258,7 +1437,7 @@
         "<div><small>Left " + spanOf(u) + "</small><b>" + left + "</b></div>";
     }
     var ends = c.scope === "starter" && c.starter && c.starter.expiresAt ? "valid until " + when(c.starter.expiresAt)
-      : c.scope === "month" && c.periodEndsAt ? "renews " + when(c.periodEndsAt) : c.scope === "today" ? "refills 00:00 UTC" : "";
+      : c.scope === "month" && c.periodEndsAt ? "renews " + when(c.periodEndsAt) : c.scope === "today" ? "refills " + refillText() : "";
     var spent = c.total == null ? c.used : spentUnits(c);
     return "<div><small>Coins used</small><b" + (c.debt ? ' style="color:var(--ruby)"' : "") + ">" + fmt(spent) + '</b><span class="ad-muted" style="font-size:12px">' +
         (c.total == null ? "no limit" : "of " + fmt(c.total)) + " · " + esc(scopeText(c)) + "</span></div>" +
@@ -1309,7 +1488,7 @@
       var rows = bucketDays(r.buckets.map(function (b) { return { day: b.day, coins: b.units / 1000, requests: b.requests }; }));
       var monthly = rows.length && rows[0].month;
       $("[data-user-chart-title]").textContent = coinText(r.totals.units / 1000) + " Coins · " + num(r.totals.requests) + " requests";
-      $("[data-user-chart-sub]").textContent = "Coins spent per " + per(r.granularity, monthly) + " (UTC) · " + periodLine(r.period);
+      $("[data-user-chart-sub]").textContent = "Coins spent per " + per(r.granularity, monthly) + " (" + tzLabel() + ") · " + periodLine(r.period);
       chart(host, rows, "coins", "requests", function (d) { return "<b>" + d.day + "</b><br>" + coinText(d.coins) + " Coins · " + num(d.requests) + " requests"; });
     }, function (e) { $("[data-user-chart-sub]").textContent = errText(e); });
   }
@@ -1385,8 +1564,8 @@
     var periodLine = monthly
       ? "Billing month from " + when(u.cycleStartedAt) + " · renews " + when(u.periodEndsAt) + (u.firstMonth ? " · first month" : "")
       : starter && !u.planDailyLimit
-        ? "Free plan: starter Coins once, no daily refill. A custom allowance or bonus below applies per day (00:00 UTC)."
-        : "Applies every day until removed. Refills at 00:00 UTC.";
+        ? "Free plan: starter Coins once, no daily refill. A custom allowance or bonus below applies per day (from " + refillText() + ")."
+        : "Applies every day until removed. Refills at " + refillText() + ".";
     return '<div class="ad-card"><h3>AI access</h3><p class="ad-sub">Pause only the AI - the rest of MyCraftingAI keeps working for them.</p>' + status + aiForm + "</div>" +
       '<div class="ad-card"><h3>' + (monthly ? "Monthly Coin allowance" : starter && !u.planDailyLimit ? "Coins" : "Daily Coin allowance") + '</h3><p class="ad-sub">' + esc(periodLine) + '</p><div class="ad-rows">' +
         '<div class="r"><span>Plan default (' + esc(u.planName) + ")</span><span>" + tokens(u.planDailyLimit) + (monthly ? " / month" : " / day") + "</span></div>" +
@@ -1427,12 +1606,12 @@
     var STATUS = { active: "active", refunded: "refunded", revoked: "removed", expired: "expired" };
     return '<div class="ad-card"><div class="ad-inline" style="justify-content:space-between;align-items:flex-start"><div><h3>Top-up Coins</h3>' +
       '<p class="ad-sub">Bought (or given by support) on top of the plan. Used after the allowance; they don\'t expire with the billing month.</p></div>' +
-      '<div style="text-align:right"><div class="ad-muted" style="font-size:12px">Left</div><b style="font:700 20px var(--display);color:' + (left ? "var(--mint)" : "var(--muted)") + '">' + num(left) + "</b></div></div>" +
+      '<div style="text-align:right"><div class="ad-muted" style="font-size:12px">Left</div><b style="font:700 20px var(--display);color:' + (left ? "var(--mint)" : "var(--muted)") + '">' + fmt(left) + "</b></div></div>" +
       (list.length ? '<div class="ad-rows">' + list.map(function (t) {
-        return '<div class="r"><span><b style="color:var(--text);display:block">' + fmt(t.tokens) + " Coins · " + (t.source === "admin" ? "added by support" : "bought") + "</b>" +
+        return '<div class="r"><span><b style="color:var(--text);display:block">' + fmt(t.tokens) + " Coins · " + (t.source === "admin" ? "added by support" : t.source === "starter" ? "Free plan starter Coins" : "bought") + "</b>" +
           '<span style="font-size:12.5px">' + when(t.created) + (t.priceCents ? " · " + usd(t.priceCents) + " + " + usd(t.feeCents) + " fee" : "") +
           (t.note ? " · " + esc(t.note) : "") + " · until " + when(t.expiresAt) + "</span></span>" +
-          "<span>" + num(t.left) + ' left<br><span class="ad-tag ' + (t.status === "active" ? "good" : "plan") + '">' + esc(STATUS[t.status] || t.status) + "</span>" +
+          "<span>" + fmt(t.left) + ' left<br><span class="ad-tag ' + (t.status === "active" ? "good" : "plan") + '">' + esc(STATUS[t.status] || t.status) + "</span>" +
           (t.status === "active" && t.left ? ' <button class="btn btn-ghost btn-sm" data-topup-revoke="' + esc(t.id) + '" data-topup-left="' + t.left + '">Remove</button>' : "") +
           "</span></div>";
       }).join("") + "</div>" : '<div class="ad-empty" style="padding:10px 0">No top-ups on this account.</div>') +
@@ -1936,7 +2115,9 @@
       return '<div class="ad-card ad-kpi' + (warn ? " warn" : "") + '"><div class="k">' + esc(k) + '</div><div class="v">' + esc(String(v)) + '</div><div class="s">' + s + "</div></div>";
     }
     box.innerHTML = !q.enabled ? kpi("Queue", "Off", "AI_QUEUE_ENABLED=false - calls go straight to the provider", true) :
-      kpi("Running now", num(q.running) + " / " + num(q.limit), q.limit < q.maxLimit ? "Limit lowered after provider push-back (max " + num(q.maxLimit) + ")" : "Concurrent provider calls (adaptive limit)", q.limit < q.maxLimit) +
+      kpi("Running now", num(q.running) + " / " + num(q.limit),
+        (q.keys ? num(q.perKey) + " per key × " + num(q.keys) + " key" + (q.keys === 1 ? "" : "s") + " on = " + num(q.maxLimit) + " max" : "Concurrent provider calls (adaptive limit)") +
+        (q.limit < q.maxLimit ? " · lowered after a provider push-back, grows back by itself" : ""), q.limit < q.maxLimit) +
       kpi("Waiting in line", num(q.waiting), q.pausedSeconds ? "New calls paused " + q.pausedSeconds + " s after a push-back" : "Ordered by plan head start", q.waiting > 0) +
       kpi("Average call", (q.avgCallSeconds || 0) + " s", num(c.started || 0) + " started · " + num(c.queued || 0) + " waited in line", false) +
       kpi("Push-backs", num(pushbacks), num(c.retries || 0) + " retries · " + num(c.timeouts || 0) + " timed out · " + num(c.rejected || 0) + " line full", (c.timeouts || 0) > 0);
@@ -1971,6 +2152,7 @@
   }
   function renderKeys(s) {
     state.sys = s;
+    if (s.aiQueue) renderQueue(s.aiQueue);  // the queue's maximum follows the keys that are on
     var keys = s.keys || [], active = keys.filter(function (k) { return k.status === "active"; });
     var checks = state.keyChecks || (state.keyChecks = {});
     $("[data-provider]").innerHTML =
@@ -1995,6 +2177,7 @@
         '<td><label class="ad-toggle" title="' + (on ? "Switch this key off" : "Switch this key on") + '"><input type="checkbox" data-key-toggle="' + esc(k.id) + '"' + (on ? " checked" : "") + "><i></i></label> " +
           '<span class="ad-tag ' + tag + '">' + esc(STATUS_TEXT[k.status] || k.status) + "</span></td>" +
         "<td>" + num(k.users) + (k.maxUsers ? " / " + num(k.maxUsers) : "") + "</td>" +
+        "<td>" + keyCalls(k) + "</td>" +
         "<td>" + last + "</td>" +
         '<td><div class="acts">' +
           '<button class="btn btn-ghost btn-sm" data-key-act="test" data-id="' + esc(k.id) + '">Test</button>' +
@@ -2002,7 +2185,14 @@
           (others || !on ? '<button class="btn btn-sm" data-key-act="only" data-id="' + esc(k.id) + '">Use only this</button>' : "") +
           '<button class="btn btn-ghost btn-sm" data-key-act="remove" data-id="' + esc(k.id) + '">Remove</button>' +
         "</div></td></tr>";
-    }).join("") : '<tr><td colspan="6"><div class="ad-empty">No AI keys yet. Press “+ Add key” and paste the API key from your provider account.</div></td></tr>';
+    }).join("") : '<tr><td colspan="7"><div class="ad-empty">No AI keys yet. Press “+ Add key” and paste the API key from your provider account.</div></td></tr>';
+  }
+  /* Calls on one key: running now out of its share of the queue, total started, push-backs. */
+  function keyCalls(k) {
+    var kq = k.queue || {}, q = (state.sys && state.sys.aiQueue) || {};
+    var share = k.status === "active" && q.perKey ? " / " + num(q.perKey) : "";
+    return "<b>" + num(kq.running || 0) + share + '</b> <span class="ad-muted" style="font-size:12px">now</span>' +
+      '<div class="ad-muted" style="font-size:12px">' + num(kq.started || 0) + " started · " + num(kq.pushbacks || 0) + " push-back" + (kq.pushbacks === 1 ? "" : "s") + "</div>";
   }
   function keyById(id) { return ((state.sys && state.sys.keys) || []).filter(function (k) { return k.id === id; })[0] || {}; }
 
@@ -2091,6 +2281,8 @@
     if (v === null || v === undefined) return s.kind === "optional_int" ? "plan default (" + num(s.planDefault) + ")" : "-";
     if (s.kind === "bool") return v ? "On" : "Off";
     if (s.kind === "model_map") return Object.keys(v).length + " model names";
+    if (s.kind === "choice") return ((s.options || []).filter(function (o) { return o[0] === v; })[0] || [v, v])[1];
+    if ((s.kind === "text" || s.kind === "version" || s.kind === "sitekey") && !v) return s.kind === "text" ? "the standard text" : "not set";
     if (s.kind === "plan_seconds") return (s.plans || []).map(function (p) { return cap(p) + " " + num(v[p] || 0) + " s"; }).join(" · ");
     if (s.kind === "int" || s.kind === "float" || s.kind === "optional_int") return num(v / (s.scale || 1)) + (s.unit ? " " + s.unit : "");
     return String(v);
@@ -2104,6 +2296,17 @@
       return '<div class="ad-plansec">' + (s.plans || []).map(function (p) {
         return "<label>" + esc(cap(p)) + '<input class="input" type="number" min="0" max="' + (s.max || 3600) + '" step="1" data-srv-plan="' + esc(p) + '" value="' + esc((v || {})[p] || 0) + '"></label>';
       }).join("") + "</div>";
+    }
+    if (s.kind === "choice") {
+      return '<select class="input" data-srv-input>' + (s.options || []).map(function (o) {
+        return '<option value="' + esc(o[0]) + '"' + (o[0] === v ? " selected" : "") + ">" + esc(o[1]) + "</option>";
+      }).join("") + "</select>";
+    }
+    if (s.kind === "text") {
+      return '<textarea data-srv-input maxlength="600" rows="3" placeholder="' + esc(APP_DEFAULT_MESSAGE) + '">' + esc(v || "") + "</textarea>";
+    }
+    if (s.kind === "version") {
+      return '<input class="input" data-srv-input spellcheck="false" inputmode="decimal" placeholder="e.g. 1.1.22" value="' + esc(v || "") + '"><div class="ad-srv-note" data-srv-below></div>';
     }
     if (s.kind === "model_map") {
       return '<textarea data-srv-input spellcheck="false" wrap="off">' + esc(Object.keys(v || {}).map(function (k) { return k + " = " + v[k]; }).join("\n")) + "</textarea>";
@@ -2165,7 +2368,8 @@
         return words.every(function (w) { return hay.indexOf(w) >= 0; });
       });
       if (!rows.length) return "";
-      return '<div class="ad-srv-section"><div class="ad-srv-head"><h2>' + esc(sec.label) + "</h2><p>" + esc(sec.help) + '</p></div><div class="ad-card">' +
+      return '<div class="ad-srv-section"><div class="ad-srv-head"><h2>' + esc(sec.label) + "</h2><p>" + esc(sec.help) + "</p>" +
+        (sec.id === "app" ? appVersionsInfo(d.app) : "") + (sec.id === "security" ? captchaInfo(d.captcha) : "") + '</div><div class="ad-card">' +
         rows.map(function (s) {
           return '<div class="ad-set" data-srv-row="' + esc(s.name) + '"><div class="ad-set-l"><b>' + esc(s.label) + "</b>" + (s.help ? "<p>" + esc(s.help) + "</p>" : "") +
             '<div class="meta">' + (s.overridden ? '<span class="ad-tag info">changed</span> server default: ' + esc(srvText(s, s.default)) : '<span class="ad-tag plan">default</span>') +
@@ -2178,6 +2382,47 @@
         }).join("") + "</div></div>";
     }).join("");
     $("[data-srv]").innerHTML = html || '<div class="ad-card"><div class="ad-empty">No setting matches.</div></div>';
+    $$("[data-srv-below]").forEach(function (box) { srvBelow(box.closest("[data-srv-row]")); });
+  }
+  var APP_DEFAULT_MESSAGE = "This version of MyCraftingAI is no longer supported. Update to keep building mods - your projects and settings are kept.";
+  /** Same rule as the server (app/services/app_policy.py): numbers, so 1.1.9 < 1.1.10. */
+  function versionParts(v) {
+    var parts = String(v || "").trim().replace(/^v/i, "").split(/[-+]/)[0].split(".").map(function (p) { var m = /^\d+/.exec(p); return m ? Number(m[0]) : 0; });
+    while (parts.length < 3) parts.push(0);
+    return parts;
+  }
+  function versionBelow(v, min) {
+    if (!String(min || "").trim()) return false;
+    var a = versionParts(v), b = versionParts(min), n = Math.max(a.length, b.length);
+    for (var i = 0; i < n; i++) { var x = a[i] || 0, y = b[i] || 0; if (x !== y) return x < y; }
+    return false;
+  }
+  /** How many app users (seen this week) a minimum would lock out. */
+  function belowCount(min) {
+    var rows = ((SRV.data || {}).app || {}).versions || [], total = 0, below = 0;
+    rows.forEach(function (r) { total += r.users || 0; if (versionBelow(r.version, min)) below += r.users || 0; });
+    return { below: below, total: total };
+  }
+  function appVersionsInfo(app) {
+    app = app || {};
+    var rows = (app.versions || []).map(function (r) { return "<b>" + esc(r.version) + "</b> " + num(r.users); }).join(" · ");
+    return '<p class="ad-srv-note">Download page has <b>' + esc(app.latest || "unknown") + "</b>." +
+      (rows ? " App versions used this week (accounts): " + rows : " No app use recorded this week.") + "</p>";
+  }
+  function captchaInfo(c) {
+    if (!c) return "";
+    return '<p class="ad-srv-note">Robot check is <b class="' + (c.on ? "ok" : "warn") + '">' + (c.on ? "ON" : "OFF") + "</b>" +
+      (c.on ? " for website sign-in and sign-up." : " - " + esc((c.missing || []).join(", ")) + ".") + "</p>";
+  }
+  function srvBelow(row) {
+    var box = row && $("[data-srv-below]", row);
+    if (!box) return;
+    var min = $("[data-srv-input]", row).value.trim(), app = (SRV.data || {}).app || {};
+    if (!min) { box.innerHTML = ""; return; }
+    if (!/^\d{1,4}(\.\d{1,4}){0,3}$/.test(min.replace(/^v/i, ""))) { box.innerHTML = '<span class="warn">Write it like 1.1.22</span>'; return; }
+    var c = belowCount(min), late = app.latest && versionBelow(app.latest, min);
+    box.innerHTML = (late ? '<span class="bad">Newer than the download page (' + esc(app.latest) + ") - publish it first, or nobody can update.</span> " : "") +
+      (c.total ? "<b>" + num(c.below) + "</b> of " + num(c.total) + " app users this week are below " + esc(min) + "." : "No app use recorded this week.");
   }
   function saveServerSetting(row, value, btn) {
     var s = srvSpec(row.dataset.srvRow), change = {};
@@ -2188,6 +2433,19 @@
         if (s.name === "deepseek_base_url" && state.sys) loadSystem();
       });
     };
+    if (s.name === "force_update_enabled" && value === true) {
+      var min = (srvSpec("min_required_app_version") || {}).value || "", c = belowCount(min), app = SRV.data.app || {};
+      if (!min) { toast("Set the lowest app version allowed first.", true); return renderServer(); }
+      return ask({
+        title: "Make everyone below " + min + " update?",
+        text: num(c.below) + " of " + num(c.total) + " app users this week are on an older version. Right away their app shows a window " +
+          "that can't be closed, with only “Update now” and “Uninstall”, and their AI stops. " +
+          (app.latest ? "The download page has " + app.latest + ". " : "The newest release couldn't be checked - make sure " + min + " is published. ") +
+          "Type " + min + " to confirm.",
+        ok: "Turn on force update", danger: true, confirmText: min,
+        fields: [{ name: "confirm", label: "Required version", placeholder: min }]
+      }).then(function (v) { if (v) return apply(); renderServer(); });
+    }
     if (!s.danger) return apply();
     return ask({ title: "Change “" + s.label + "”?", text: (s.help ? s.help + " " : "") + "New value: " + srvText(s, value) + ".", ok: "Apply change", danger: true }).then(function (v) {
       if (v) return apply();
@@ -2254,7 +2512,7 @@
       allowance = (id === "free" ? '<div class="ad-pr-two">' +
         prNum(base + ".starterCoins", "Starter Coins (once)", { unit: "Coins", step: 10, hint: "Given once per account, AI only - never usable in a marketplace" }) +
         prNum(base + ".starterDays", "Valid for", { unit: "days", step: 1, hint: "365 = 12 months" }) + "</div>" : "") +
-        prNum(base + ".dailyCoins", "Coins per day", { unit: "Coins", step: 1, hint: Number(p.dailyCoins) ? "Refills at 00:00 UTC" : "0 = no daily refill" });
+        prNum(base + ".dailyCoins", "Coins per day", { unit: "Coins", step: 1, hint: Number(p.dailyCoins) ? "Refills at " + refillText() : "0 = no daily refill" });
     }
     else if (p.period === "month") allowance = '<div class="ad-pr-two">' + prNum(base + ".firstMonthCoins", "First month", { unit: "Coins", step: 100, hint: "Once per account" }) +
       prNum(base + ".monthlyCoins", "Every month after", { unit: "Coins", step: 100,
@@ -2338,6 +2596,10 @@
     var off = rates.offPeak || {};
     var sample = (4200 * Number(off.cacheMiss || 0) + 7800 * Number(off.cacheHit || 0) + 4000 * Number(off.output || 0)) / 1e6;
     var windows = (c.peakHoursUtc || []).map(function (w) { return ("0" + w[0]).slice(-2) + ":00-" + ("0" + w[1]).slice(-2) + ":00"; }).join(", ");
+    if (windows && tzName() !== "UTC") {  // the same hours on the admin's clock
+      var at = function (h) { var d = new Date(); d.setUTCHours(h, 0, 0, 0); return tzClock(d); };
+      windows += " (" + (c.peakHoursUtc || []).map(function (w) { return at(w[0]) + "-" + at(w[1]); }).join(", ") + " " + tzTag() + ")";
+    }
     return '<div class="ad-card ad-pr-coins"><h3>Coins &amp; AI cost</h3>' +
       '<p class="ad-sub">Every AI request is charged its real provider cost in Coins: (uncached input × rate + cached input × rate + output × rate) ÷ 1M, at the value below. ' +
       "Keep the rates equal to the provider's published prices; changes apply to the next request.</p>" +
@@ -2427,6 +2689,8 @@
   }
   function loadPricing() {
     if (!PR.data) $("[data-pr]").innerHTML = '<div class="ad-skel"></div>';
+    A.config().then(function (c) { state.cfg = c; renderPromo(c.values, c.fields); },
+      function (e) { $("[data-cfg-promo]").innerHTML = '<p class="ad-muted">' + esc(errText(e)) + "</p>"; });
     loadTopupSales();
     renderNotice("pricing", $("[data-pr-notice]"), false);
     return A.pricing().then(function (d) {
@@ -2744,6 +3008,7 @@
     pricing: "plans prices price subscription builder pro studio enterprise allowance monthly yearly annual 12 months bonus first month coins tokens features 3d studio version converter sounds recipes loot particles thinking high top-up topup packages discount percent fee dodo payments sales",
     sponsors: "sponsors sponsorships advertisers banners advertise campaigns approve reject pause prices early bonus",
     learning: "repair learning telemetry errors fixes lessons training prompts rules auto-healer download export forge neoforge fabric plugins datapacks",
+    ai: "ai updates knowledge pack rules prompt auto-healer fixes publish roll back rollback version import lessons pop-up deepseek smarter",
     activity: "log audit history changes", system: "keys api key provider balance queue health mailboxes plans updates deepseek release notes what's new changelog app version reference library minecraft versions guides loaders"
   };
   function findActions() {
@@ -2899,7 +3164,6 @@
     loadHealth();
     loadBalance(false);
     loadSenders().then(function (s) {
-      renderQueue(s.aiQueue);
       renderKeys(s);
       $("[data-mailboxes]").innerHTML = s.senders.map(function (m) {
         return '<div class="r"><span style="display:flex;align-items:center;gap:12px"><img src="assets/img/mail/' + esc(m.id) + '.png" alt="" width="34" height="34" style="border-radius:50%;flex:none">' +
@@ -2925,7 +3189,7 @@
     var h = location.hash.replace(/^#/, "");
     var m = h.match(/^users\/([0-9a-f-]{36})$/i);
     if (m) { if (state.view !== "users") go("users", false); openUser(m[1]); return; }
-    var view = ["dashboard", "insights", "ads", "revenue", "pricing", "gifts", "settings", "server", "users", "messages", "community", "learning", "activity", "system"].indexOf(h) >= 0 ? h : "dashboard";
+    var view = ["dashboard", "insights", "ads", "revenue", "pricing", "gifts", "settings", "server", "users", "messages", "community", "learning", "ai", "activity", "system"].indexOf(h) >= 0 ? h : "dashboard";
     if (view !== state.view || !state.booted) go(view, false);
     state.booted = true;
   }
@@ -2982,7 +3246,7 @@
     }
     if (t.matches("[data-find-input]")) { FIND.sel = 0; findRender(); findUsers(); }
     if (t.matches("[data-srv-filter]")) { SRV.filter = t.value.trim(); renderServer(); }
-    if (t.closest("[data-srv-row]") && t.matches("[data-srv-input], [data-srv-plan]") && t.type !== "checkbox") srvDirty(t.closest("[data-srv-row]"));
+    if (t.closest("[data-srv-row]") && t.matches("[data-srv-input], [data-srv-plan]") && t.type !== "checkbox") { srvDirty(t.closest("[data-srv-row]")); srvBelow(t.closest("[data-srv-row]")); }
     if (t.matches("[data-msg-subject], [data-msg-body]")) renderPreview();
   });
   document.addEventListener("change", function (e) {
@@ -3206,7 +3470,7 @@
     var pm = t.closest("[data-promo-mode]");
     if (pm) {
       state.promoMode = pm.dataset.promoMode === "1";
-      return renderLook(state.cfg.values, state.cfg.fields);
+      return renderPromo(state.cfg.values, state.cfg.fields);
     }
     if (t.closest("[data-promo-same]")) {
       var rows = $$("[data-promo-row]"), first = rows.filter(function (r) { return $("[data-promo-plan]", r).checked; })[0];
@@ -3269,6 +3533,12 @@
         if (v) saveConfig(t.closest("[data-ann-remove]"), { announcement: null }, "Announcement removed");
       });
     }
+  });
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest && e.target.closest("[data-chart-metric] button");
+    if (!btn) return;
+    state.chartMetric = btn.getAttribute("data-metric");
+    drawUsageChart();
   });
   document.addEventListener("click", function (e) {
     var btn = e.target.closest && e.target.closest("[data-updates-refresh]");
@@ -3399,7 +3669,7 @@
   /* Shared helpers for admin-community.js (The Workshop moderation view). */
   window.MCA.adminKit = { ask: ask, toast: toast, run: run, since: since, when: when, num: num, openUser: function (id, tab) { openUser(id, tab); },
     downloadBlob: downloadBlob, quiet: function () { return !!state.quiet; },
-    chart: chart, bucketDays: bucketDays, per: per, periodLine: periodLine, errText: errText };
+    chart: chart, bucketDays: bucketDays, per: per, periodLine: periodLine, errText: errText, tzLabel: tzLabel };
 
   wirePricing();
   start();

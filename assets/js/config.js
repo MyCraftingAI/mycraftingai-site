@@ -38,7 +38,12 @@ window.MCA_CONFIG = {
        downloadDelay   Seconds the download page waits before the download. */
   ads: {
     downloadDelay: 10
-  }
+  },
+
+  /* Sponsorship sales on /advertise. false = locked: the page says sales are
+     closed, the footer link and the "Advertise here" notice are hidden. Sponsors
+     who already bought a banner can still open their dashboard. */
+  sponsorsOpen: false
 };
 
 /* Local development only: open the site from your own PC with

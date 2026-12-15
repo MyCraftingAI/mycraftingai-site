@@ -57,7 +57,8 @@
     if (!host) return;
     host.className = "site-footer";
     var contact = '<a href="about.html">About</a><a href="contact.html#sales">Contact sales</a>' +
-      '<a href="contact.html#support">Support</a><a href="advertise.html">Advertise</a>';
+      '<a href="contact.html#support">Support</a>' +
+      ((window.MCA_CONFIG || {}).sponsorsOpen === false ? "" : '<a href="advertise.html">Advertise</a>');
     host.innerHTML =
       '<div class="wrap"><div class="footer-grid">' +
       '<div><a class="brand" href="index.html">' + LOGO + "MyCraftingAI</a>" +
@@ -297,7 +298,10 @@
     css.id = "mca-popup-style";
     css.textContent =
       ".popup-msg{z-index:210}" +
-      ".popup-msg .modal-card{max-width:520px;box-shadow:0 30px 80px rgba(0,0,0,.55);animation:popup-in .22s ease-out}" +
+      ".popup-msg .modal-card{max-width:520px;box-shadow:0 30px 80px rgba(0,0,0,.55);animation:popup-in .22s ease-out;border-top:3px solid var(--pc,#4f63f5)}" +
+      ".popup-msg .popup-chip{border-color:color-mix(in srgb,var(--pc,#4f63f5) 45%,transparent);color:var(--text)}" +
+      ".popup-msg .popup-chip .dot{background:var(--pc,#4f63f5)}" +
+      ".popup-msg .popup-ico{font-size:14px;line-height:1;margin-right:2px}" +
       ".popup-msg .popup-head{display:flex;align-items:center;justify-content:space-between;gap:12px}" +
       ".popup-msg .popup-x{width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer}" +
       ".popup-msg .popup-x:hover,.popup-msg .popup-x:focus-visible{background:rgba(255,255,255,.07);color:var(--text)}" +
@@ -324,6 +328,17 @@
     document.head.appendChild(css);
   }
 
+  /* Pop-up looks picked in the admin panel (same icons and colours as the desktop app). */
+  var POPUP_THEMES = {
+    message: ["", "Message from MyCraftingAI", "#4f63f5"],
+    gift: ["\u{1F381}", "A gift from MyCraftingAI", "#3dd68c"],
+    update: ["\u2728", "What's new in MyCraftingAI", "#9b7bff"],
+    important: ["\u26A0\uFE0F", "Important - MyCraftingAI", "#e0a63b"],
+    thanks: ["\u{1F496}", "Thank you from MyCraftingAI", "#ec6fa8"],
+    support: ["\u{1F6E0}\uFE0F", "MyCraftingAI support", "#8c9bff"],
+    holiday: ["\u{1F384}", "Season's greetings from MyCraftingAI", "#e5484d"]
+  };
+
   function nextPopup() {
     if (popupOpen || !popupQueue.length || !document.body) return;
     if (document.querySelector(".legal-modal.open")) { setTimeout(nextPopup, 3000); return; }
@@ -337,13 +352,15 @@
     var more = popupQueue.length;
     var host = document.createElement("div");
     host.className = "modal popup-msg open";
+    var look = POPUP_THEMES[m.theme] || POPUP_THEMES.message;
+    host.style.setProperty("--pc", look[2]);
     host.setAttribute("role", "dialog");
     host.setAttribute("aria-modal", "true");
     host.setAttribute("aria-labelledby", "popup-title");
     host.setAttribute("aria-describedby", "popup-body");
     host.innerHTML =
       '<div class="modal-card">' +
-      '<div class="popup-head"><span class="chip"><span class="dot"></span>Message from MyCraftingAI</span>' +
+      '<div class="popup-head"><span class="chip popup-chip">' + (look[0] ? '<span class="popup-ico" aria-hidden="true">' + look[0] + "</span>" : '<span class="dot"></span>') + escapeHtml(look[1]) + "</span>" +
       '<button type="button" class="popup-x" data-popup-close aria-label="Close">&times;</button></div>' +
       '<h3 id="popup-title">' + escapeHtml(m.title || "A message from MyCraftingAI") + "</h3>" +
       popupThread(m.thread) +

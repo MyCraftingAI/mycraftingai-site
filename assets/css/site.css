@@ -446,6 +446,10 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
 .notice.error { background: rgba(242,85,90,.08); border-color: rgba(242,85,90,.35); color: #ffc9ca; }
 .notice.warn { background: rgba(245,183,74,.08); border-color: rgba(245,183,74,.3); color: #f8d798; }
 .code-inputs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+/* reCAPTCHA v2 box on sign-in / sign-up (assets/js/auth.js wireCaptcha) */
+.captcha-box { display: flex; justify-content: center; min-height: 78px; }
+.captcha-box[hidden] { display: none; }
+.captcha-wait { align-self: center; color: var(--muted); font-size: 13px; text-align: center; }
 .code-inputs input { height: 56px; text-align: center; font: 600 22px var(--mono); padding: 0; }
 .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
