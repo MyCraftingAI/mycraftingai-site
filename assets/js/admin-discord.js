@@ -192,11 +192,10 @@
       text: "Nothing is given. The member sees your reason in their Discord ticket.",
       fields: [{ name: "note", label: "Reason", type: "textarea", placeholder: "e.g. The views look bought." }] },
     revoke: { title: "Take back this reward?", ok: "Take it back", danger: true, done: "Reward taken back.",
-      text: "Coins still left from this reward are removed and a creator plan ends now (Coins already spent can't come back). The member is told in their ticket.",
-      fields: [{ name: "note", label: "Reason (the member sees it)", type: "textarea", placeholder: "e.g. The views were bought." },
-        { name: "back", label: "Let the member claim these views again (for a mistake, not for fake views)", type: "checkbox" }] },
+      text: "Coins still left from this reward are removed and a creator plan ends now (Coins already spent can't come back). Its views count as new again. The member is told in their ticket.",
+      fields: [{ name: "note", label: "Reason (the member sees it)", type: "textarea", placeholder: "e.g. The views were bought." }] },
     "delete": { title: "Delete this request?", ok: "Delete", danger: true, done: "Request deleted.",
-      text: "It is removed from this list and its card in #creator-review is marked as deleted. Nothing is given or taken back." },
+      text: "It is removed from this list and its card in #creator-review is marked as deleted. Nothing is given or taken back; views it held count as new again." },
     message: { title: "Message the member", ok: "Post in the ticket", done: "Posted in the member's ticket.",
       text: "The bot posts this in the member's private Discord ticket, as a message from the MyCraftingAI team.",
       fields: [{ name: "note", label: "Message", type: "textarea", placeholder: "e.g. Thanks! We'll look at it tomorrow." }] },
@@ -242,14 +241,16 @@
             '<span class="ad-muted">none</span>';
           return '<tr><td><div class="dc-video">' + thumb(v.id) + '<div class="dc-vtext"><a href="' + esc(v.url) + '" target="_blank" rel="noopener" class="dc-title">' + esc(v.title || v.id) + "</a>" +
               '<div class="ad-muted">' + mmss(v.seconds) + " · checked " + since(v.checkedAt) + "</div>" +
-              (v.testViews != null ? "<div>" + tag("TEST: " + num(v.testViews) + " views", "warn") + "</div>" : "") + "</div></div></td>" +
+              (v.testViews != null ? "<div>" + tag("TEST: " + num(v.testViews) + " total views", "warn") + "</div>" : "") + "</div></div></td>" +
             "<td>" + userCell(v.user) + "</td>" +
             '<td class="dc-views"><b>' + num(v.newViews) + '</b> <span class="ad-muted">new</span><div class="ad-muted">' + num(v.views) + " total · " + num(v.viewsRewarded) + " rewarded</div></td>" +
             "<td>" + req + "</td>" +
             '<td><div class="ad-row-actions dc-actions"><button class="btn btn-sm" data-dc-video="' + esc(v.id) + '" data-act="recheck">Re-check</button>' +
               menu([
                 v.testViews != null ? item("End the test views", 'data-dc-video="' + esc(v.id) + '" data-act="untest"')
-                  : item("Test views…", 'data-dc-video="' + esc(v.id) + '" data-act="test"'),
+                  : item("Add test views…", 'data-dc-video="' + esc(v.id) + '" data-act="test"'),
+                item("Recount rewarded views", 'data-dc-video="' + esc(v.id) + '" data-act="recount"'),
+                item("Set rewarded views…", 'data-dc-video="' + esc(v.id) + '" data-act="setrewarded" data-now="' + v.viewsRewarded + '"'),
                 linkItem("Open on YouTube", v.url),
                 v.user && v.user.id ? item("Open the member", 'data-dc-user="' + esc(v.user.id) + '"') : "",
                 item("Copy video ID", 'data-dc-copy="' + esc(v.id) + '"'),
@@ -259,16 +260,22 @@
     });
   }
   var VIDEO_ACT = {
-    test: { title: "Test views for this video", ok: "Start the test",
-      text: "For testing only: YouTube's real number is replaced by yours until the time runs out. Rewards you approve during a test are real.",
-      fields: [{ name: "views", label: "Views to pretend", type: "number", value: 100000 }, { name: "hours", label: "For how many hours (max 24)", type: "number", value: 2 }] },
-    untest: { title: "End the test?", ok: "End it", text: "The real YouTube views are used again." },
+    test: { title: "Add test views", ok: "Start the test",
+      text: "For testing only: the video gets this many NEW views on top of the views already rewarded, until the time runs out. The member sees them when they send the video again. Rewards you approve during a test are real.",
+      fields: [{ name: "views", label: "New views to add", type: "number", value: 100000 }, { name: "hours", label: "For how many hours (max 24)", type: "number", value: 2 }] },
+    untest: { title: "End the test?", ok: "End it", text: "The real YouTube views are used again right away." },
+    recount: { title: "Recount rewarded views?", ok: "Recount",
+      text: "Sets the video's rewarded views to the views used by its approved requests. Views of taken-back or deleted requests count as new again." },
+    setrewarded: { title: "Set rewarded views", ok: "Save",
+      text: "Only to fix a mistake: how many of this video's views already earned a reward. New views = total views minus this.",
+      fields: [{ name: "views", label: "Rewarded views", type: "number", value: 0 }] },
     forget: { title: "Remove this video?", ok: "Remove", danger: true,
       text: "The video and its requests are removed, so it can be sent again as new. Coins or plan time already given stay (take them back first if needed)." }
   };
   function videoAct(btn) {
     var id = btn.dataset.dcVideo, act = btn.dataset.act;
     closeMenus();
+    if (act === "setrewarded") VIDEO_ACT.setrewarded.fields[0].value = Number(btn.dataset.now || 0);
     if (act === "recheck") {
       kit().run(btn, D.video(id, "recheck"), "Views updated.").then(function (r) { if (r) kit().toast(num(r.views) + " views · " + num(r.newViews) + " new"); load(); });
       return;
@@ -276,8 +283,12 @@
     kit().ask(VIDEO_ACT[act]).then(function (v) {
       if (!v) return;
       var views = Math.max(0, parseInt(v.views, 10) || 0), hours = Math.min(24, Math.max(0.1, parseFloat(v.hours) || 2));
-      kit().run(btn, D.video(id, act, views, hours), act === "test" ? "Test views on: " + num(views) + " for " + hours + " h." : act === "untest" ? "Test ended." : "Video removed.")
-        .then(function () { load(); });
+      var msg = { test: "Test on: +" + num(views) + " new views for " + hours + " h.", untest: "Test ended.", forget: "Video removed.",
+        recount: "Rewarded views recounted.", setrewarded: "Rewarded views saved." }[act];
+      kit().run(btn, D.video(id, act, views, hours), msg).then(function (r) {
+        if (r && r.newViews != null) kit().toast(num(r.newViews) + " new views now");
+        load();
+      });
     });
   }
 
