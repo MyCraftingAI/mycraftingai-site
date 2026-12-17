@@ -11,6 +11,14 @@
     '<rect x="14" y="18" width="4" height="4"/><rect x="14" y="22" width="4" height="4"/></g>' +
     '<rect x="14" y="14" width="4" height="4" fill="#fff" opacity=".5"/></svg>';
 
+  /* The Discord mark (official logo shape), used for the community server link. */
+  var DISCORD_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.1.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>';
+  var DISCORD_URL = cfg.discordUrl || "https://discord.gg/yrsSey6AX9";
+  function discordLink(cls, label) {
+    return '<a class="' + cls + '" href="' + DISCORD_URL + '" target="_blank" rel="noopener" aria-label="Join our Discord server" title="Join the MyCraftingAI Discord">' +
+      DISCORD_SVG + (label ? "<span>" + label + "</span>" : "") + "</a>";
+  }
+
   function onHome() {
     var name = location.pathname.split("/").pop();
     return name === "" || name === "index.html";
@@ -32,10 +40,11 @@
       '<a href="' + link("#faq") + '">FAQ</a>' +
       '<a href="about.html">About</a>' +
       "</nav>" +
-      '<div class="header-actions" data-account-slot>' +
+      '<div class="header-actions">' + discordLink("header-discord") +
+      '<div class="header-account" data-account-slot>' +
       '<a class="btn btn-ghost" href="login.html">Sign in</a>' +
       '<a class="btn btn-primary" href="download.html">Download</a>' +
-      "</div>" +
+      "</div></div>" +
       '<button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>' +
       "</div>";
     var toggle = host.querySelector(".menu-toggle");
@@ -62,15 +71,16 @@
     host.innerHTML =
       '<div class="wrap"><div class="footer-grid">' +
       '<div><a class="brand" href="index.html">' + LOGO + "MyCraftingAI</a>" +
-      '<p style="margin-top:14px;max-width:34ch">A desktop app that writes, paints and runs Minecraft mods from plain English.</p></div>' +
-      '<div><h4>Product</h4><a href="download.html">Download</a><a href="community.html">Community</a><a href="' + link("#tour") + '">Features</a><a href="' + link("#pricing") + '">Pricing</a><a href="' + link("#faq") + '">FAQ</a></div>' +
+      '<p style="margin-top:14px;max-width:34ch">A desktop app that writes, paints and runs Minecraft mods from plain English.</p>' +
+      discordLink("footer-discord", "Join our Discord") + "</div>" +
+      '<div><h4>Product</h4><a href="download.html">Download</a><a href="community.html">Community</a><a href="' + DISCORD_URL + '" target="_blank" rel="noopener">Discord</a><a href="' + link("#tour") + '">Features</a><a href="' + link("#pricing") + '">Pricing</a><a href="' + link("#faq") + '">FAQ</a></div>' +
       '<div><h4>Account</h4><a href="login.html">Sign in</a><a href="signup.html">Create account</a><a href="forgot.html">Reset password</a><a href="account.html">Your plan</a></div>' +
       '<div><h4>Company</h4>' + contact + "</div>" +
       '<div><h4>Legal</h4><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a>' +
       '<a href="community-rules.html">Community rules</a><a href="privacy.html#ai">AI &amp; your data</a>' +
       '<a href="privacy.html#cookies">Cookie Policy</a><a href="#" data-cookie-settings>Cookie settings</a></div>' +
       "</div>" +
-      '<div class="footer-bottom"><span>&copy; ' + new Date().getFullYear() + " MyCraftingAI</span>" +
+      '<div class="footer-bottom"><span class="footer-copy">&copy; ' + new Date().getFullYear() + " MyCraftingAI" + discordLink("footer-discord-mini") + "</span>" +
       "<span>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</span></div></div>";
   }
 
@@ -775,8 +785,27 @@
     var theme = previewTheme() || (look && look.theme) || "classic";
     if (THEME_IDS.indexOf(theme) < 0 || isAdminPage()) theme = "classic";
     document.documentElement.setAttribute("data-theme", theme);
+    themeShots(theme);
     return theme;
   }
+
+  /* App screenshots follow the site's look: the app wears the same seasonal
+     theme, so assets/img/shots/<theme>/ holds a set for every look. */
+  var SHOT_RE = /assets\/img\/shots\/[a-z_]+\//;
+  function themeShots(theme) {
+    var folder = "assets/img/shots/" + theme + "/";
+    function swap(el, attr) {
+      var value = el.getAttribute(attr);
+      if (value && SHOT_RE.test(value)) {
+        var next = value.replace(SHOT_RE, folder);
+        if (next !== value) el.setAttribute(attr, next);
+      }
+    }
+    document.querySelectorAll("img[src*='assets/img/shots/']").forEach(function (el) { swap(el, "src"); });
+    document.querySelectorAll("[data-shot*='assets/img/shots/']").forEach(function (el) { swap(el, "data-shot"); });
+  }
+  window.MCA = window.MCA || {};
+  window.MCA.themeShots = themeShots;
 
   function themeEffects(theme, on) {
     var old = document.querySelector(".theme-fx");

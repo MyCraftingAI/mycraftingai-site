@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=20261211c">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261217c">
 </head>
 <body>
   <header data-site-header></header>
@@ -39,7 +39,7 @@
       <article class="prose">
         <span class="eyebrow">Legal</span>
         <h1>Privacy Policy</h1>
-        <p class="updated">Effective 16 December 2026</p>
+        <p class="updated">Effective 17 December 2026</p>
 
         <div class="legal-summary">
           <b>The short version</b>
@@ -53,7 +53,9 @@
             <li>When the AI is busy, your request may wait in a short line. Its place in line is kept for a few minutes at most.</li>
             <li>What you post in The Workshop, our community, is public, and every uploaded file is virus-scanned on our own servers. Private messages are seen only by the people in the conversation, and by moderators only if someone reports a message.</li>
             <li>We never sell your personal data.</li>
-            <li>Optional cookies stay off until you allow them. You can delete your account at any time.</li>
+            <li>Connecting Discord and the YouTube creator rewards are optional. If you use them, we keep your Discord user ID and name, and your YouTube channel, the videos you send and their view counts, to give you roles and rewards. YouTube data is read through the YouTube API Services, under Google's Privacy Policy.</li>
+            <li>To show Minecraft's items in Recipes &amp; Loot, the app reads the game file on your computer, or downloads the official one from Minecraft's servers. Nothing about you is sent with it.</li>
+            <li>Optional cookies stay off until you allow them. You can delete your account at any time; we then keep only a short record of the deletion for 12 months.</li>
           </ul>
         </div>
 
@@ -76,6 +78,8 @@
           <li><b>The Workshop (community):</b> if you take part, we store what you publish - posts, comments, votes, saved and followed posts, the images and files you upload (with their file name, size and a SHA-256 fingerprint), your profile picture and bio - plus the reports you send, blocks you set, your notifications, and moderation records about your account (for example a mute and its reason). Posts, comments, files, your username, profile picture, bio, plan badge and karma are <b>public</b>. Your email address is never shown to other members.</li>
           <li><b>Private messages:</b> messages and attachments you send to another member are stored so both of you can read them, with the time they were sent and read. They're only visible to the two people in the conversation. Our team looks at a message only when a member reports it, when needed to investigate abuse or security issues, or when the law requires it. We don't use messages for advertising.</li>
           <li><b>Technical data:</b> when your browser or the app connects to us, our servers briefly log standard request data (IP address, time, requested address, response code) for security and troubleshooting.</li>
+          <li><b>Discord connection (optional):</b> if you connect Discord on your account page, we keep your Discord user ID and name, when you connected, whether you're in our Discord server, the tier role our bot gave you (Bronze, Gold or Diamond, worked out from your total spend on plans and Coin top-ups before tax, minus refunds, and whether you have a running subscription), and, if you boost our server, since when and the booster Coins you received. To work this out we keep a list of your payments (the payment ID, whether it was a plan or Coins, the amount before tax in US dollars, refunds and the date). Discord's sign-in gives us a one-time access token only to read your Discord ID and name and to add you to our server; we use it once, ask Discord to cancel it and never store it. In Discord, our bot gives new members an "Unverified" role until they press Verify, and can see your roles and whether you boost.</li>
+          <li><b>YouTube creator rewards (optional):</b> if you take part, we keep the YouTube channel you verified (its channel ID and name, the verification code and when it was verified), each video you send (its video ID, title, length, view count and how many of its views already earned a reward), and your reward requests (the reward you chose, its status, who decided it and when, what was given and any message between you and our team). Your requests are made in a private Discord channel that only you and our team can see; screenshots or other proof you post there stay in Discord.</li>
           <li><b>Repair diagnostics:</b> anonymised technical records of successful automatic repairs and of requests solved after a follow-up (see <a href="#repair-diagnostics">2.2</a>). They contain no personal data and aren't linked to your account.</li>
         </ul>
 
@@ -118,8 +122,9 @@
           <li>The desktop app contains no ads and no advertising trackers, and the website uses no advertising cookies (see <a href="#advertising">Advertising</a>).</li>
           <li>We don't use your projects or prompts to advertise, and we don't sell them.</li>
           <li><b>Full build tests run on your computer:</b> the verification's test server, its test world and its tests run locally. The app talks to the test server only on your own computer (127.0.0.1) with a one-time password, puts your server settings back afterwards and deletes the test world. Only what sections 2.1 and 2.2 describe is sent.</li>
-          <li><b>Tools that work only on your computer:</b> Sounds, Recipes &amp; Loot, Particles, the 3D Studio's weapon and armor positions, and Server settings write files into your project and never send them to us. Recipes &amp; Loot and Sounds read item icons and sounds from the Minecraft installation on your computer (read-only). Admin names you add to your test server are turned into IDs on your computer; the app doesn't look them up online.</li>
+          <li><b>Tools that work only on your computer:</b> Sounds, Recipes &amp; Loot, Particles, the 3D Studio's weapon and armor positions, and Server settings write files into your project and never send them to us. Sounds reads sounds from the Minecraft installation on your computer (read-only). Ids of items from other mods that you type in Recipes &amp; Loot are remembered in a small file in the app's own folder on your computer. Admin names you add to your test server are turned into IDs on your computer; the app doesn't look them up online.</li>
           <li><b>Free pictures for textures (Find picture):</b> when you press Find picture in the Texture Studio, the app downloads Poly Haven's public list of free (CC0) textures from api.polyhaven.com and searches it on your computer, so your search words aren't sent. It then downloads only the preview pictures and the picture you or the AI choose (from cdn.polyhaven.com and dl.polyhaven.org), and keeps them in its own folder. No account details or project data are sent, only standard requests for those files, which include your IP address as with any download. With "AI auto-select images" on, the texture's name and description and the names and tags of the pictures found are sent to the AI service to choose one, as described in <a href="#ai">2.1</a>.</li>
+          <li><b>Minecraft items in Recipes &amp; Loot:</b> to list every item, block and tag of your project's Minecraft version with its picture, the app reads that version's game file (client .jar) from the Minecraft launcher folder on your computer, read-only. If that version isn't installed, the app downloads the official game file for it once from Minecraft's servers (piston-meta.mojang.com and piston-data.mojang.com, the same servers the Minecraft launcher uses), checks it against Mojang's published fingerprint and keeps it, with the item pictures it draws, in its own folder. No account details or project data are sent - only a standard request for that file, which includes your IP address as with any download.</li>
           <li><b>Minecraft sound previews:</b> when a Minecraft sound you want to listen to isn't on your computer, the app downloads that one sound file from Minecraft's official asset servers (piston-meta.mojang.com and resources.download.minecraft.net, the same servers the Minecraft launcher uses) and keeps it in its own folder. No account details or project data are sent - only a standard request for that file, which includes your IP address as with any download.</li>
         </ul>
 
@@ -131,6 +136,8 @@
           <li>to manage subscriptions and Coin top-ups together with our payment provider, and to credit purchased Coins to your account;</li>
           <li>to answer support requests and tell you about important changes to the Service;</li>
           <li>to run The Workshop: show posts and profiles, deliver private messages and notifications, scan every uploaded file for viruses (on our own servers - files aren't sent to an outside scanning service), and moderate content that breaks the rules (including spam protection and rate limits);</li>
+          <li>if you connect Discord, to give you roles in our Discord server that match your plan and spending, and booster Coins while you boost our server;</li>
+          <li>if you take part in the creator rewards, to check that the channel and videos are yours, count their views and give the rewards our team approves, and to prevent fake views and duplicate claims;</li>
           <li>to send product news, only if you leave that option on;</li>
           <li>to show sponsor banners on our download and unlock pages, and to grant ad unlocks fairly (daily limits and fraud checks);</li>
           <li>to improve the app's automatic fixes, build and check rules, code templates and the instructions it gives the AI, using anonymised repair diagnostics (section 2.2);</li>
@@ -140,8 +147,8 @@
 
         <h2 id="legal-bases">5. Legal bases (EEA and UK)</h2>
         <ul>
-          <li><b>Contract:</b> running your account, the AI features, your subscription and the Coin top-ups you buy, including the priority your plan gives you when requests wait in line.</li>
-          <li><b>Legitimate interests:</b> keeping the Service secure and stable (including managing busy periods and protecting sign-in and sign-up from bots with reCAPTCHA), preventing abuse (including ad-unlock fraud), fixing problems, improving the Service (including its automatic repairs, from anonymised repair diagnostics), and funding the Free plan with non-personalised ads. We balance these interests against your rights.</li>
+          <li><b>Contract:</b> running your account, the AI features, your subscription and the Coin top-ups you buy, including the priority your plan gives you when requests wait in line, and, when you choose to use them, the Discord connection and the creator rewards.</li>
+          <li><b>Legitimate interests:</b> keeping a short record of deleted accounts for 12 months (to answer billing questions and disputes and to stop free allowances being claimed again with re-created accounts), keeping the Service secure and stable (including managing busy periods and protecting sign-in and sign-up from bots with reCAPTCHA), preventing abuse (including ad-unlock fraud), fixing problems, improving the Service (including its automatic repairs, from anonymised repair diagnostics), and funding the Free plan with non-personalised ads. We balance these interests against your rights.</li>
           <li><b>Consent:</b> optional cookies and product news emails. You can withdraw consent at any time.</li>
           <li><b>Legal obligation:</b> keeping records required by tax, accounting and other laws.</li>
         </ul>
@@ -154,6 +161,8 @@
           <li><b>Google</b>: if you choose "Continue with Google", to confirm your identity. The website loads fonts from Google Fonts, which shares your IP address with Google. To protect sign-in and sign-up from bots, those two pages may use <b>Google reCAPTCHA</b>: it loads from google.com and collects information about your device and browser (such as your IP address, browser details and how you use the page) and sends it to Google, which returns a score or check result that our server verifies with Google. It is used only on the sign-in and sign-up pages, only for security, and Google's <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms of Service</a> apply to it.</li>
           <li><b>Hosting and email providers</b>: run our servers, database backups and outgoing email.</li>
           <li><b>GitHub</b>: hosts the website and app downloads. Downloading the app or checking for updates connects to their servers.</li>
+          <li><b>Discord</b> (only if you join our Discord server or connect Discord): Discord hosts the server and processes your Discord account and what you post there under its own <a href="https://discord.com/privacy" target="_blank" rel="noopener">Privacy Policy</a>. We see what any member of the server can see, such as your Discord name, picture and messages, and our bot sees members' roles and boosts. When you connect Discord on your account page, Discord tells us your Discord ID and name, and we ask Discord to add you to our server. We never send Discord your email address, payments or projects; Discord only learns the role our bot gives you. The plain Discord link on our website sends no data about you to Discord.</li>
+          <li><b>YouTube API Services</b> (only for the creator rewards): to verify your channel and count your videos' views we use the YouTube API Services provided by Google. They receive the channel or video ID we look up, never your name or email address. By taking part you also agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a>, and Google's <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> applies. We only read public information about your channel and videos and never get access to your Google or YouTube account, so there is nothing to revoke there; to remove your channel and video data from us, see <a href="#retention">How long we keep data</a>.</li>
           <li><b>Software library repositories</b>: when you build or export a mod, when the Version Converter downloads the official template for a loader and version, or when the 3D Studio looks up the right version of a library such as GeckoLib, your computer connects to public repositories (for example Maven Central, the NeoForge, Fabric and Forge repositories, and the GeckoLib repository hosted by Cloudsmith). Like any website, they see your IP address and which files are downloaded. We send them no account details.</li>
         </ul>
         <p>We may also disclose data if the law requires it, to protect people's safety or our rights, or as part of a merger or acquisition. If that happens, this policy continues to apply to your data.</p>
@@ -172,7 +181,8 @@
 
         <h2 id="retention">8. How long we keep data</h2>
         <ul>
-          <li><b>Account data:</b> while your account is open. When you delete your account, it's deleted from our live systems straight away, and from backups as they're replaced.</li>
+          <li><b>Account data:</b> while your account is open. When you delete your account, or our team deletes it, it's deleted from our live systems straight away, and from backups as they're replaced.</li>
+          <li><b>Deleted-account record:</b> after an account is deleted we keep a short record of it: the account ID, email address, username, plan, country, whether the email was verified and the desktop app was used, when it was created and deleted, and whether it was deleted by its owner or by our team. Only our team can see it. It's used to answer billing questions, payment disputes and abuse reports, and to stop free starter Coins being claimed again with a re-created account. It is deleted automatically after 12 months.</li>
           <li><b>Sessions:</b> until you sign out, the session expires, or you end it from the account page.</li>
           <li><b>Security records:</b> sign-in codes expire within minutes. Failed sign-in counters are cleared after a short time. Server logs are kept for up to 30 days.</li>
           <li><b>Ad unlock records:</b> deleted automatically within 48 hours. Unlock links expire after 30 minutes.</li>
@@ -186,6 +196,8 @@
           <li><b>Support messages:</b> as long as needed to help you, and up to two years after.</li>
           <li><b>Community content:</b> until you delete it or your account. When you delete a post, its text and files are deleted; other people's comments under it stay. When you delete your account, your posts and comments are replaced by "[deleted]" placeholders without your name, your files and private conversations are deleted, and your votes, saves, blocks and notifications are removed. Uploads that are never attached to a post or message are deleted after 24 hours; read notifications after about four months.</li>
           <li><b>Reports and moderation records:</b> kept while needed to keep the community safe, and up to two years after the case is closed.</li>
+          <li><b>Discord connection:</b> until you disconnect it on your account page or delete your account; our bot then removes your Linked and tier roles. Your payments list stays while your account is open (billing records are also kept as explained above).</li>
+          <li><b>YouTube creator data:</b> your verified channel, videos and reward requests are kept while your account is open, because they show which views already earned a reward. Channel names, video titles and view counts we read from YouTube are refreshed when you use the creator buttons again or when our team reviews a request; if they aren't refreshed for 30 days, we delete the names and titles and keep only the number of views that already earned a reward. To have your channel and videos removed sooner, write to us (rewards already given stay).</li>
         </ul>
 
         <h2 id="security">9. Security</h2>
@@ -201,8 +213,12 @@
           <div class="lt-row"><span>Analytics</span><span>Optional</span><span>We don't run analytics today. If we add privacy-friendly statistics, they run only with your consent.</span><span>-</span></div>
           <div class="lt-row"><span><code>_GRECAPTCHA</code></span><span>Essential (security)</span><span>Set by Google reCAPTCHA on the sign-in and sign-up pages to tell people from bots, when the robot check is on.</span><span>Up to 6 months</span></div>
           <div class="lt-row"><span><code>mca_unlock_ticket</code></span><span>Essential</span><span>Keeps your unlock link for the current tab on the unlock page (session storage).</span><span>Until the tab closes</span></div>
+          <div class="lt-row"><span><code>mca_site_look</code></span><span>Functional</span><span>Remembers the website's current look (for example a seasonal theme), so pages open in it straight away (local storage). Contains no personal data.</span><span>Until you clear site data</span></div>
+          <div class="lt-row"><span><code>mca.billing</code></span><span>Functional</span><span>Remembers whether you last looked at monthly or yearly prices on the pricing page (local storage).</span><span>Until you clear site data</span></div>
+          <div class="lt-row"><span><code>mca_notice_dismissed</code>, <code>mca_strip_dismissed</code></span><span>Functional</span><span>Remember that you closed a site notice or offer banner, so it isn't shown again (local storage).</span><span>Until you clear site data</span></div>
+          <div class="lt-row"><span><code>mca.sponsor.*</code></span><span>Functional</span><span>Only for sponsors: keeps a banner you are preparing on the Advertise page and your dashboard link in this browser (local storage).</span><span>Until you clear site data</span></div>
         </div>
-        <p>We use no advertising cookies anywhere; sponsor banners work without cookies. Google reCAPTCHA is used only to protect sign-in and sign-up, never for advertising. Blocking essential cookies in your browser will stop sign-in from working.</p>
+        <p>Functional entries in local storage stay in your browser, are never sent to us or anyone else, and don't track you; you can remove them by clearing this site's data in your browser. We use no advertising cookies anywhere; sponsor banners work without cookies. Google reCAPTCHA is used only to protect sign-in and sign-up, never for advertising. Blocking essential cookies in your browser will stop sign-in from working.</p>
 
         <h2 id="emails">11. Emails</h2>
         <p>You choose which emails you get on your <a href="account.html#notifications">account page</a>. You can turn off product news, plan and billing updates, new sign-in alerts and community activity emails (replies, mentions and messages in The Workshop - at most one every few hours, never containing the text of private messages) there. Some messages are needed to keep your account working and safe, so they're always sent: verification and sign-in codes, critical security notices, payment problems, and replies to your support requests.</p>
@@ -233,9 +249,9 @@
     </div>
   </main>
   <footer data-site-footer></footer>
-  <script src="assets/js/config.js?v=20261216l"></script>
+  <script src="assets/js/config.js?v=20261217b"></script>
   <script src="assets/js/plans.js?v=20261211"></script>
-  <script src="assets/js/api.js?v=20261215t"></script>
-  <script src="assets/js/ui.js?v=20261216l"></script>
+  <script src="assets/js/api.js?v=20261217e"></script>
+  <script src="assets/js/ui.js?v=20261217b"></script>
 </body>
 </html>

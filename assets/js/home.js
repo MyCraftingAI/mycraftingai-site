@@ -1028,7 +1028,54 @@
     }, function () { /* offline or preview: keep the built-in table */ });
   }
 
+  /* ================================================== themes slideshow (above the FAQ) */
+  function themesShow() {
+    var frame = $(".themes-frame");
+    if (!frame) return;
+    var slides = $$("img", frame);
+    var chips = $$(".theme-chip");
+    var name = $("#themes-name");
+    var count = $("#themes-count");
+    var index = 0;
+    var timer = null;
+    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function show(i) {
+      index = (i + slides.length) % slides.length;
+      slides.forEach(function (img, k) { img.classList.toggle("on", k === index); });
+      chips.forEach(function (chip, k) {
+        chip.classList.toggle("on", k === index);
+        chip.setAttribute("aria-pressed", k === index ? "true" : "false");
+      });
+      if (name) name.textContent = chips[index] ? chips[index].textContent : "";
+      if (count) count.textContent = (index + 1) + " / " + slides.length;
+    }
+    function play() {
+      if (still || timer) return;
+      timer = window.setInterval(function () { show(index + 1); }, 2800);
+    }
+    function pause() { if (timer) { window.clearInterval(timer); timer = null; } }
+    chips.forEach(function (chip, k) {
+      chip.addEventListener("click", function () { pause(); show(k); });
+    });
+    var section = $("#themes");
+    if (section) {
+      section.addEventListener("mouseenter", pause);
+      section.addEventListener("mouseleave", play);
+      section.addEventListener("focusin", pause);
+    }
+    show(0);
+    // Only run while the strip is on screen.
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) { if (entry.isIntersecting) play(); else pause(); });
+      }, { threshold: 0.3 }).observe(frame);
+    } else {
+      play();
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    themesShow();
     workbench();
     tour();
     calculator();

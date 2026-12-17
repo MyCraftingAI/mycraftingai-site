@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=20261211c">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261217c">
 </head>
 <body>
   <header data-site-header></header>
@@ -22,7 +22,8 @@
         <a href="#accounts">3. Your account</a>
         <a href="#service">4. The service and AI</a>
         <a href="#ai-processing">4.1 How AI processing works</a>
-        <a href="#ads">4.2 Ads and ad unlocks</a>
+        <a href="#coins-explained">4.2 How Coins are used</a>
+        <a href="#ads">4.3 Ads and ad unlocks</a>
         <a href="#payments">5. Plans and payment</a>
         <a href="#topups">5.1 Coin top-ups</a>
         <a href="#cancel">6. Cancelling</a>
@@ -30,6 +31,8 @@
         <a href="#acceptable-use">8. Acceptable use</a>
         <a href="#content">9. Your projects</a>
         <a href="#community">9.1 The Workshop</a>
+        <a href="#discord">9.2 Discord server</a>
+        <a href="#creators">9.3 Creator rewards</a>
         <a href="#minecraft">10. Minecraft and others</a>
         <a href="#our-ip">11. Our software</a>
         <a href="#updates">12. App and updates</a>
@@ -46,7 +49,7 @@
       <article class="prose">
         <span class="eyebrow">Legal</span>
         <h1>Terms of Service</h1>
-        <p class="updated">Effective 16 December 2026</p>
+        <p class="updated">Effective 17 December 2026</p>
 
         <div class="legal-summary">
           <b>The short version</b>
@@ -56,6 +59,7 @@
             <li>To answer you, the app sends your request and the project files, pictures and error logs it needs to our AI providers. Nothing is stored after the answer, and we never use your projects to train AI models.</li>
             <li>When an automatic repair fixes a build error and the next build or check passes, the app may send us an anonymised fix pattern (the kind of error, its cause, what changed and a few lines of code with names and paths removed). We use these to improve the app's automatic fixes, instructions and templates. Your chats, prompts, projects and personal details are never part of it.</li>
             <li>Paid plans are billed monthly or yearly (your choice at checkout) and renew on the date and time you subscribed, until you cancel. Cancel any time from your account page; your plan runs to the end of the month or year you paid for.</li>
+            <li><b>Coins are only used when you ask the AI to do something.</b> Writing code by hand, painting textures, the 3D view, Recipes &amp; Loot, Sounds, Particles, building and running your mod and the free Auto-Healer never use Coins, and your balance never goes down while the app is closed or idle. Before every AI request you see an estimate, and afterwards the exact cost.</li>
             <li>AI usage is paid for in Coins. Each request costs Coins for what the AI really used (cached project context costs little, new input more, answers and reasoning the most); the app shows an estimate before you send and the exact cost afterwards. Monthly billing gives a monthly Coin allowance (a larger one in your first month, once per account). Yearly billing gives the whole year's Coins at the start of each paid year: 12 months of Coins plus the yearly bonus shown on the pricing page. Unused plan Coins expire when the month or year renews.</li>
             <li>The Version Converter (Pro and Studio plans) ports mods to other loaders and Minecraft versions. Only convert mods you have the right to modify; you see the estimated Coins before it starts.</li>
             <li>The Free plan comes with 100 starter Coins once, usable for 12 months, for AI requests only (not for buying from other users, and not transferable).</li>
@@ -67,6 +71,8 @@
             <li>When the AI is very busy, requests may wait in line. Higher plans are served first, and waiting never costs Coins.</li>
             <li>In The Workshop, our community, what you post is public and you're responsible for it. Follow the <a href="community-rules.html">community rules</a>, share only files you have the right to share, and never upload malware. Every upload is scanned for viruses, and moderators can remove content and restrict accounts.</li>
             <li>Payments are handled by Dodo Payments, our merchant of record. We never see your card details.</li>
+            <li>Our Discord server is optional. Discord's own terms apply there, and so do our community rules. Connecting Discord gives you roles that match your plan and spending, and booster Coins while you boost our server.</li>
+            <li>YouTube creators can earn Coins or a plan for a limited time for real views of their own videos about MyCraftingAI. Our team checks every request by hand and may refuse it or take rewards back for fake views.</li>
           </ul>
           <p>This summary helps you read the terms; it doesn't replace them.</p>
         </div>
@@ -91,7 +97,7 @@
 
         <h2 id="service">4. The Service and the AI features</h2>
         <ul>
-          <li><b>Coins.</b> AI usage is measured and paid for in Coins. Each AI request costs Coins in proportion to what our AI provider charges us for it: the new text the AI reads, the project context it already has cached (charged at a much lower rate), and the text it writes, including its reasoning. Requests made during the provider's peak hours (currently weekdays 01:00-04:00 and 06:00-10:00 UTC) cost twice as much as at other times. The app shows an estimate before a request and the exact Coins after each answer. Your plan's Coins, any top-up Coins and any gifted Coins together form your balance.
+          <li><b>Coins.</b> AI usage is measured and paid for in Coins. Each AI request costs Coins in proportion to how much work the AI does for it: the new text the AI reads, the project context it already has cached (charged at a much lower rate), and the text it writes, including its reasoning. Requests made during peak hours (currently weekdays 01:00-04:00 and 06:00-10:00 UTC) cost twice as much as at other times. The app shows an estimate before a request and the exact Coins after each answer. Your plan's Coins, any top-up Coins and any gifted Coins together form your balance.
             <ul>
               <li><b>Free plan:</b> 100 free starter Coins, given once per account, usable for 12 months from when you receive them. They don't refill; for more Coins, buy a top-up or choose a paid plan. Free starter Coins can only be used for AI requests in the app: they can't be used to buy anything from other users (for example in a future Workshop marketplace), and can't be transferred, sold or exchanged. We may change the number of starter Coins for new accounts.</li>
               <li><b>Paid plans:</b> a monthly Coin allowance on a billing cycle that starts at the exact date and time you subscribe and renews on the same date and time each month (on the last day of shorter months where that date doesn't exist). Your first billing month comes with the larger first-month allowance shown on the pricing page; it is given once per account, not again after cancelling and subscribing again. On yearly billing the allowance covers the whole 12-month cycle instead (12 months of Coins plus the yearly bonus, available from the first day), and the first-month bonus doesn't apply.</li>
@@ -104,6 +110,7 @@
           <li><b>AI output.</b> Answers, code and images are generated automatically and may be incomplete, wrong, insecure or similar to output given to other people. They aren't professional advice. You are responsible for reviewing, testing and deciding how to use anything the Service produces.</li>
           <li><b>Busy periods and priority.</b> When demand is high or our AI providers ask us to slow down, AI requests may wait in a queue and be retried automatically. The app shows your place in line and an estimated wait, which is only a guide. Plans with priority access are moved ahead in the queue; requests on other plans keep being served and are never pushed back indefinitely. A request that can't start within the maximum waiting time is cancelled and can be sent again. Waiting and retries don't cost Coins. To keep the Service stable for everyone, we may adjust rate limits, queue rules and how many requests run at once.</li>
           <li><b>3D Studio and Texture Studio.</b> The 3D Studio creates models, animations and starter textures for the mobs, weapons, tools, guns and armor in your project. To make them work, the app may add a matching version of the third-party library GeckoLib to your project's build files and mod metadata, and shows you which files it changed. Generated models, animations and textures are AI output as described below.</li>
+          <li><b>Minecraft items and previews.</b> Recipes &amp; Loot lists the items, blocks and tags of the Minecraft version your project uses, with their pictures. The app reads them from that version's game file on your computer or, if it isn't installed, downloads the official game file for that version from Minecraft's servers once and keeps it in the app's own folder. They are used only to show you the list and previews: your mod refers to Minecraft's items by their ids and never contains Minecraft's files. Ids of items from other mods that you type in (for example <code>othermod:ruby</code>) are written into your files as you typed them; the app can't check that those mods or items exist, so make sure your mod depends on them correctly.</li>
           <li><b>Sounds, Recipes &amp; Loot and Particles.</b> These editors write data files into your project (sounds.json, recipes, loot tables, particle definitions and sprites). Sounds can refer to Minecraft's own sounds by name; your mod does not contain or distribute Minecraft's sound files. To let you listen to them, the app plays them from the Minecraft installation on your computer or, if a sound isn't there, downloads that sound from Minecraft's official servers for preview only. Sounds you import must be yours or used with permission. Recipes, loot tables and particles you create are your content.</li>
           <li><b>Test server.</b> Server settings change your project's test-server files. A Minecraft server only starts after you agree to Minecraft's own End User License Agreement in that dialog; the app never agrees on your behalf. Running a server reachable from the internet is your responsibility.</li>
           <li><b>Version Converter.</b> The Version Converter ports a mod you choose to other mod loaders and Minecraft versions. It reads the mod's folder (it never changes it), downloads the official template for each target, sends the mod's source code and data files to the AI to be converted, and saves each result on your computer - as a ZIP and as a project folder you can build and test in the app - with a report of anything to check. Conversion is automated and can't guarantee that every feature works the same, especially across large version gaps (for example 1.12.2 to 1.21.1) where Minecraft's own APIs changed: build and test each version before you use or share it. Templates for old Minecraft versions use the build tools of their time (such as Java 8 and older Gradle versions), which may need extra setup on your computer. The estimated Coins are a forecast; the Coins the requests actually cost are taken from your balance.
@@ -127,7 +134,15 @@
           <li><b>What you send is your responsibility.</b> Don't put passwords, keys, other people's personal data or files you aren't allowed to share into requests or attachments.</li>
         </ul>
 
-        <h3 id="ads">4.2 Advertising and ad unlocks</h3>
+        <h3 id="coins-explained">4.2 How Coins are used, in plain words</h3>
+        <ul>
+          <li><b>Only AI requests use Coins.</b> A request is anything the AI does for you: a chat answer, an AI repair of a build error, a texture or 3D model it generates, a conversion. Everything you do yourself in the app, and the Auto-Healer's repairs, cost nothing.</li>
+          <li><b>You stay in control.</b> Nothing is sent to the AI until you send a message or start a tool. The app shows an estimate before you send and the exact Coins under every answer, and your balance and history are on your account page and in the app.</li>
+          <li><b>Automatic steps are visible and limited.</b> Auto-fix repairs and "Always continue" parts are AI requests too. The app shows each one as it happens (an amber card), stops after the number of attempts you set in Settings, and you can switch them off or press Stop at any time.</li>
+          <li><b>No background charges.</b> Coins are never taken while the app is closed or idle, there are no subscription fees in Coins, and Coins are never used to pay for anything other than AI requests. Plan Coins only expire at the end of their billing period (Free starter Coins and top-ups after 12 months), as described above.</li>
+        </ul>
+
+        <h3 id="ads">4.3 Advertising and ad unlocks</h3>
         <ul>
           <li><b>Where ads appear.</b> The desktop app never shows ads. Our website shows ads only on the download page and the unlock page: banners that sponsors buy directly from us, labelled "Sponsored", and notices about MyCraftingAI itself. We don't use third-party ad networks. Sponsors are responsible for their own banners and links; we check them against our content policy but don't endorse the products they promote.</li>
           <li><b>Ad unlocks on the Free plan.</b> Some tools that are not part of the Free plan (currently Build &amp; Run and Texture Studio) can be unlocked for a limited time by keeping our unlock page open in front for a short time (currently 15 seconds) while its sponsor banners are shown. Today, one unlock gives one Build &amp; Run, which includes the game launch and the automatic fixes of that run for a limited period, or five minutes of Texture Studio. We show the current reward before you start.</li>
@@ -135,7 +150,7 @@
           <li><b>Fair play.</b> Don't automate, script, speed up or fake unlocks or banner views, use bots or several accounts to collect rewards, interfere with how banners are shown or measured, or click banners you aren't interested in or ask others to do so. If we detect this, we may cancel rewards, switch off ad unlocks for the account, or suspend it.</li>
         </ul>
 
-        <h3 id="sponsorships">4.3 Sponsorships (advertisers)</h3>
+        <h3 id="sponsorships">4.4 Sponsorships (advertisers)</h3>
         <ul>
           <li><b>What you buy.</b> A sponsorship shows your banner on our download page and our unlock page for the number of days you choose. Your banner can be an image or, where we offer it, a short wide video that plays silently on a loop and only while it is on screen. Banners rotate across the ad places on both pages with other sponsors and with our own promotions; we don't promise a number of impressions or clicks. Any duration bonus shown when you buy is added when your payment is confirmed, while bonus places last.</li>
           <li><b>When it runs.</b> The time starts when the banner goes live: right after payment, or after we review it. Pausing for a policy problem doesn't stop the clock unless we tell you otherwise.</li>
@@ -214,6 +229,23 @@
           <li><b>No endorsement.</b> Content in The Workshop comes from members, not from us, and doesn't reflect our views. Posts by the MyCraftingAI team carry a "Team" badge.</li>
         </ul>
 
+        <h3 id="discord">9.2 Our Discord server</h3>
+        <ul>
+          <li><b>Optional.</b> We run a community server on Discord, linked at the top and bottom of our website. Joining it is optional and is not needed for your account, the app or any plan.</li>
+          <li><b>Discord's terms apply.</b> The server is hosted by Discord, so Discord's Terms of Service, Community Guidelines and Privacy Policy apply to your use of it. Our <a href="community-rules.html">community rules</a> apply there as well, and our team and moderators may remove messages and remove or ban members who break them.</li>
+          <li><b>Connecting your account.</b> You can connect one Discord account to your MyCraftingAI account on your account page and disconnect it at any time. Our bot then gives you the Linked role and a tier role based on what you've spent on plans and Coin top-ups (before tax, minus refunds) or a running subscription. Roles are a thank-you only; they give no rights on the Service and may change or be removed.</li>
+          <li><b>Booster Coins.</b> While your Discord account is connected and you boost our Discord server, you get the number of Coins shown on your account page once every 30 days. They are top-up Coins (valid for 12 months). We may change or end this perk at any time; Coins already given stay.</li>
+          <li><b>Support and safety.</b> For questions about your account, payments or Coins, please email <a href="mailto:support@mycraftingai.com">support@mycraftingai.com</a> or <a href="mailto:billing@mycraftingai.com">billing@mycraftingai.com</a>, as we can't look into accounts on Discord. Our team will never ask for your password, sign-in codes or payment details, in Discord or anywhere else.</li>
+        </ul>
+
+        <h3 id="creators">9.3 YouTube creator rewards</h3>
+        <ul>
+          <li><b>Who can take part.</b> Anyone with a MyCraftingAI account connected to Discord who verifies that they own a YouTube channel, by putting the code our bot gives them in the channel description. Taking part is optional. You must also follow the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a>, and Google's <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> applies to the YouTube data we read through the YouTube API Services.</li>
+          <li><b>What counts.</b> Videos about MyCraftingAI, at least 30 seconds long, published on your own verified channel, with real views. Bought, botted, exchanged or otherwise fake views, reuploads of someone else's video, and videos that break YouTube's rules don't count. Each video can be registered once; sending it again later only counts the views it gained since its last reward.</li>
+          <li><b>Rewards.</b> The current rewards are shown in the #creator-rewards channel of our Discord server, for example Coins for every 5,000 new views, or a Builder, Pro or Studio plan for 30 days at higher view counts. A plan reward ends by itself after 30 days and isn't a subscription. If you already have that plan or a higher one, or pay for a plan, you get that plan's monthly Coins instead and your subscription is not changed. Reward Coins are top-up Coins (valid for 12 months) and, like all Coins, have no cash value and can't be exchanged or transferred.</li>
+          <li><b>Our decision.</b> Nothing is given automatically. Our team reviews every request by hand, checks the views again, and may ask for proof (for example screenshots from YouTube Studio), refuse a request, or take back rewards (including Coins and plan time) if we find fake views, misleading information or a breach of these Terms. Our decision on a request is final. We may change or end the program at any time; rewards already approved stay.</li>
+        </ul>
+
         <h2 id="minecraft">10. Minecraft and third-party rights</h2>
         <ul>
           <li>MyCraftingAI is <b>not an official Minecraft product</b> and is not approved by or associated with Mojang AB or Microsoft. "Minecraft" is a trademark of Mojang AB.</li>
@@ -233,7 +265,7 @@
 
         <h2 id="suspension">13. Suspension and termination</h2>
         <ul>
-          <li>You can stop using the Service at any time, and you can ask us to delete your account.</li>
+          <li>You can stop using the Service at any time, and you can delete your account yourself on your account page or ask us to delete it. When an account is deleted, we keep only a short record of the deletion for 12 months, as described in our <a href="privacy.html#retention">Privacy Policy</a>.</li>
           <li>We may limit, suspend or close an account, pause AI access, or refuse service if we reasonably believe you've broken these Terms, created a risk or legal exposure for us or others, used the Service fraudulently, or if the law requires it. Where it's reasonable and lawful, we'll tell you why. Suspension or closure for a breach doesn't entitle you to a refund.</li>
           <li>We may stop offering the Service, or any part of it, with reasonable notice. If we shut down the paid Service entirely, we'll stop charging and won't renew subscriptions.</li>
           <li>Sections 7, 9 to 11 and 14 to 19 continue to apply after your account ends.</li>
@@ -285,9 +317,9 @@
     </div>
   </main>
   <footer data-site-footer></footer>
-  <script src="assets/js/config.js?v=20261216l"></script>
+  <script src="assets/js/config.js?v=20261217b"></script>
   <script src="assets/js/plans.js?v=20261211"></script>
-  <script src="assets/js/api.js?v=20261215t"></script>
-  <script src="assets/js/ui.js?v=20261216l"></script>
+  <script src="assets/js/api.js?v=20261217e"></script>
+  <script src="assets/js/ui.js?v=20261217b"></script>
 </body>
 </html>

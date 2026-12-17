@@ -16,8 +16,9 @@
   var PLAN_COLOR = { free: "#6e6e7a", builder: "#8aa0ff", pro: "#4f63f5", studio: "#3dd68c", enterprise: "#f5b74a" };
   var STATUS_CHIPS = [
     ["", "Everyone"], ["paid", "Paying"], ["owes", "Owes Coins"], ["app", "Has the app"], ["no_app", "No app yet"], ["ai_paused", "AI paused"], ["disabled", "Disabled"],
-    ["unverified", "Unverified"], ["2fa", "2-step on"], ["custom_limit", "Custom limit"],
-    ["google", "Google sign-in"], ["noted", "Has note"], ["admin", "Admins"]
+    ["verified", "Verified"], ["unverified", "Unverified"], ["2fa", "2-step on"], ["custom_limit", "Custom limit"],
+    ["google", "Google sign-in"], ["noted", "Has note"], ["admin", "Admins"],
+    ["deleted_admin", "Deleted by admin", "gone"], ["deleted_self", "Deleted by user", "gone"]
   ];
   var ACTION_COLOR = {
     pause_ai: "#f5b74a", resume_ai: "#3dd68c", email: "#8aa0ff", broadcast: "#8aa0ff", delete_user: "#f2555a",
@@ -393,6 +394,7 @@
     if (view === "learning" && window.MCA.adminLearning) window.MCA.adminLearning.load();
     if (view === "ai" && window.MCA.adminAi) window.MCA.adminAi.load();
     if (view === "sponsors" && window.MCA.adminSponsors) window.MCA.adminSponsors.load();
+    if (view === "discord" && window.MCA.adminDiscord) window.MCA.adminDiscord.load();
     if (view === "messages" && window.MCA.adminPopups) window.MCA.adminPopups.load();
     window.scrollTo(0, 0);
   }
@@ -443,7 +445,7 @@
     loadGlance();
   }
 
-  /** Third KPI row: what DeepSeek billed, the tokens behind it and how well Coins match it. */
+  /** Third KPI row: what the AI provider billed, the tokens behind it and how well Coins match it. */
   function renderProviderSpend(p, all, span) {
     var host = $("[data-kpis3]");
     if (!host) return;
@@ -452,15 +454,15 @@
     var sync = v.syncPercent, off = sync != null && Math.abs(sync - 100) > 2;
     var syncText = sync == null ? "-" : (sync >= 99.95 && sync <= 100.05 ? "100%" : sync.toFixed(1) + "%");
     var syncSub = sync == null
-      ? "No calls with a recorded DeepSeek cost " + span
-      : "DeepSeek billed " + dollars(v.measuredUsd) + " for calls whose Coins are worth " + dollars(v.measuredUsd / (sync / 100)) + " · " + span;
+      ? "No calls with a recorded AI cost " + span
+      : "The AI provider billed " + dollars(v.measuredUsd) + " for calls whose Coins are worth " + dollars(v.measuredUsd / (sync / 100)) + " · " + span;
     host.innerHTML = [
-      kpi("Spent on DeepSeek", dollars(v.usd), (v.estimatedUsd > 0.00005 ? "≈ " + dollars(v.estimatedUsd) + " of it estimated from Coins (before costs were recorded) · " : "") + span + " · " + dollars(a.usd) + " all-time"),
+      kpi("Spent on AI", dollars(v.usd), (v.estimatedUsd > 0.00005 ? "≈ " + dollars(v.estimatedUsd) + " of it estimated from Coins (before costs were recorded) · " : "") + span + " · " + dollars(a.usd) + " all-time"),
       kpi("AI tokens", tokenCount(v.tokens), tokenCount(v.inputTokens) + " in (" + tokenCount(v.cachedTokens) + " cached) · " + tokenCount(v.outputTokens) + " out · " + span + " · " + tokenCount(a.tokens) + " all-time"),
-      kpi("Coins vs DeepSeek cost", syncText, syncSub + (rate ? " · 1,000 Coins = $" + Number(rate).toFixed(2) + " (100 Coins = $" + (rate / 10).toFixed(3) + ")" : ""), off)
+      kpi("Coins vs AI cost", syncText, syncSub + (rate ? " · 1,000 Coins = $" + Number(rate).toFixed(2) + " (100 Coins = $" + (rate / 10).toFixed(3) + ")" : ""), off)
     ].join("");
     var cards = host.querySelectorAll(".ad-kpi");
-    if (cards[2]) cards[2].title = "100% means the Coins charged and the DeepSeek bill match exactly. Above 100%: DeepSeek cost more than the Coins charged (for example a broken stream charged an estimate). Below 100%: Coins charged a little more (each call is rounded up).";
+    if (cards[2]) cards[2].title = "100% means the Coins charged and the AI provider bill match exactly. Above 100%: the AI provider cost more than the Coins charged (for example a broken stream charged an estimate). Below 100%: Coins charged a little more (each call is rounded up).";
   }
 
   /** Second KPI row: downloads, app users, ad unlocks, revenue and switches. */
@@ -1138,11 +1140,11 @@
     }, function (e) { toast(errText(e), true); });
   }
 
-  /* What the bars of the first dashboard chart show (Coins, tokens or DeepSeek dollars). */
+  /* What the bars of the first dashboard chart show (Coins, tokens or AI dollars). */
   var CHART_METRICS = {
     coins: { title: "Coins spent", sub: "Coins charged for AI and requests", name: "Coins", color: "#4f63f5" },
-    aiTokens: { title: "AI tokens", sub: "Tokens sent to and received from DeepSeek", name: "Tokens", color: "#e0a63b" },
-    usd: { title: "Spent on DeepSeek", sub: "What DeepSeek billed, in US dollars", name: "DeepSeek $", color: "#e5484d" }
+    aiTokens: { title: "AI tokens", sub: "Tokens sent to and received from the AI provider", name: "Tokens", color: "#e0a63b" },
+    usd: { title: "Spent on AI", sub: "What the AI provider billed, in US dollars", name: "AI cost $", color: "#e5484d" }
   };
   function drawUsageChart() {
     var s = state.chartStats;
@@ -1159,7 +1161,7 @@
     chart($("[data-chart-tokens]"), days, key, "aiUsers", function (d) {
       var worth = d.coins * ((state.coinRate || 0.3) / 1000);
       return "<b>" + d.day + "</b><br>" + coinText(d.coins) + " Coins · " + num(d.requests) + " requests<br>" +
-        tokenCount(d.aiTokens) + " tokens · DeepSeek " + dollars(d.usd) +
+        tokenCount(d.aiTokens) + " tokens · AI cost " + dollars(d.usd) +
         (d.usd > 0 && worth > 0 ? " (" + (d.usd / worth * 100).toFixed(1) + "% of the Coins' worth)" : "") + "<br>" +
         num(d.aiUsers) + (d.month ? " users on the busiest day" : " users used AI");
     }, m.color);
@@ -1222,7 +1224,7 @@
   /* --------------------------------------------------------------- users */
   function renderChips() {
     $("[data-status-chips]").innerHTML = STATUS_CHIPS.map(function (c) {
-      return '<button class="ad-chip' + (state.users.status === c[0] ? " on" : "") + '" data-status="' + c[0] + '">' + esc(c[1]) + "</button>";
+      return '<button class="ad-chip' + (c[2] ? " " + c[2] : "") + (state.users.status === c[0] ? " on" : "") + '" data-status="' + c[0] + '">' + esc(c[1]) + "</button>";
     }).join("");
   }
 
@@ -1298,6 +1300,7 @@
       s.page = d.page; s.pages = d.pages; s.rows = d.users;
       if (d.latestApp) state.latestApp = d.latestApp;
       $("[data-rows]").innerHTML = d.users.length ? d.users.map(function (u) {
+        if (u.deleted) return deletedRow(u);
         return '<tr data-id="' + esc(u.id) + '"' + (state.selected[u.id] ? ' class="sel"' : "") + ">" +
           '<td class="ck"><input type="checkbox" data-pick="' + esc(u.id) + '"' + (state.selected[u.id] ? " checked" : "") + ' aria-label="Select"></td>' +
           '<td><div class="ad-user"><span class="ad-avatar">' + initial(u) + "</span><div><b>" + appBadge(u) + flag(u) + esc(u.username) + appVer(u) + "</b><span>" + esc(u.email) + "</span></div></div></td>" +
@@ -1313,6 +1316,18 @@
       $("[data-check-all]").checked = d.users.length > 0 && d.users.every(function (u) { return state.selected[u.id]; });
       updateBulk();
     }, function (e) { toast(errText(e), true); });
+  }
+
+  /** A deleted account (Deleted by admin / Deleted by user): only the short record is left, so no panel opens. */
+  function deletedRow(u) {
+    var by = u.deletedBy === "admin" ? "Deleted by " + (u.deletedByAdmin ? esc(u.deletedByAdmin) : "an admin") : "Deleted by the user";
+    return '<tr class="ad-gone" title="This account was deleted on ' + esc(when(u.deletedAt)) + '. Only this short record is kept (for 12 months).">' +
+      '<td class="ck"></td>' +
+      '<td><div class="ad-user"><span class="ad-avatar">' + initial(u) + "</span><div><b>" + flag(u) + esc(u.username || "-") + "</b><span>" + esc(u.email) + "</span></div></div></td>" +
+      "<td>" + planTag(u) + '</td><td class="ad-muted">-</td><td class="ad-muted">-</td>' +
+      '<td><span class="ad-tag bad">' + by + '</span>' + (u.verified ? "" : '<span class="ad-tag warn">was unverified</span>') + "</td>" +
+      '<td><b>' + since(u.deletedAt) + '</b><span class="ad-muted" style="display:block;font-size:12px">' + esc(when(u.deletedAt)) + "</span></td>" +
+      '<td class="ad-muted">' + since(u.created) + "</td></tr>";
   }
 
   function selectedIds() { return Object.keys(state.selected).filter(function (k) { return state.selected[k]; }); }
@@ -3008,12 +3023,12 @@
     pricing: "plans prices price subscription builder pro studio enterprise allowance monthly yearly annual 12 months bonus first month coins tokens features 3d studio version converter sounds recipes loot particles thinking high top-up topup packages discount percent fee dodo payments sales",
     sponsors: "sponsors sponsorships advertisers banners advertise campaigns approve reject pause prices early bonus",
     learning: "repair learning telemetry errors fixes lessons training prompts rules auto-healer download export forge neoforge fabric plugins datapacks",
-    ai: "ai updates knowledge pack rules prompt auto-healer fixes publish roll back rollback version import lessons pop-up deepseek smarter",
-    activity: "log audit history changes", system: "keys api key provider balance queue health mailboxes plans updates deepseek release notes what's new changelog app version reference library minecraft versions guides loaders"
+    ai: "ai updates knowledge pack rules prompt auto-healer fixes publish roll back rollback version import lessons pop-up smarter",
+    activity: "log audit history changes", system: "keys api key provider balance queue health mailboxes plans updates release notes what's new changelog app version reference library minecraft versions guides loaders"
   };
   function findActions() {
     return [
-      { group: "Actions", icon: "+", title: "Add an AI provider key", sub: "System · paste a new API key", words: "new second backup api key provider deepseek", run: function () { go("system"); setTimeout(function () { addKeyDialog($("[data-key-add]")); }, 60); } },
+      { group: "Actions", icon: "+", title: "Add an AI provider key", sub: "System · paste a new API key", words: "new second backup api key provider", run: function () { go("system"); setTimeout(function () { addKeyDialog($("[data-key-add]")); }, 60); } },
       { group: "Actions", icon: "⇄", title: "Switch AI provider key", sub: "System · turn keys on or off", words: "change main key primary turn off on", run: function () { go("system"); flashWhenReady("#ai-keys"); } },
       { group: "Actions", icon: "§", title: "Publish new Terms & Privacy version", sub: "Live settings · everyone agrees again", words: "legal terms privacy policy consent", run: function () { go("settings"); flashWhenReady("[data-cfg-legal]", true); } },
       { group: "Actions", icon: "!", title: "Pause AI for everyone (maintenance)", sub: "Live settings · service switches", words: "maintenance emergency stop", run: function () { go("settings"); flashWhenReady("[data-cfg-switches]", true); } },
@@ -3614,6 +3629,7 @@
     community: function () { if (window.MCA.adminCommunity) return window.MCA.adminCommunity.load(true); },
     learning: function () { if (window.MCA.adminLearning) return window.MCA.adminLearning.load(true); },
     sponsors: function () { if (window.MCA.adminSponsors) return window.MCA.adminSponsors.load(true); },
+    discord: function () { if (window.MCA.adminDiscord) return window.MCA.adminDiscord.load(true); },
     messages: function () { if (window.MCA.adminPopups) return window.MCA.adminPopups.load(); } };
   var lastTouch = 0;
   ["pointerdown", "keydown", "wheel"].forEach(function (t) {

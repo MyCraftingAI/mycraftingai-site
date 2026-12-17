@@ -423,6 +423,12 @@
     usernameAvailable: function (name) { return request("GET", "/v1/users/username-available?name=" + encodeURIComponent(name)); },
     /** Permanently delete the signed-in account (server wants "DELETE" + password). */
     deleteAccount: function (confirm, password) { return request("DELETE", "/v1/users/me", { confirm: confirm, password: password || "" }); },
+    /** Discord: connect the account ({url} to open), its tier and booster status, disconnect. */
+    discord: {
+      status: function () { return request("GET", "/v1/discord/status"); },
+      link: function () { return request("POST", "/v1/discord/link", {}); },
+      unlink: function () { return request("DELETE", "/v1/discord/link"); }
+    },
     /** Email preferences (codes and critical notices can't be switched off). */
     settings: {
       get: function () { return request("GET", "/v1/users/settings"); },
@@ -657,6 +663,22 @@
           moderate: function (kind, id, d) { return request("POST", "/v1/admin/community/content/" + kind + "/" + encodeURIComponent(id), d); },
           spaces: function () { return request("GET", "/v1/admin/community/spaces"); },
           saveSpace: function (id, d) { return id ? request("PATCH", "/v1/admin/community/spaces/" + encodeURIComponent(id), d) : request("POST", "/v1/admin/community/spaces", d); }
+        },
+        /** Discord & creators: the bot, linked members, YouTube channels and creator reward requests. */
+        discord: {
+          overview: function () { return request("GET", "/v1/admin/discord"); },
+          links: function (q, tier, page) {
+            return request("GET", "/v1/admin/discord/links?q=" + encodeURIComponent(q || "") + "&tier=" + encodeURIComponent(tier || "") + "&page=" + (page || 1));
+          },
+          unlink: function (userId) { return request("DELETE", "/v1/admin/discord/links/" + encodeURIComponent(userId)); },
+          sync: function (userId) { return request("POST", "/v1/admin/discord/links/" + encodeURIComponent(userId) + "/sync", {}); },
+          channels: function (q, page) { return request("GET", "/v1/admin/discord/channels?q=" + encodeURIComponent(q || "") + "&page=" + (page || 1)); },
+          resetChannel: function (userId) { return request("POST", "/v1/admin/discord/channels/" + encodeURIComponent(userId) + "/reset", {}); },
+          claims: function (status, q, page) {
+            return request("GET", "/v1/admin/discord/claims?status=" + encodeURIComponent(status || "open") + "&q=" + encodeURIComponent(q || "") + "&page=" + (page || 1));
+          },
+          /** action: approve | reject | proof (note: message to the member). */
+          decide: function (id, action, note) { return request("POST", "/v1/admin/discord/claims/" + encodeURIComponent(id), { action: action, note: note || "" }); }
         },
         /** Repair learning: anonymised error-and-fix patterns from successful repairs. */
         /** Sponsorships bought on /advertise. */

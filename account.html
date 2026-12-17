@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=20261211c">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261217c">
 </head>
 <body data-page="account">
   <header data-site-header></header>
@@ -93,6 +93,27 @@
           <p class="dim fine" style="margin-top:16px">
             Cancelling stops future payments. You keep your plan until the end of the period you've already paid for,
             then the account moves to Free. Payments are non-refundable - see the <a href="terms.html#payments">Terms</a>.
+          </p>
+        </div>
+        <div class="card" id="discord" hidden>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+            <h3>Discord</h3>
+            <span class="chip" data-discord-chip><span class="dot" style="background:var(--muted)"></span>Not connected</span>
+          </div>
+          <p class="dim" style="font-size:14px;margin-top:10px" data-discord-desc>
+            Connect your Discord account to join the MyCraftingAI server and get a role that shows your support:
+            Bronze from $5 spent, Gold from $20 or with any subscription, Diamond from $50.
+          </p>
+          <div style="margin-top:8px" data-discord-rows></div>
+          <div class="notice" data-notice role="status" style="margin-top:14px"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+            <a class="btn" data-discord-invite target="_blank" rel="noopener" hidden>Open the server</a>
+            <button class="btn btn-primary" type="button" data-discord-link>Connect Discord</button>
+            <button class="btn btn-ghost btn-danger" type="button" data-discord-unlink hidden>Disconnect</button>
+          </div>
+          <p class="dim fine" style="margin-top:16px">
+            We only read your Discord user name and id, and add you to our server. Boost the server while connected
+            and you get <b data-discord-booster>500</b> Coins every 30 days while the boost lasts.
           </p>
         </div>
         <div class="card" id="security">
@@ -200,10 +221,10 @@
     </div>
   </main>
   <footer data-site-footer></footer>
-  <script src="assets/js/config.js?v=20261216l"></script>
+  <script src="assets/js/config.js?v=20261217b"></script>
   <script src="assets/js/plans.js?v=20261211"></script>
-  <script src="assets/js/api.js?v=20261215t"></script>
-  <script src="assets/js/ui.js?v=20261216l"></script>
-  <script src="assets/js/auth.js?v=20261215"></script>
+  <script src="assets/js/api.js?v=20261217e"></script>
+  <script src="assets/js/ui.js?v=20261217b"></script>
+  <script src="assets/js/auth.js?v=20261217d"></script>
 </body>
 </html>

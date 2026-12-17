@@ -576,6 +576,7 @@
       if (me.plan.id === "studio" || me.plan.id === "enterprise") $("[data-upgrade]").hidden = true;
       securityCard(!!me.user.twoFactor);
       subscriptionCard(me);
+      discordCard();
       preferencesCard(me.settings || {});
       deleteCard(me);
       if (me.ai && me.ai.enabled === false) {
@@ -835,6 +836,77 @@
         api.deleteAccount("DELETE", google ? "" : form.password.value).then(function () {
           location.href = "index.html?deleted=1";
         }, function (err) { busy(button, false); notice(form, "error", err.message); });
+      });
+    }
+
+    /** Discord: connect / disconnect, tier role and booster Coins (hidden until the server has it set up). */
+    function discordCard() {
+      var card = $("#discord");
+      if (!card || !api.discord) return;
+      var esc = window.MCA.escapeHtml;
+      var chip = $("[data-discord-chip]", card), rows = $("[data-discord-rows]", card);
+      var linkBtn = $("[data-discord-link]", card), unlinkBtn = $("[data-discord-unlink]", card);
+      var invite = $("[data-discord-invite]", card);
+      var TIERS = { bronze: "Bronze", gold: "Gold", diamond: "Diamond" };
+      var RESULTS = {
+        linked: ["ok", "Discord is connected. Your roles appear in the server within a minute."],
+        cancelled: ["info", "Discord wasn't connected."],
+        discord_taken: ["error", "That Discord account is already connected to another MyCraftingAI account."],
+        invalid_state: ["error", "The link expired. Press Connect Discord again."],
+        discord_failed: ["error", "Discord didn't confirm the connection. Please try again."]
+      };
+
+      function row(label, value) { return '<div class="row"><span>' + esc(label) + "</span><span>" + value + "</span></div>"; }
+      function setChip(text, colour) { chip.innerHTML = '<span class="dot" style="background:' + colour + '"></span>' + esc(text); }
+      function day(iso) { return iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : ""; }
+
+      function render(st) {
+        if (!st || (!st.enabled && !st.linked)) { card.hidden = true; return; }
+        card.hidden = false;
+        $("[data-discord-booster]", card).textContent = String(st.boosterCoins || 0);
+        if (st.inviteUrl) { invite.href = st.inviteUrl; invite.hidden = false; } else { invite.hidden = true; }
+        if (!st.linked) {
+          setChip("Not connected", "var(--muted)");
+          rows.innerHTML = "";
+          linkBtn.hidden = false; linkBtn.textContent = "Connect Discord"; unlinkBtn.hidden = true;
+          linkBtn.classList.add("btn-primary"); invite.classList.remove("btn-primary");
+          return;
+        }
+        setChip("Connected", "var(--mint)");
+        var html = row("Discord account", esc(st.username || "-"));
+        html += row("Role", st.tier ? esc(TIERS[st.tier] || st.tier) : "Linked");
+        html += row("Booster", st.boosting
+          ? "Boosting since " + esc(day(st.boostingSince)) + (st.nextBoosterCoins ? " · next Coins " + esc(day(st.nextBoosterCoins)) : "")
+          : "Not boosting");
+        if (st.boosterCoinsTotal) html += row("Booster Coins so far", esc(String(st.boosterCoinsTotal)));
+        rows.innerHTML = html;
+        linkBtn.hidden = false; linkBtn.textContent = "Use another account"; unlinkBtn.hidden = false;
+        linkBtn.classList.remove("btn-primary"); invite.classList.add("btn-primary");
+      }
+
+      function load() { return api.discord.status().then(render, function () { card.hidden = true; }); }
+
+      linkBtn.addEventListener("click", function () {
+        busy(linkBtn, true, "Opening Discord");
+        api.discord.link().then(function (r) { location.href = r.url; },
+          function (err) { busy(linkBtn, false); notice(card, "error", err.message); });
+      });
+      unlinkBtn.addEventListener("click", function () {
+        if (!confirm("Disconnect Discord? Your Linked and tier roles are removed from the server.")) return;
+        busy(unlinkBtn, true, "Disconnecting");
+        api.discord.unlink().then(function () {
+          busy(unlinkBtn, false); notice(card, "ok", "Discord is disconnected."); load();
+        }, function (err) { busy(unlinkBtn, false); notice(card, "error", err.message); });
+      });
+
+      var params = new URLSearchParams(location.search), result = params.get("discord");
+      load().then(function () {
+        if (!result) return;
+        var msg = RESULTS[result] || ["error", "Discord wasn't connected. Please try again."];
+        notice(card, msg[0], msg[1]);
+        if (!card.hidden) card.scrollIntoView({ block: "center" });
+        params.delete("discord");
+        history.replaceState(null, "", location.pathname + (params.toString() ? "?" + params : "") + location.hash);
       });
     }
 

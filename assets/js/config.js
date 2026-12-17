@@ -26,6 +26,8 @@ window.MCA_CONFIG = {
   /* The button appears by itself once the server has GOOGLE_CLIENT_ID/SECRET
      (it asks /v1/auth/providers). Set false to hide it regardless. */
   googleSignIn: true,
+  /* Community Discord server (header icon, footer links). */
+  discordUrl: "https://discord.gg/yrsSey6AX9",
   contactEmail: "",
   downloadUrl: "",
   /* Never change: the desktop app listens only on this host. */
