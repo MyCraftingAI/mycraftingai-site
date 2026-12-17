@@ -1,10 +1,10 @@
 {
-  "version": "1.1.23",
+  "version": "1.1.24",
   "url": "https://github.com/MyCraftingAI/mycraftingai-site/releases/latest/download/MyCraftingAI-Setup.exe",
-  "size": 62968750,
-  "sha256": "aa10ca9be52fac75b9afe267069994126bce62748964439a5025351c76afc6a4",
-  "published": "2026-12-17T16:52:50Z",
+  "size": 62979626,
+  "sha256": "483b3e1092ac872f6e67a5b59bf0c678f80efc676ab6ee4559ec1b210e06cbca",
+  "published": "2026-12-17T17:13:42Z",
   "minOS": "Windows 10 (64-bit)",
   "available": true,
-  "notes": "- **3D view in the Texture Studio**: open any block, item or mob in 3D from the face menu, paint straight onto it with the pen, move around with the hand tool (H) and zoom with Ctrl + wheel.\n- **Shape-aware textures**: slabs, stairs and other custom block shapes get textures that fit their real shape.\n- **Every Minecraft item in Recipes & Loot**: pick any vanilla item, block or tag for your exact Minecraft version from a searchable list with pictures, or type any id from other mods.\n- **AI picks reference pictures**: turn on \"AI auto-select images\" in Settings > Textures and, during a batch, the AI finds one free reference picture for each texture by itself.\n- **10 redesigned themes**: every theme in Settings > Themes has been redrawn with clean, readable colours.\n- **Seasonal look everywhere**: during holidays the main buttons (Run Mod, Send, Build) now take the season's colour too."
+  "notes": "- **Cleaner chat history**: each saved chat now shows only its messages and the Coins it used."
 }
