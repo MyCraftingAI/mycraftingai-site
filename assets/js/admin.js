@@ -1380,7 +1380,7 @@
 
   /* --------------------------------------------------------- user panel */
   var TABS = [["overview", "Overview"], ["ai", "AI & limits"], ["unlocks", "Unlocks"], ["plan", "Plan"], ["purchases", "Purchases"], ["security", "Security"],
-    ["messages", "Messages"], ["notes", "Notes"], ["activity", "Activity"], ["danger", "Danger zone"]];
+    ["messages", "Messages"], ["discord", "Discord & YouTube"], ["notes", "Notes"], ["activity", "Activity"], ["danger", "Danger zone"]];
 
   function openUser(id, tab) {
     state.tab = tab || "overview";
@@ -1413,7 +1413,8 @@
       '<div class="ad-panel-head">' +
         '<div class="ad-panel-top"><span class="ad-avatar lg">' + initial(u) + '</span><div class="ad-grow">' +
           "<h2>" + appBadge(u) + flag(u) + esc(u.username) + appVer(u) + " " + planTag(u) + (u.admin ? '<span class="ad-tag good">admin</span>' : "") +
-          (u.active ? "" : '<span class="ad-tag bad">disabled</span>') + (u.aiEnabled ? "" : '<span class="ad-tag warn">AI paused</span>') + "</h2>" +
+          (u.active ? "" : '<span class="ad-tag bad">disabled</span>') + (u.aiEnabled ? "" : '<span class="ad-tag warn">AI paused</span>') +
+          (u.discord ? '<a href="#" class="ad-tag info" data-tab="discord" title="Discord connected">Discord · ' + esc(u.discord.username || u.discord.id) + "</a>" : "") + "</h2>" +
           '<div class="em">' + esc(u.email) + " · joined " + since(u.created) + " · <span data-pres-line>" + presenceLine(u) + "</span>" +
             " · " + (u.appVersion ? "app v" + esc(u.appVersion) + (state.latestApp && versionBelow(u.appVersion, state.latestApp) ? ' <span class="ad-tag warn">update available (v' + esc(state.latestApp) + ")</span>" : "")
               : u.appSince ? "app version not reported yet" : "no desktop app yet") + "</div></div>" +
@@ -1437,11 +1438,13 @@
   function renderTab(u, self) {
     var body = $("[data-tab-body]");
     var html = ({ overview: tabOverview, ai: tabAi, unlocks: tabUnlocks, plan: tabPlan, purchases: tabPurchases, security: tabSecurity, messages: tabMessages,
-      notes: tabNotes, activity: tabActivity, danger: tabDanger })[state.tab](u, self);
+      notes: tabNotes, activity: tabActivity, danger: tabDanger,
+      discord: function (x) { return window.MCA.adminDiscord ? window.MCA.adminDiscord.userTab(x) : ""; } })[state.tab](u, self);
     body.innerHTML = html;
     body.scrollTop = 0;
     if (state.tab === "overview") miniChart(u);
     if (state.tab === "messages") { wireUserMail(u); if (window.MCA.adminPopups) window.MCA.adminPopups.user(u); }
+    if (state.tab === "discord" && window.MCA.adminDiscord) window.MCA.adminDiscord.fillUser(u);
   }
 
   function coinCards(u) {
@@ -1479,6 +1482,11 @@
         '<div class="r"><span>Sign-in method</span><span>' + (u.provider === "google" ? "Google" : "Email + password") + "</span></div>" +
         '<div class="r"><span>AI</span><span>' + (u.aiEnabled ? '<span class="ad-tag good">on</span>' : '<span class="ad-tag warn">paused</span> ' + esc(u.aiReason || "")) + "</span></div>" +
         '<div class="r"><span>2-step verification</span><span>' + (u.twoFactor ? "on" : "off") + "</span></div>" +
+        '<div class="r"><span>Discord</span><span>' + (u.discord
+          ? '<span class="ad-tag good">connected</span> <b>' + esc(u.discord.username || "") + "</b>" + (u.discord.tier ? ' <span class="ad-tag warn">' + esc(u.discord.tier) + "</span>" : "") +
+            (u.discord.inServer ? "" : ' <span class="ad-tag">not in server</span>') + (u.discord.booster ? ' <span class="ad-tag info">booster</span>' : "") +
+            ' <a href="#" data-tab="discord">details</a>'
+          : '<span class="ad-muted">not connected</span>') + "</span></div>" +
         '<div class="r"><span>Terms &amp; Privacy</span><span>' + (u.termsVersion
           ? "Agreed to " + esc(u.termsVersion) + (u.termsAcceptedAt ? " · " + when(u.termsAcceptedAt) : "")
           : '<span class="ad-tag warn">not agreed yet</span>') + "</span></div>" +
@@ -1756,7 +1764,10 @@
       $$("[data-user-range]").forEach(function (b) { b.classList.toggle("on", b === t); });
       return miniChart(u);
     }
-    if (t.dataset.tab) { state.tab = t.dataset.tab; $$(".ad-tab").forEach(function (b) { b.classList.toggle("on", b === t); }); return renderTab(u, self); }
+    if (t.dataset.tab) {
+      if (t.tagName === "A") e.preventDefault();
+      state.tab = t.dataset.tab; $$(".ad-tab").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === state.tab); }); return renderTab(u, self);
+    }
 
     if (t.dataset.rw) {
       var rw = { action: t.dataset.rw, kind: t.dataset.rwKind || "build", amount: t.dataset.rwAmount ? Number(t.dataset.rwAmount) : null };

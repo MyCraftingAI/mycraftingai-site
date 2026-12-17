@@ -677,8 +677,16 @@
           claims: function (status, q, page) {
             return request("GET", "/v1/admin/discord/claims?status=" + encodeURIComponent(status || "open") + "&q=" + encodeURIComponent(q || "") + "&page=" + (page || 1));
           },
-          /** action: approve | reject | proof (note: message to the member). */
-          decide: function (id, action, note) { return request("POST", "/v1/admin/discord/claims/" + encodeURIComponent(id), { action: action, note: note || "" }); }
+          /** action: approve | reject | proof | revoke | delete | recheck | message (note: text for the member). */
+          decide: function (id, action, note, giveViewsBack) {
+            return request("POST", "/v1/admin/discord/claims/" + encodeURIComponent(id), { action: action, note: note || "", giveViewsBack: !!giveViewsBack });
+          },
+          videos: function (q, page) { return request("GET", "/v1/admin/discord/videos?q=" + encodeURIComponent(q || "") + "&page=" + (page || 1)); },
+          /** action: recheck | forget | test (views, hours) | untest. */
+          video: function (id, action, views, hours) {
+            return request("POST", "/v1/admin/discord/videos/" + encodeURIComponent(id), { action: action, views: views || 0, hours: hours || 2 });
+          },
+          member: function (userId) { return request("GET", "/v1/admin/discord/member/" + encodeURIComponent(userId)); }
         },
         /** Repair learning: anonymised error-and-fix patterns from successful repairs. */
         /** Sponsorships bought on /advertise. */
