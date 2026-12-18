@@ -1,10 +1,10 @@
 {
-  "version": "1.1.24",
+  "version": "1.1.25",
   "url": "https://github.com/MyCraftingAI/mycraftingai-site/releases/latest/download/MyCraftingAI-Setup.exe",
-  "size": 62979626,
-  "sha256": "483b3e1092ac872f6e67a5b59bf0c678f80efc676ab6ee4559ec1b210e06cbca",
-  "published": "2026-12-17T17:13:42Z",
+  "size": 63009052,
+  "sha256": "57f2b388cf35302678ac45ce0941a5d13e1730eafe028e240b50649e58d594ec",
+  "published": "2026-12-18T14:00:33Z",
   "minOS": "Windows 10 (64-bit)",
   "available": true,
-  "notes": "- **Cleaner chat history**: each saved chat now shows only its messages and the Coins it used."
+  "notes": "- **No more crashes during Full build**: the app could close while it drew the check pictures of your mod. Fixed.\n- **Honest answers**: if a file could not be saved, the Assistant now tries again and tells you plainly when something is not done, instead of saying it is fixed.\n- **Fewer repeated build errors**: when a class is missing (for example a network class), the Assistant is told exactly which file to create and with which parts, and it is warned when the same errors come back.\n- **The Assistant can delete files**: ask it to remove a feature and it removes its code, models and PNG textures too. A backup copy of each deleted file is kept.\n- **Pictures open in Files & Code**: PNG files now show as a sharp picture with their size, and textures have an \"Open in Texture Studio\" button.\n- **Real shapes in the asset list**: slabs and stairs now look like a slab and a stair, not a full block. Stairs that were built as a cube are rebuilt with their stair shape.\n- **New project in the right place**: the Location for a new project is the folder your projects live in, never the project you have open.\n- **Smarter checks**: datapacks for new Minecraft versions are checked for missing format fields and wrong ride/vehicle commands, and the Assistant follows new rules learned from earlier repairs."
 }
