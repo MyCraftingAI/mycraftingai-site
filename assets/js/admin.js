@@ -797,9 +797,11 @@
     });
   }
   var LEGAL_DOCS = [["terms.html", "Terms of Service"], ["privacy.html", "Privacy Policy"], ["community-rules.html", "Community rules"]];
-  var LEGAL_SUGGESTED = "New: a clear section on how AI processing works (what is sent, Auto-fix logs, no training on your work, " +
-    "random IDs instead of your name or email), Dodo Payments as our payment provider and merchant of record, and virus scanning " +
-    "of every file shared in The Workshop. Sign-up now confirms you are 13 or older and accept the Community rules.";
+  var LEGAL_SUGGESTED = "New: after a change, the app can test your mod in Minecraft, in a test world of its own. Pictures of that world " +
+    "go to the AI. Your own worlds are never opened, and you can switch the test off in Settings. Checks, game tests, " +
+    "repairs and repainting that finish your request use Coins too; you see each step. The app takes your Windows " +
+    "user folder out of file paths before it sends them to the AI. We also explain better what stays on your " +
+    "computer: test pictures, backups and reference data.";
   document.addEventListener("click", function (e) {
     if (!e.target.closest("[data-legal-suggest]")) return;
     var box = $("[data-legal-summary]");
