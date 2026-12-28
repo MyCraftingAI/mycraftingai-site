@@ -1925,6 +1925,17 @@
   }
 
   /* ------------------------------------------------------------ messages */
+  /* System > Email: the one account that sends for every address, its daily limit and the last problem. */
+  function renderMailAccount(m) {
+    var el = $("[data-mail-account]");
+    if (!m) { el.innerHTML = ""; return; }
+    var left = m.limit - m.sent24h, bad = !m.ready || m.problem;
+    el.innerHTML = '<div class="ad-status ' + (bad ? "off" : "on") + '"><span class="ic" aria-hidden="true">' + (bad ? "!" : "✓") + "</span><div><b>" +
+      (!m.ready ? "No App password yet" : m.problem ? "Last problem, " + when(m.problem.at) : "Sends through " + esc(m.account)) + "</b><span>" +
+      (!m.ready ? "Run set-email.ps1 on your PC. Until then no email goes out, not even sign-up codes." :
+        (m.problem ? esc(m.problem.text) + "<br>" : "") + num(m.sent24h) + " of " + num(m.limit) + " emails used in the last 24 hours" +
+        (left < m.limit / 4 ? ". Mass emails wait until there is room again." : ". The limit is in Server settings.")) + "</span></div></div>";
+  }
   function loadSenders() {
     return A.system().then(function (s) { state.senders = s.senders; return s; });
   }
@@ -2066,7 +2077,7 @@
   }
 
   /* The live app's release notes (latest.json) and the reference library the app
-     ships with (data/versions.json, written by tools/export_versions.py). Both are
+     ships with (data/versions.json, written by scripts/export_versions.py). Both are
      static files of this website, so they show exactly what visitors and the app see. */
   function noteHtml(line) {
     return esc(line).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
@@ -2102,7 +2113,7 @@
     return Promise.all([live, lib.catch(function (e) { return { error: e }; })]).then(function (r) {
       var liveVersion = r[0], d = r[1];
       if (!d || d.error) {
-        kbRows.innerHTML = '<div class="r"><span>Not published yet</span><span class="ad-hint">Run <code>python tools/export_versions.py</code>, then publish the site.</span></div>';
+        kbRows.innerHTML = '<div class="r"><span>Not published yet</span><span class="ad-hint">Run <code>python scripts/export_versions.py</code>, then publish the site.</span></div>';
         return;
       }
       var t = d.totals || {}, per = d.guidesPerVersion || 7;
@@ -2183,7 +2194,7 @@
     var checks = state.keyChecks || (state.keyChecks = {});
     $("[data-provider]").innerHTML =
       "<span>Provider address</span><code>" + esc((s.provider && s.provider.baseUrl) || "-") + "</code>" +
-      '<button class="btn btn-ghost btn-sm" data-goto-setting="deepseek_base_url">Change</button>' +
+      '<button class="btn btn-ghost btn-sm" data-goto-setting="*_base_url">Change</button>' +
       (keys.length && !active.length ? '<span class="ad-tag bad">No key is on - AI requests fail for everyone</span>'
         : active.length ? '<span class="ad-tag good">' + active.length + " of " + keys.length + " key" + (keys.length === 1 ? "" : "s") + " on</span>" : "");
     $("[data-keys]").innerHTML = keys.length ? keys.map(function (k) {
@@ -2456,7 +2467,7 @@
     var apply = function () {
       return run(btn, A.setServerSettings(change), s.label + " saved - every server uses it within seconds", "Saving").then(function (d) {
         renderServer(d);
-        if (s.name === "deepseek_base_url" && state.sys) loadSystem();
+        if (/_base_url$/.test(s.name) && state.sys) loadSystem();
       });
     };
     if (s.name === "force_update_enabled" && value === true) {
@@ -3078,12 +3089,13 @@
     });
     return items;
   }
+  /** Opens Server settings at one setting; "*_ending" finds it by how its name ends. */
   function openSetting(name) {
     SRV.section = ""; SRV.filter = ""; SRV.changed = false;
     var f = $("[data-srv-filter]"); if (f) f.value = "";
     var c = $("[data-srv-changed]"); if (c) c.checked = false;
     go("server");
-    flashWhenReady('[data-srv-row="' + name + '"]');
+    flashWhenReady(name.charAt(0) === "*" ? '[data-srv-row$="' + name.slice(1) + '"]' : '[data-srv-row="' + name + '"]');
   }
   function flash(el) {
     if (!el) return;
@@ -3191,9 +3203,10 @@
     loadBalance(false);
     loadSenders().then(function (s) {
       renderKeys(s);
+      renderMailAccount(s.mail);
       $("[data-mailboxes]").innerHTML = s.senders.map(function (m) {
         return '<div class="r"><span style="display:flex;align-items:center;gap:12px"><img src="assets/img/mail/' + esc(m.id) + '.png" alt="" width="34" height="34" style="border-radius:50%;flex:none">' +
-          '<span><b style="color:var(--text);display:block">' + esc(m.address) + '</b><span style="font-size:12.5px">' + esc(m.purpose) + "</span></span></span>" +
+          '<span><b style="color:var(--text);display:block">' + esc(m.address) + '</b><span style="font-size:12.5px" data-mb-note="' + esc(m.address) + '">' + esc(m.purpose) + "</span></span></span>" +
           '<span data-mb="' + esc(m.address) + '">' + (m.ready ? '<span class="ad-tag good">configured</span>' : '<span class="ad-tag bad">no password</span>') + "</span></div>";
       }).join("");
       $("[data-plans-table]").innerHTML = s.plans.map(function (p) {
@@ -3383,15 +3396,17 @@
         if (v) run(sr, A.resetServerSetting(rs2.name), rs2.label + " is back to the default", "Resetting").then(renderServer);
       });
     }
-    if (t.closest("[data-check-mail]")) {
-      var b = t.closest("[data-check-mail]");
-      return run(b, A.checkEmail(), null, "Testing").then(function (r) {
+    if (t.closest("[data-check-mail], [data-test-mail]")) {
+      var b = t.closest("[data-check-mail], [data-test-mail]"), sending = b.hasAttribute("data-test-mail");
+      return run(b, sending ? A.testEmail() : A.checkEmail(), null, sending ? "Sending" : "Testing").then(function (r) {
         r.mailboxes.forEach(function (m) {
-          var cell = $('[data-mb="' + m.address + '"]');
-          if (cell) cell.innerHTML = m.ok ? '<span class="ad-tag good">login ok</span>' : '<span class="ad-tag bad" title="' + esc(m.detail) + '">' + esc(m.detail) + "</span>";
+          var cell = $('[data-mb="' + m.address + '"]'), note = $('[data-mb-note="' + m.address + '"]');
+          if (cell) cell.innerHTML = m.ok ? '<span class="ad-tag good">' + (sending ? "works" : "login ok") + "</span>" : '<span class="ad-tag bad">problem</span>';
+          if (note) note.textContent = m.detail;
         });
         var bad = r.mailboxes.filter(function (m) { return !m.ok; }).length;
-        toast(bad ? bad + " mailbox(es) need attention" : "All mailboxes sign in fine", !!bad);
+        toast(bad ? bad + (bad === 1 ? " address needs" : " addresses need") + " attention" : sending ? "All test emails arrived with the right sender" : "The email account signs in fine", !!bad);
+        A.system().then(function (s) { renderMailAccount(s.mail); }, function () { /* the result above is what counts */ });
       });
     }
     if (t.closest("[data-signout]")) api.logout().then(function () { location.href = "login.html"; });
@@ -3444,7 +3459,8 @@
       }).then(function (v) {
         if (!v) return;
         run(gbtn, A.createGift(gift), null, "Giving").then(function (res) {
-          toast("Gift sent to " + num(res.gift.recipients) + " people" + (res.emailed ? " · emails on their way" : ""));
+          toast("Gift sent to " + num(res.gift.recipients) + " people" + (res.emailed ? " · emails on their way" : "") +
+            (res.notEmailed ? " · " + num(res.notEmailed) + " not emailed (daily email limit)" : ""), !!res.notEmailed);
           $("[data-gift-form]").dataset.ready = ""; loadGifts();
         });
       });
@@ -3587,6 +3603,7 @@
       if (!v) return;
       run(btn, A.publishLegal(summary, notify), notify ? "Published - emails are on their way" : "Published - live now", "Publishing").then(function (d) {
         renderLegal(d);
+        if (d.notEmailed) toast(num(d.notEmailed) + " people didn't get the email: the daily email limit was reached. They still see the new terms at their next sign-in.", true);
         // Admins agree like everyone else: the site prompt appears on the next account check.
         window.MCA.api.me();
       });

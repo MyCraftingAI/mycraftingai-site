@@ -59,7 +59,7 @@
   function fromError(err) {
     var code = err && err.code;
     if (code === "ticket_not_found") return failed("This unlock link has expired", "Unlock links work once and for 30 minutes. In MyCraftingAI, press Build & Run or open Texture Studio again to get a new one.");
-    if (code === "reward_limit") return failed("Daily limit reached", err.message || "You've used today's ad unlocks. They reset at 00:00 UTC.");
+    if (code === "reward_limit") return failed("Daily limit reached", err.message || "You've used today's unlocks. They reset at 00:00 UTC.");
     if (code === "not_live") return failed("Unlocks open soon", "This page works once accounts are live.");
     failed("Something went wrong", (err && err.message) || "Please try again from the app.");
   }
@@ -128,7 +128,7 @@
         text.classList.toggle("paused-note", !on);
         text.textContent = on
           ? label + " · " + Math.max(0, Math.ceil(seconds * (1 - p))) + "s"
-          : "Paused - come back to this page to continue";
+          : "Paused. Come back to this page to continue";
       }
       if (p < 1) setTimeout(tick, 100); else done();
     })();
@@ -206,7 +206,7 @@
     }
     ticket = readTicket();
     if (!ticket) {
-      failed("Open this page from the app", "In MyCraftingAI on the Free plan, press Build & Run or open Texture Studio and choose the ad unlock. This page then opens with your personal unlock link.");
+      failed("Open this page from the app", "In MyCraftingAI on the Free plan, press Build & Run or open Texture Studio and choose the free unlock. This page then opens with your personal unlock link.");
       return;
     }
     // Safety net: if the server doesn't answer at all, don't spin forever.

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=20261217c">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261228a">
 </head>
 <body>
   <header data-site-header></header>
@@ -47,19 +47,30 @@
       </aside>
 
       <article class="prose">
-        <span class="eyebrow">Legal</span>
         <h1>Terms of Service</h1>
-        <p class="updated">Effective 17 December 2026</p>
+        <p class="updated">Effective 28 December 2026</p>
+
+        <details class="legal-changes">
+          <summary>What changed since 17 December 2026</summary>
+          <ul>
+            <li>After a change, the app can now test your mod in Minecraft by itself. New points explain what it does, where it works and how to switch it off (<a href="#service">4</a> and <a href="#updates">12</a>).</li>
+            <li>We say more clearly that the steps which finish your request (checks, game tests, repairs, painting again) use Coins too, and how they are limited (<a href="#ai-processing">4.1</a> and <a href="#coins-explained">4.2</a>).</li>
+            <li>New projects and the Version Converter offer the Minecraft versions the app has guides for (<a href="#service">4</a>).</li>
+            <li>The app can remove files that a change left unused, with a backup (<a href="#updates">12</a>).</li>
+          </ul>
+        </details>
 
         <div class="legal-summary">
           <b>The short version</b>
           <ul>
             <li>You own the mods, code and textures you make. Keep backups and test before you publish.</li>
             <li>AI can be wrong. You decide what to keep, ship and share.</li>
-            <li>To answer you, the app sends your request and the project files, pictures and error logs it needs to our AI providers. Nothing is stored after the answer, and we never use your projects to train AI models.</li>
+            <li>To answer you, the app sends your request and the project files, pictures, error logs and game test pictures it needs to our AI providers. Nothing is stored after the answer, and we never use your projects to train AI models.</li>
             <li>When an automatic repair fixes a build error and the next build or check passes, the app may send us an anonymised fix pattern (the kind of error, its cause, what changed and a few lines of code with names and paths removed). We use these to improve the app's automatic fixes, instructions and templates. Your chats, prompts, projects and personal details are never part of it.</li>
             <li>Paid plans are billed monthly or yearly (your choice at checkout) and renew on the date and time you subscribed, until you cancel. Cancel any time from your account page; your plan runs to the end of the month or year you paid for.</li>
-            <li><b>Coins are only used when you ask the AI to do something.</b> Writing code by hand, painting textures, the 3D view, Recipes &amp; Loot, Sounds, Particles, building and running your mod and the free Auto-Healer never use Coins, and your balance never goes down while the app is closed or idle. Before every AI request you see an estimate, and afterwards the exact cost.</li>
+            <li><b>Coins pay for the AI work you ask for, and for the steps that finish it.</b> After a change the app can check every point, try the mod in the game, repair errors and paint changed textures again. These steps use Coins too. You see each one in the chat, and you can switch the game test, the AI repairs and the repainting off.</li>
+            <li>Writing code by hand, painting textures yourself, Try GUI, the 3D view, Recipes &amp; Loot, Sounds, Particles, building and running your mod and the free Auto-Healer never use Coins, and your balance never goes down while the app is closed or idle.</li>
+            <li>To test a change, the app can start Minecraft on your computer by itself, in a test world of its own. Your own worlds stay closed.</li>
             <li>AI usage is paid for in Coins. Each request costs Coins for what the AI really used (cached project context costs little, new input more, answers and reasoning the most); the app shows an estimate before you send and the exact cost afterwards. Monthly billing gives a monthly Coin allowance (a larger one in your first month, once per account). Yearly billing gives the whole year's Coins at the start of each paid year: 12 months of Coins plus the yearly bonus shown on the pricing page. Unused plan Coins expire when the month or year renews.</li>
             <li>The Version Converter (Pro and Studio plans) ports mods to other loaders and Minecraft versions. Only convert mods you have the right to modify; you see the estimated Coins before it starts.</li>
             <li>The Free plan comes with 100 starter Coins once, usable for 12 months, for AI requests only (not for buying from other users, and not transferable).</li>
@@ -110,9 +121,11 @@
           <li><b>AI output.</b> Answers, code and images are generated automatically and may be incomplete, wrong, insecure or similar to output given to other people. They aren't professional advice. You are responsible for reviewing, testing and deciding how to use anything the Service produces.</li>
           <li><b>Busy periods and priority.</b> When demand is high or our AI providers ask us to slow down, AI requests may wait in a queue and be retried automatically. The app shows your place in line and an estimated wait, which is only a guide. Plans with priority access are moved ahead in the queue; requests on other plans keep being served and are never pushed back indefinitely. A request that can't start within the maximum waiting time is cancelled and can be sent again. Waiting and retries don't cost Coins. To keep the Service stable for everyone, we may adjust rate limits, queue rules and how many requests run at once.</li>
           <li><b>3D Studio and Texture Studio.</b> The 3D Studio creates models, animations and starter textures for the mobs, weapons, tools, guns and armor in your project. To make them work, the app may add a matching version of the third-party library GeckoLib to your project's build files and mod metadata, and shows you which files it changed. Generated models, animations and textures are AI output as described below.</li>
+          <li><b>Testing your mod in the game.</b> When a change compiles, the app can start Minecraft's development client on your computer by itself and play your mod in a test world made for it. It does this on Windows, for NeoForge, Forge and Fabric mods on Minecraft 1.20 and newer, while you have Build &amp; Run. The test never opens your own worlds. If something is wrong, the Assistant repairs it and the app tests again, up to two times per request. A test shows what was tried, not that your mod is free of errors, so play your mod yourself before you share it. You can switch tests off with "Try changes in the game" in the app's settings.</li>
           <li><b>Minecraft items and previews.</b> Recipes &amp; Loot lists the items, blocks and tags of the Minecraft version your project uses, with their pictures. The app reads them from that version's game file on your computer or, if it isn't installed, downloads the official game file for that version from Minecraft's servers once and keeps it in the app's own folder. They are used only to show you the list and previews: your mod refers to Minecraft's items by their ids and never contains Minecraft's files. Ids of items from other mods that you type in (for example <code>othermod:ruby</code>) are written into your files as you typed them; the app can't check that those mods or items exist, so make sure your mod depends on them correctly.</li>
           <li><b>Sounds, Recipes &amp; Loot and Particles.</b> These editors write data files into your project (sounds.json, recipes, loot tables, particle definitions and sprites). Sounds can refer to Minecraft's own sounds by name; your mod does not contain or distribute Minecraft's sound files. To let you listen to them, the app plays them from the Minecraft installation on your computer or, if a sound isn't there, downloads that sound from Minecraft's official servers for preview only. Sounds you import must be yours or used with permission. Recipes, loot tables and particles you create are your content.</li>
           <li><b>Test server.</b> Server settings change your project's test-server files. A Minecraft server only starts after you agree to Minecraft's own End User License Agreement in that dialog; the app never agrees on your behalf. Running a server reachable from the internet is your responsibility.</li>
+          <li><b>Minecraft versions.</b> New projects and the Version Converter offer the mod loaders and Minecraft versions the app has its own guides for; the current list is on our <a href="about.html#versions">About page</a>. Projects you already have on another version still open. We may add or remove versions.</li>
           <li><b>Version Converter.</b> The Version Converter ports a mod you choose to other mod loaders and Minecraft versions. It reads the mod's folder (it never changes it), downloads the official template for each target, sends the mod's source code and data files to the AI to be converted, and saves each result on your computer - as a ZIP and as a project folder you can build and test in the app - with a report of anything to check. Conversion is automated and can't guarantee that every feature works the same, especially across large version gaps (for example 1.12.2 to 1.21.1) where Minecraft's own APIs changed: build and test each version before you use or share it. Templates for old Minecraft versions use the build tools of their time (such as Java 8 and older Gradle versions), which may need extra setup on your computer. The estimated Coins are a forecast; the Coins the requests actually cost are taken from your balance.
             <ul>
               <li><b>Your rights.</b> Only convert mods you made or that you have the right to modify and port, and follow the original mod's licence when you share a converted version. Don't use the converter to copy or redistribute other people's work without permission.</li>
@@ -126,9 +139,9 @@
 
         <h3 id="ai-processing">4.1 How AI processing works</h3>
         <ul>
-          <li><b>What is sent.</b> To produce an answer, the app sends what that request needs through our servers to the AI model provider: your message, the project files relevant to it, pictures or files you attach or paste, and, for the studios, your descriptions and the structure of the model you're working on. When <b>Auto-fix</b> is on, compile errors, build logs and Minecraft crash reports are sent automatically so the Assistant can repair the mod. You can turn Auto-fix off in the app's settings. The Version Converter sends the source code and data files of the mod you choose to convert.</li>
-          <li><b>Reference material.</b> To keep code accurate for your Minecraft version and mod loader, the app may add matching pages from its built-in Minecraft modding reference library to a request. They are part of the request's input like any other context.</li>
-          <li><b>Automatic actions cost Coins.</b> Automatic repairs, verification steps and "Always continue" parts are AI requests too, and they cost Coins. The app shows them as they happen and stops after the number of attempts set in Settings. In the Texture Studio, every texture you generate - including each one in a batch, where up to five are painted at the same time - is its own AI request; higher Detail levels (Max, Ultra Detail) cost considerably more Coins and time.</li>
+          <li><b>What is sent.</b> To produce an answer, the app sends what that request needs through our servers to the AI model provider: your message, the project files relevant to it, pictures or files you attach or paste, and, for the studios, your descriptions and the structure of the model you're working on. When <b>Auto-fix</b> is on, compile errors, build logs and Minecraft crash reports are sent automatically so the Assistant can repair the mod. When the app tries a change in the game, pictures of its test world and what the test game answered are sent too, so the AI can judge the result. You can turn both off in the app's settings. The Version Converter sends the source code and data files of the mod you choose to convert.</li>
+          <li><b>Reference material.</b> To keep code accurate for your Minecraft version and mod loader, the app may add matching pages from its modding reference library to a request. They are part of the request's input like any other context.</li>
+          <li><b>Automatic actions cost Coins.</b> The check that every point of your request is done, game tests that look at pictures, automatic repairs, verification steps, painting a changed texture again and "Always continue" parts are AI requests too, and they cost Coins. The app shows them as they happen. Repairs of a failing build stop after the number of attempts set in Settings. In the Texture Studio, every texture you generate - including each one in a batch, where up to five are painted at the same time - is its own AI request; higher Detail levels (Max, Ultra Detail) cost considerably more Coins and time.</li>
           <li><b>No training on your work.</b> We don't use your prompts, projects or AI output to train AI models, and we don't keep the content of requests or answers after they're delivered (see the <a href="privacy.html#ai">Privacy Policy</a>). AI providers process requests under their API terms and receive a random identifier for your account, never your name or email address.</li>
           <li><b>No human review.</b> AI answers are generated automatically and aren't checked by a person before you see them. Treat them as a draft: review, build and test before you use or share anything.</li>
           <li><b>What you send is your responsibility.</b> Don't put passwords, keys, other people's personal data or files you aren't allowed to share into requests or attachments.</li>
@@ -136,9 +149,9 @@
 
         <h3 id="coins-explained">4.2 How Coins are used, in plain words</h3>
         <ul>
-          <li><b>Only AI requests use Coins.</b> A request is anything the AI does for you: a chat answer, an AI repair of a build error, a texture or 3D model it generates, a conversion. Everything you do yourself in the app, and the Auto-Healer's repairs, cost nothing.</li>
-          <li><b>You stay in control.</b> Nothing is sent to the AI until you send a message or start a tool. The app shows an estimate before you send and the exact Coins under every answer, and your balance and history are on your account page and in the app.</li>
-          <li><b>Automatic steps are visible and limited.</b> Auto-fix repairs and "Always continue" parts are AI requests too. The app shows each one as it happens (an amber card), stops after the number of attempts you set in Settings, and you can switch them off or press Stop at any time.</li>
+          <li><b>Only AI requests use Coins.</b> A request is anything the AI does for you: a chat answer, an AI repair, a game test that looks at pictures, a texture or 3D model it generates, a conversion. Everything you do yourself in the app, building and running your mod, and the Auto-Healer's repairs cost nothing.</li>
+          <li><b>You stay in control.</b> Nothing is sent to the AI until you send a message or start a tool. The app shows an estimate for your request before you send it and the exact Coins under every answer. Follow-up steps come on top of the estimate. Your balance and history are on your account page and in the app.</li>
+          <li><b>Automatic steps are visible and limited.</b> To finish what you asked for, the app can check every point of your request, try the change in the game, repair errors and paint changed textures again. The app shows each step as it happens. Repairs of a failing build stop after the number of attempts you set in Settings, and a game test repairs at most two times per request. You can switch off "Auto-fix build errors", "Try changes in the game", "Paint again by itself" and "Always continue big requests" in Settings, and press Stop at any time.</li>
           <li><b>No background charges.</b> Coins are never taken while the app is closed or idle, there are no subscription fees in Coins, and Coins are never used to pay for anything other than AI requests. Plan Coins only expire at the end of their billing period (Free starter Coins and top-ups after 12 months), as described above.</li>
         </ul>
 
@@ -260,7 +273,8 @@
         <ul>
           <li>The app may check mycraftingai.com for new versions and download and install them, as set in Settings &gt; Updates. Updates are checked against a published fingerprint before they're installed. Keeping the app up to date may be required to keep using the online features: we may set a minimum supported version, and an older app then shows an update window and can't use your account or the AI features until it's updated.</li>
           <li>Sign-in and sign-up on the website may ask for an automatic robot check (Google reCAPTCHA). Don't try to get around it or automate sign-ups.</li>
-          <li>Some features run tools on your computer, for example Gradle builds and the Minecraft development client, and some change project files for you, for example adding a library to the build files. Building downloads libraries from public repositories. You're responsible for your computer, the software you install, and the projects you choose to build and run.</li>
+          <li>Some features run tools on your computer, for example Gradle builds and the Minecraft development client. After a change, the app can start these by itself to check it. Building downloads libraries from public repositories.</li>
+          <li>The app changes project files for you. For example, it adds a library to the build files, writes the new place of a button into your code, or removes textures, models and code that a change left unused. Before it changes or deletes a file it keeps a copy in the project folder, so you can undo it. These copies don't replace your own backups. You're responsible for your computer, the software you install, and the projects you choose to build and run.</li>
         </ul>
 
         <h2 id="suspension">13. Suspension and termination</h2>
@@ -318,8 +332,8 @@
   </main>
   <footer data-site-footer></footer>
   <script src="assets/js/config.js?v=20261217b"></script>
-  <script src="assets/js/plans.js?v=20261211"></script>
-  <script src="assets/js/api.js?v=20261217f"></script>
-  <script src="assets/js/ui.js?v=20261217b"></script>
+  <script src="assets/js/plans.js?v=20261228a"></script>
+  <script src="assets/js/api.js?v=20261228a"></script>
+  <script src="assets/js/ui.js?v=20261228a"></script>
 </body>
 </html>

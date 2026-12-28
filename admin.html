@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=20261217c">
-  <link rel="stylesheet" href="assets/css/admin.css?v=20261217d">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261228a">
+  <link rel="stylesheet" href="assets/css/admin.css?v=20261228a">
 </head>
 <body data-page="admin">
   <div class="ad-gate" data-gate>
@@ -484,7 +484,7 @@
       <section class="ad-view" data-view="messages" hidden>
         <div class="ad-head">
           <button class="ad-menu" data-menu aria-label="Menu">☰</button>
-          <div><h1>Messages</h1><p>Write from any @mycraftingai.com mailbox - to specific people or to a whole audience.</p></div>
+          <div><h1>Messages</h1><p>Write from any @mycraftingai.com address - to specific people or to a whole audience.</p></div>
         </div>
         <div class="ad-grid ad-cols2">
           <div class="ad-card">
@@ -584,7 +584,7 @@
       <section class="ad-view" data-view="system" hidden>
         <div class="ad-head">
           <button class="ad-menu" data-menu aria-label="Menu">☰</button>
-          <div><h1>System</h1><p>AI provider keys, mailboxes and plans. Secrets never leave the server.</p></div>
+          <div><h1>System</h1><p>AI provider keys, email and plans. Secrets never leave the server.</p></div>
         </div>
         <div class="ad-inline" style="justify-content:space-between;align-items:center;margin-top:0">
           <div class="ad-section-title" style="margin:0">Last updates</div>
@@ -602,7 +602,7 @@
             <div class="ad-kb-kpis" data-kb-kpis></div>
             <div class="ad-rows" data-kb-rows></div>
             <details class="ad-kb-partial" data-kb-partial hidden><summary></summary><div class="ad-rows" data-kb-partial-rows></div></details>
-            <p class="ad-hint" style="margin:10px 0 0">The app offers only these versions on its new-project screen and as Version Converter targets. Refreshed on every release by <code>tools/release.py</code>.</p>
+            <p class="ad-hint" style="margin:10px 0 0">The app offers only these versions on its new-project screen and as Version Converter targets. Refreshed on every release by <code>scripts/release.py</code>.</p>
           </div>
         </div>
         <div class="ad-section-title">Server health</div>
@@ -621,10 +621,11 @@
         </div>
         <div class="ad-provider" data-provider></div>
         <div class="ad-tablewrap"><table class="ad-table ad-keys" style="min-width:960px"><thead><tr><th>Key</th><th>Pool</th><th>Status</th><th>Users</th><th>AI calls</th><th>Last check</th><th class="ad-right">Actions</th></tr></thead><tbody data-keys></tbody></table></div>
-        <div class="ad-section-title">Mailboxes</div>
+        <div class="ad-section-title">Email</div>
         <div class="ad-card">
+          <div data-mail-account></div>
           <div class="ad-rows" data-mailboxes></div>
-          <div class="ad-row-actions" style="margin-top:12px"><button class="btn btn-sm" data-check-mail>Test mailbox logins</button><span class="ad-hint">Signs in to each mailbox - no email is sent.</span></div>
+          <div class="ad-row-actions" style="margin-top:12px"><button class="btn btn-sm" data-check-mail>Test the login</button><button class="btn btn-sm" data-test-mail>Send test emails</button><span class="ad-hint">The login test sends nothing. The test emails go from every address to itself, so they land in your inbox; it takes about half a minute.</span></div>
         </div>
         <div class="ad-section-title">Plans</div>
         <div class="ad-card"><div class="ad-rows" data-plans-table></div></div>
@@ -658,15 +659,15 @@
   </div>
 
   <script src="assets/js/config.js?v=20261217b"></script>
-  <script src="assets/js/plans.js?v=20261211"></script>
-  <script src="assets/js/api.js?v=20261217f"></script>
-  <script src="assets/js/ui.js?v=20261217b"></script>
-  <script src="assets/js/admin.js?v=20261217d"></script>
+  <script src="assets/js/plans.js?v=20261228a"></script>
+  <script src="assets/js/api.js?v=20261228a"></script>
+  <script src="assets/js/ui.js?v=20261228a"></script>
+  <script src="assets/js/admin.js?v=20261228a"></script>
   <script src="assets/js/admin-community.js?v=20261118b"></script>
   <script src="assets/js/admin-learning.js?v=20261126r"></script>
   <script src="assets/js/admin-sponsors.js?v=20261215t"></script>
-  <script src="assets/js/admin-popups.js?v=20261211e"></script>
-  <script src="assets/js/admin-ai.js?v=20261214b"></script>
+  <script src="assets/js/admin-popups.js?v=20261228a"></script>
+  <script src="assets/js/admin-ai.js?v=20261228a"></script>
   <script src="assets/js/admin-discord.js?v=20261218a"></script>
 </body>
 </html>

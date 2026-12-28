@@ -103,7 +103,8 @@
   function avatar(a, cls) {
     var name = (a && a.username) || "?";
     var inner = a && a.avatarUrl ? '<img src="' + esc(a.avatarUrl) + '" alt="" loading="lazy">' : esc(name.charAt(0).toUpperCase());
-    var style = a && a.avatarUrl ? "" : ' style="background:hsl(' + hue(name) + ',55%,42%)"';
+    // oklch: every colour is equally dark, so the white letter reads well on all of them
+    var style = a && a.avatarUrl ? "" : ' style="background:oklch(.5 .12 ' + hue(name) + ')"';
     return '<span class="cm-avatar ' + (cls || "") + '"' + style + ">" + inner + "</span>";
   }
   function badges(a) {
@@ -404,6 +405,9 @@
 
   function clearTimers() { state.timers.forEach(clearInterval); state.timers = []; }
 
+  /** The workshop from our demo mod, behind the first card. */
+  var SCENE = '<img class="cta-scene" src="assets/game/workshop.webp" width="1280" height="720" alt="">';
+
   /* ------------------------------------------------- Pioneer Access (closed) */
   function closed() { return !!(state.status && state.status.pioneer && !state.status.bypass); }
 
@@ -424,17 +428,15 @@
         '<a class="btn btn-ghost" href="signup.html?next=' + next + '">Create a free account</a>';
     view.innerHTML =
       '<section class="cm-pioneer">' +
-      '<div class="cm-pioneer-card">' +
-      '<span class="cm-pioneer-badge"><i></i>Pioneer Access &middot; closed phase</span>' +
-      '<div class="cm-pioneer-icon">' + I.lock + "</div>" +
+      '<div class="cm-pioneer-card">' + SCENE +
       "<h1>The Workshop</h1>" +
-      '<p class="cm-pioneer-msg">' + esc(s.message) + "</p>" +
+      '<p class="cm-pioneer-msg">' + esc(s.message).replace(/^The Workshop:\s*/, "") + "</p>" +
+      "</div>" +
       '<div class="cm-pioneer-goals">' +
-      '<div><span class="ic">' + I.users + "</span><b>First 1,000 subscribers</b><small>The community opens to everyone at this milestone.</small></div>" +
-      '<div><span class="ic">' + I.server + "</span><b>Dedicated infrastructure</b><small>Fast, safe file hosting and moderation for every mod you share.</small></div>" +
-      "</div></div>" +
+      "<div><b>First 1,000 subscribers</b><small>The community opens to everyone at this milestone.</small></div>" +
+      "<div><b>Our own file servers</b><small>Fast, safe hosting and moderation for every mod you share.</small></div>" +
+      "</div>" +
       '<form class="cm-poll" data-poll>' +
-      '<span class="cm-label" style="margin:0">Help us shape the launch</span>' +
       (signedIn()
         ? "<h2>" + esc(poll.question || "") + "</h2>" + '<div class="cm-poll-opts">' + options + "</div>"
         : "<h2>Have your say on how The Workshop opens</h2>" +
@@ -540,16 +542,15 @@
   function hero(newButton) {
     var posts = state.spaces.reduce(function (n, s) { return n + (s.posts || 0); }, 0);
     var who = state.me && state.me.username ? "Welcome back, " + esc(state.me.username) : "The Workshop";
-    return '<section class="cm-hero">' +
-      '<div class="cm-hero-text"><span class="eyebrow">MyCraftingAI community</span>' +
-      "<h1>" + who + "</h1>" +
-      "<p>Share the mods, textures and models you make with MyCraftingAI, get unstuck on build errors, and learn from other modders.</p>" +
+    var karma = (state.me && state.me.karma) || 0;
+    return '<section class="cm-hero">' + SCENE +
+      "<div><h1>" + who + "</h1>" +
+      "<p>Show the mods, textures and models you make, get unstuck on build errors and learn from other modders.</p>" +
       '<div class="cm-hero-actions">' + newButton +
-      '<a class="btn" href="#/s/help">' + I.lifebuoy.replace("<svg", '<svg style="width:18px;height:18px"') + "Ask for help</a></div></div>" +
-      '<div class="cm-hero-stats"><div><b>' + posts + "</b><span>posts</span></div><div><b>" + state.spaces.length +
-      "</b><span>spaces</span></div><div><b>" + ((state.me && state.me.karma) || 0) + "</b><span>your karma</span></div></div>" +
-      "</section>" +
-      '<div class="cm-label">Explore spaces</div><div class="cm-spaces">' +
+      '<a class="btn" href="#/s/help">' + I.lifebuoy.replace("<svg", '<svg style="width:18px;height:18px"') + "Ask for help</a></div>" +
+      '<p class="cm-hero-stats">' + posts + " post" + (posts === 1 ? "" : "s") + " in " + state.spaces.length + " spaces" +
+      (state.me ? ". You have " + karma + " karma." : "") + "</p></div></section>" +
+      '<h2 class="cm-label">Spaces</h2><div class="cm-spaces">' +
       state.spaces.map(function (s) {
         return '<a class="cm-space-tile" href="#/s/' + encodeURIComponent(s.slug) + '" style="--c:' + esc(s.color) + '">' +
           '<span class="ic">' + (I[s.icon] || I.chat) + "</span><b>" + esc(s.name) + "</b><small>" + esc(s.description) + "</small>" +
@@ -577,7 +578,7 @@
     var head = home ? hero(newButton) : (space ? spaceHead(space, newButton)
       : '<div class="cm-head"><div><h1>' + esc(title) + "</h1><p>" + esc(desc) + "</p></div>" + newButton + "</div>");
     view.innerHTML = banner() + head +
-      (home ? '<div class="cm-label">Latest from the community</div>' : "") +
+      (home ? '<h2 class="cm-label">Latest posts</h2>' : "") +
       '<div class="cm-tools">' +
       '<div class="cm-tabs" role="tablist">' + [["hot", "Hot"], ["new", "New"], ["top", "Top"], ["active", "Active"]].map(function (t) {
         return '<button type="button" data-sort="' + t[0] + '" class="' + (state.sort === t[0] ? "on" : "") + '">' + t[1] + "</button>";

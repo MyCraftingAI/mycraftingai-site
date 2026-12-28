@@ -4,7 +4,7 @@
  * Write a short message that pops up on someone's screen: in the desktop app and on
  * signed-in website pages, right away when they are online, otherwise the next time
  * they open either. Each message shows once; the panel shows whether it is still
- * waiting, on their screen, or read (server: backend/app/services/user_messages.py).
+ * waiting, on their screen, or read (server/app/services/user_messages.py).
  * With "Let them reply" on, the pop-up has a reply box; replies show under the message
  * and in Messages → Replies, and "Answer" sends a follow-up in the same conversation
  * (the person sees the conversation so far above it). New replies are counted on the

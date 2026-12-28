@@ -260,7 +260,7 @@
    * "OK, got it" tells the server it was read, so the app won't show it again either.
    * When the team allows replies, the pop-up has a reply box (a reply also counts as
    * read), and an answer from the team shows the conversation so far above it.
-   * Server: backend/app/services/user_messages.py. */
+   * Server: server/app/services/user_messages.py. */
   var POPUP_SKIP_PAGES = ["welcome.html", "login.html", "signup.html", "forgot.html", "desktop.html", "unlock.html", "404.html"];
   var popupQueue = [], popupKnown = {}, popupOpen = false;
 
@@ -664,7 +664,7 @@
     var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     var root = document.documentElement;
 
-    var cards = ".plan, .card, .tour-tab, .fact, .cta-box, .calc, .bench, .shot, .auth-card, .download-card";
+    var cards = ".plan, .card, .cta-box, .calc, .bench, .shot, .auth-card, .download-card";
     // Matched on the fly: pricing cards and others are drawn after page load.
     document.addEventListener("pointermove", function (e) {
       var card = e.target.closest && e.target.closest(cards);
@@ -721,7 +721,20 @@
   /** Legal pages: highlight the section being read in the side list. */
   function legalToc() {
     var links = document.querySelectorAll(".legal-toc a[href^='#']");
-    if (!links.length || !("IntersectionObserver" in window)) return;
+    if (!links.length) return;
+    // A phone has no room for the side list: the same links sit in a box above the text.
+    var place = document.querySelector(".prose .legal-changes") || document.querySelector(".prose .updated") || document.querySelector(".prose h1");
+    if (place) {
+      var box = document.createElement("details"), nav = document.createElement("nav");
+      box.className = "legal-changes legal-menu";
+      box.innerHTML = "<summary>On this page</summary>";
+      nav.setAttribute("aria-label", "On this page");
+      links.forEach(function (a) { nav.appendChild(a.cloneNode(true)); });
+      nav.addEventListener("click", function (e) { if (e.target.closest("a")) box.open = false; });
+      box.appendChild(nav);
+      place.insertAdjacentElement("afterend", box);
+    }
+    if (!("IntersectionObserver" in window)) return;
     var byId = {};
     links.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
     var spy = new IntersectionObserver(function (entries) {
@@ -829,6 +842,12 @@
     document.body.appendChild(layer);
   }
 
+  /** The admin's small print only repeats "for your first month", which the offer says already. */
+  function saysMonths(promo) {
+    return promo.months === 1 && /^\s*(only\s+)?(for\s+)?(the\s+|your\s+)?first month( only)?\.?\s*$/i.test(promo.terms || "");
+  }
+  window.MCA.promoSaysMonths = saysMonths;
+
   function seasonStrip(theme, look) {
     var old = document.querySelector(".season-strip");
     if (old) old.remove();
@@ -839,23 +858,24 @@
     try { if (localStorage.getItem(key) === id) return; } catch (e) { /* private mode */ }
     var planIds = promo ? (Array.isArray(promo.plans) ? promo.plans : Object.keys(promo.plans || {})) : [];
     var topPct = promo && promo.topup ? Number(promo.topup.percent) || 0 : 0;
-    var plans = planIds.map(function (p) { return p.charAt(0).toUpperCase() + p.slice(1); }).join(", ");
+    var plans = planIds.map(function (p) { return p.charAt(0).toUpperCase() + p.slice(1); }).join(", ")
+      .replace(/, ([^,]*)$/, " and $1");
     var planPcts = promo && promo.plans && !Array.isArray(promo.plans)
       ? planIds.map(function (id) { return Number((promo.plans[id] || {}).percent) || 0; }) : [];
     var maxPct = planPcts.length ? Math.max.apply(null, planPcts) : (promo ? (promo.percent || promo.maxPercent) : 0);
     var minPct = planPcts.length ? Math.min.apply(null, planPcts) : (promo ? (promo.percent || promo.minPercent) : 0);
     var months = promo && promo.months ? (promo.months === 1 ? "first month" : "first " + promo.months + " months") : "";
     var bar = document.createElement("div");
-    bar.className = "season-strip";
+    bar.className = "season-strip" + (promo ? " has-deal" : "");
     bar.innerHTML = '<div class="wrap">' +
-      (greet ? '<span class="em" aria-hidden="true">' + greet[0] + "</span><span><b>" + escapeHtml(greet[1]) + "</b></span>" : "") +
-      (promo ? "<span>" + (greet ? "&middot; " : "") + "<b>" + escapeHtml(promo.label) + ":</b> " +
+      (greet ? '<span class="em" aria-hidden="true">' + greet[0] + "</span>" : "") +
+      '<span class="say">' + (greet ? '<b class="greet">' + escapeHtml(greet[1]) + "</b>" : "") +
+      (promo ? '<span class="deal"><b>' + escapeHtml(promo.label) + ":</b> " +
         (planIds.length ? (maxPct === minPct ? maxPct + "% off " : "up to " + maxPct + "% off ") + escapeHtml(plans) +
-          (months ? " for your " + months : "") : "") +
-        (topPct ? (planIds.length ? " and " : "") + topPct + "% off Coin top-ups" : "") +
-        " &middot; applied automatically at checkout" +
-        (promo.terms ? " &middot; " + escapeHtml(promo.terms) : "") + "</span>" +
-        (planIds.length ? '<a class="go" href="index.html#pricing">See plans &rarr;</a>' : '<a class="go" href="index.html#topup">Buy Coins &rarr;</a>') : "") +
+          (months ? " in your " + months : "") : "") +
+        (topPct ? (planIds.length ? ", " : "") + topPct + "% off Coin top-ups" : "") +
+        (promo.terms && !saysMonths(promo) ? " &middot; " + escapeHtml(promo.terms) : "") + "</span>" : "") + "</span>" +
+      (promo ? (planIds.length ? '<a class="go" href="index.html#pricing">See plans &rarr;</a>' : '<a class="go" href="index.html#topup">Buy Coins &rarr;</a>') : "") +
       '<button type="button" aria-label="Hide">&times;</button></div>';
     bar.querySelector("button").addEventListener("click", function () {
       try { localStorage.setItem(key, id); } catch (e) { /* ignore */ }
@@ -914,6 +934,36 @@
     })();
   }
 
+  /** A picture on its own, as large as the window allows. */
+  function larger(img) {
+    var box = document.createElement("dialog");
+    if (!box.showModal) { window.open(img.src, "_blank", "noopener"); return; }
+    box.className = "zoom";
+    box.setAttribute("aria-label", img.alt);
+    var picture = new Image();
+    picture.src = img.src;
+    picture.alt = img.alt;
+    var close = document.createElement("button");
+    close.type = "button";
+    close.setAttribute("aria-label", "Close");
+    close.innerHTML = "&times;";
+    box.append(picture, close);
+    box.addEventListener("click", function () { box.close(); });
+    box.addEventListener("close", function () { document.documentElement.style.overflow = ""; box.remove(); });
+    document.body.appendChild(box);
+    document.documentElement.style.overflow = "hidden";
+    box.showModal();
+    close.focus();
+  }
+
+  /** Screenshots inside a .shot-zoom button open larger. */
+  function shotZoom() {
+    document.addEventListener("click", function (e) {
+      var button = e.target.closest(".shot-zoom"), img = button && button.querySelector("img");
+      if (img) larger(img);
+    });
+  }
+
   function cookieSettingsLinks() {
     document.addEventListener("click", function (e) {
       var link = e.target.closest("[data-cookie-settings]");
@@ -928,6 +978,16 @@
     current: readConsent(),
     allows: function (kind) { var c = readConsent(); return kind === "essential" || !!(c && c[kind]); },
     open: function () { consentBanner(true); }
+  };
+  /** latest.json's notes ("- **Title**: text" per line) as [{title, text}], safe for innerHTML. */
+  window.MCA.releaseNotes = function (notes) {
+    function safe(t) { return escapeHtml(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
+    return String(notes || "").split(/\r?\n/).map(function (line) { return line.replace(/^\s*[-*]\s+/, "").trim(); }).filter(Boolean)
+      .map(function (line) {
+        var m = /^\*\*(.+?)\*\*\s*:?\s*(.*)$/.exec(line);
+        if (!m) return { title: "", text: safe(line) };
+        return { title: escapeHtml(m[1]), text: safe(m[2].charAt(0).toUpperCase() + m[2].slice(1)) };
+      });
   };
   window.MCA.modal = modal;
   window.MCA.escapeHtml = escapeHtml;
@@ -948,6 +1008,7 @@
     sessionLinks();
     contactLinks();
     cookieSettingsLinks();
+    shotZoom();
     legalToc();
     siteLook();
     setTimeout(function () { consentBanner(false); }, 700);

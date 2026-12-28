@@ -109,11 +109,12 @@
     var side = $("[data-auth-side]");
     if (!side) return;
     side.innerHTML =
-      '<a class="brand" href="index.html" style="position:relative;z-index:1">' +
+      '<img class="auth-scene" src="assets/game/golem-side.webp" width="1280" height="720" alt="">' +
+      '<a class="brand" href="index.html">' +
       '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4F63F5"/><g fill="#fff"><rect x="14" y="6" width="4" height="4"/><rect x="14" y="10" width="4" height="4"/><rect x="6" y="14" width="4" height="4"/><rect x="10" y="14" width="4" height="4"/><rect x="18" y="14" width="4" height="4"/><rect x="22" y="14" width="4" height="4"/><rect x="14" y="18" width="4" height="4"/><rect x="14" y="22" width="4" height="4"/></g><rect x="14" y="14" width="4" height="4" fill="#fff" opacity=".5"/></svg>' +
       "MyCraftingAI</a>" +
-      "<blockquote><p>Your mods live in normal folders on your PC. The account only keeps your plan and your Coin balance.</p>" +
-      '<div class="quote-meta">Free: 100 Coins to start, valid 12 months &middot; pay only for what the AI uses</div></blockquote>';
+      "<div class=\"auth-note\"><p>Your mods live in normal folders on your PC. The account only keeps your plan and your Coin balance.</p>" +
+      "<span>Free: 100 Coins to start, valid for 12 months. No card needed.</span></div>";
   }
 
   /** On the public site with no server yet: say so and switch the form off. */

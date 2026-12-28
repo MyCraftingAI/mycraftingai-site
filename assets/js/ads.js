@@ -12,9 +12,9 @@
   "use strict";
 
   var HOUSE = [
-    { title: "Builder: every tool, no ads", text: "Texture Studio, unlimited Build & Run and 2,000 Coins a month (3,000 in your first) for $5.63 a month.", href: "index.html#pricing", cta: "See plans" },
-    { title: "Think deeper with Pro", text: "High thinking mode plans big systems and checks every file before it answers.", href: "index.html#pricing", cta: "Compare plans" },
-    { title: "Paint textures with AI", text: "Describe a sword, block or GUI and MyPixelAI draws it pixel by pixel.", href: "index.html#tour", cta: "See how" },
+    { title: "Builder: no more unlocks", text: "Texture Studio, Build & Run with the game test and 2,000 Coins a month (3,000 in your first) for $5.63 a month.", href: "index.html#pricing", cta: "See plans" },
+    { title: "Think deeper with Pro", text: "High thinking mode plans big systems and checks every file twice. Particles and the Version Converter come with it.", href: "index.html#pricing", cta: "Compare plans" },
+    { title: "Paint textures with AI", text: "Describe a sword, a block or a machine's screen and the pixel-art AI draws it.", href: "index.html#tour", cta: "See how" },
     { title: "Advertise here", text: "Put your Minecraft server, mod or tool in front of mod makers. Self-serve banners with live stats.", href: "advertise.html", cta: "Advertise" }
   ];
   if ((window.MCA_CONFIG || {}).sponsorsOpen === false) HOUSE = HOUSE.filter(function (h) { return h.href !== "advertise.html"; });

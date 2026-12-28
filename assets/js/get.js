@@ -19,13 +19,9 @@
   }
 
   function notesHtml(notes) {
-    var lines = String(notes || "").split(/\r?\n/).filter(function (l) { return l.trim(); });
-    if (!lines.length) return "<p>Bug fixes and improvements.</p>";
-    var items = lines.map(function (line) {
-      var body = esc(line.replace(/^\s*[-*]\s+/, "")).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
-      return "<li>" + body + "</li>";
-    });
-    return "<ul>" + items.join("") + "</ul>";
+    var items = window.MCA && MCA.releaseNotes ? MCA.releaseNotes(notes) : [];
+    if (!items.length) return "<p>Bug fixes and improvements.</p>";
+    return "<ul>" + items.map(function (n) { return "<li>" + (n.title ? "<b>" + n.title + ".</b> " : "") + n.text + "</li>"; }).join("") + "</ul>";
   }
 
   function unavailable(message) {
@@ -46,11 +42,12 @@
     step(1, "ok");
     step(2, "active");
     $("[data-get-title]").textContent = "Preparing your download";
-    $("[data-get-sub]").textContent = "MyCraftingAI " + manifest.version + " for Windows 10 & 11 (64-bit)";
+    $("[data-get-sub]").textContent = "MyCraftingAI " + manifest.version + " for Windows 10 and 11, 64-bit";
     $("[data-file]").textContent = "MyCraftingAI-Setup.exe";
     if (manifest.size) $("[data-size]").textContent = "· " + (manifest.size / 1048576).toFixed(0) + " MB";
     if (manifest.sha256) $("[data-hash]").textContent = "SHA-256 " + manifest.sha256;
     $("[data-direct]").href = manifest.url;
+    $("[data-notes-title]").textContent = "New in " + manifest.version;
     $("[data-notes]").innerHTML = notesHtml(manifest.notes);
 
     function tick() {
@@ -74,7 +71,7 @@
         return;
       }
       title.textContent = left > 0 ? "Your download starts in " + left + " second" + (left === 1 ? "" : "s") : "Starting your download";
-      text.textContent = p < 0.6 ? "We're preparing the latest signed release for you." : "Almost ready - the installer will save to your Downloads folder.";
+      text.textContent = p < 0.6 ? "We're preparing the latest release for you." : "Almost ready. The installer will be saved to your Downloads folder.";
       if (p >= 0.6) { step(2, "ok"); step(3, "active"); }
       if (p < 1) { setTimeout(tick, 100); return; }
       finish(manifest);

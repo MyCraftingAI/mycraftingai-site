@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=20261217c">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261228a">
 </head>
 <body>
   <header data-site-header></header>
@@ -37,9 +37,18 @@
       </aside>
 
       <article class="prose">
-        <span class="eyebrow">Legal</span>
         <h1>Privacy Policy</h1>
-        <p class="updated">Effective 17 December 2026</p>
+        <p class="updated">Effective 28 December 2026</p>
+
+        <details class="legal-changes">
+          <summary>What changed since 17 December 2026</summary>
+          <ul>
+            <li>The app can now test your mod in the game. We explain which pictures are taken, what is sent to the AI and what stays on your computer (<a href="#ai">2.1</a> and <a href="#not-collect">3</a>).</li>
+            <li>We describe the follow-up steps the app does by itself after a change, and the switches that turn them off (<a href="#ai">2.1</a>).</li>
+            <li>The app now takes your Windows user folder out of file paths before it sends them to the AI.</li>
+            <li>New in section <a href="#not-collect">3</a>: backups, Try GUI, Streamer mode, and the reference data the app downloads for your Minecraft version.</li>
+          </ul>
+        </details>
 
         <div class="legal-summary">
           <b>The short version</b>
@@ -47,6 +56,7 @@
             <li>We collect what's needed to run your account and the AI features.</li>
             <li>The desktop app has no ads or ad trackers. Our download and unlock pages show sponsor banners served from our own server, with no ad cookies and no third-party ad network.</li>
             <li>Your projects stay on your computer. The app sends only the files a request needs.</li>
+            <li>After a change, the app can test your mod in Minecraft, in a test world of its own on your computer. Pictures of that world go to the AI so it can judge the result. Your own worlds are never opened, and one switch turns the test off.</li>
             <li>We don't keep the text of your AI requests or the answers after they're delivered, and we never use them to train AI models. We keep only usage figures (Coins spent, the number of tokens processed and requests), per day and per billing period. AI providers get a random identifier, never your name or email address.</li>
             <li>When an automatic repair fixes a build error, or a request that needed a follow-up is finally solved, and the next build passes, the app may send us an anonymised fix pattern - the kind of error, its cause, what changed, how many attempts it took and a few lines of code with paths and names removed - to improve the app's automatic fixes. It isn't linked to your account and never includes your chats, prompts, projects or personal details.</li>
             <li>Payments go through Dodo Payments, our merchant of record. Your card details go straight to them, never to us.</li>
@@ -68,7 +78,7 @@
           <li><b>Sign-in and security data:</b> for each active session, the type of device or app, the IP address and when it was last used. We also keep short-lived records of failed sign-ins and sign-in codes to stop abuse and lock out attackers.</li>
           <li><b>Country and app version:</b> the country you last used the Service from, as a two-letter code (for example "DE"). Our own server works it out from your IP address with an offline country list (the free DB-IP "IP to Country Lite" database), so your IP address isn't sent anywhere for this, and we don't store a city or a more exact location. We also keep the version of the desktop app you last used and when. Only our team sees these, to support you, to plan which versions and regions to support, and to tell you when your app needs an update. When the app starts, and every few minutes while it runs, it asks our server whether its version is still supported.</li>
           <li><b>Usage counts:</b> how many Coins, tokens and requests your account uses each day and in each billing period, and any Coins owed after your last request, to apply your plan's allowance, track your top-up Coins and show your balance.</li>
-          <li><b>AI requests:</b> the instructions you type and the project context the app attaches, such as file names and the source files relevant to that request. In the 3D Studio and Texture Studio this includes your description of a mob or texture and the structure of its model (bone names, sizes and positions). When you use the Version Converter, the source code and data files of the mod you choose are sent in batches to be converted (its folder is read on your computer and never changed; assets such as textures are copied locally and not sent). These pass through our servers to our AI model provider to produce the answer. We don't store the content of requests or answers afterwards.</li>
+          <li><b>AI requests:</b> the instructions you type and the project context the app attaches, such as file names and the source files relevant to that request. In the 3D Studio and Texture Studio this includes your description of a mob or texture and the structure of its model (bone names, sizes and positions). When you use the Version Converter, the source code and data files of the mod you choose are sent in batches to be converted (its folder is read on your computer and never changed; assets such as textures are copied locally and not sent). After a change the app can also send follow-up requests by itself, to finish, test or repair it (see <a href="#ai">2.1</a>). All of these pass through our servers to our AI model provider to produce the answer. We don't store the content of requests or answers afterwards.</li>
           <li><b>AI queue records:</b> when many people use the AI at once, a request can wait in line before it starts. While it waits or runs, we keep a short-lived record of it: a random request ID, your account ID and plan, its place in line, how long it has waited and how often it was retried. The app uses this to show you your place in line. The record contains no request content and is deleted when the request finishes, within 15 minutes at most. We also keep overall counters (for example how many requests waited) that are not linked to anyone.</li>
           <li><b>Billing status:</b> from our payment provider we receive your plan, subscription status, the date and time your subscription started (which sets your billing cycle), renewal and end dates, each paid billing period and the Coins it gave, and the IDs needed to open your customer portal. We keep whether your account has already received its first-month allowance. We never receive your full card number.</li>
           <li><b>Coin top-ups:</b> when you buy Coins, we keep the order number, the number of Coins, the price and processing fee, when you bought them, when they expire and how many you have used. Top-ups our support team adds for you are recorded the same way, with a short note.</li>
@@ -91,16 +101,18 @@
               <li>your message;</li>
               <li>the project files relevant to it;</li>
               <li>pictures and files you attach or paste (for example a screenshot);</li>
-              <li>in the studios, your descriptions and the structure of the model or texture you're working on;</li>
+              <li>in the studios, and when the app paints a changed texture again, your descriptions and the structure of the model, screen or texture (for example sizes, positions, colors and the picture as it is now);</li>
               <li>with Auto-fix on, compile errors, build logs and Minecraft crash reports, so the Assistant can repair your mod;</li>
+              <li>when the app tries a change in the game: up to ten pictures of its own test world for each test, what the test game answered and the related log lines, so the AI can judge the result. A request is tested at most three times (once, and once after each of two repairs). Only the window of the test game is photographed, never your screen, other programs or your own worlds. The short films stay on your computer; from a film, the AI gets one sheet of still pictures;</li>
               <li>with Full build verification set to Deep or Vision only, pictures of your mod's blocks, items, block models and mobs that the app draws from your textures and models (up to five views each, on a plain background), so the vision model can check how they look; with Deep, also a list of what your project contains (its blocks, items, mobs, menus, recipes, commands and events) with short excerpts of the related code, so the AI can plan the tests itself; and, when a test fails, the failed test, the test server's answer and the related log lines, so the Assistant can repair it.</li>
             </ul>
-            The app may also add pages from its built-in Minecraft modding reference library; those come from the app itself, not from your computer's other files.</li>
-          <li><b>What isn't sent.</b> Your name, email address, username, password and payment details are never sent to AI providers. Each request carries only a random identifier derived one-way from your account ID, so providers can detect abuse without knowing who you are. Your project folder isn't uploaded as a whole.</li>
+            The app may also add pages from its modding reference library and facts about the libraries your project uses. It doesn't take them from your computer's other files.</li>
+          <li><b>What isn't sent.</b> Your name, email address, username, password and payment details are never sent to AI providers. Each request carries only a random identifier derived one-way from your account ID, so providers can detect abuse without knowing who you are. In the project's folder path, build logs and crash reports, the app replaces your Windows user folder with "~" first, so your Windows user name isn't passed on. Your project folder isn't uploaded as a whole. The app can't check what you attach or type yourself, for example a screenshot that shows your name.</li>
           <li><b>How long it's kept.</b> Requests pass through our servers to the provider, and the answer comes back to your app. We don't store the content of requests or answers afterwards; we keep only usage figures and short-lived queue records (section 2). AI providers process requests under their API terms and may keep them for a limited time for security and abuse monitoring, as those terms allow.</li>
           <li><b>No training on your data.</b> We don't use your prompts, projects, pictures or AI output to train or improve AI models, and we don't sell them or share them with advertisers.</li>
           <li><b>Where it happens.</b> AI processing may take place outside your country, including in the United States and China (see <a href="#transfers">International transfers</a>).</li>
-          <li><b>Your control.</b> Nothing is sent until you send a message or start a tool. You can turn Auto-fix off in the app's settings, and you choose which files to attach. Please don't put passwords, keys or other people's personal data into requests.</li>
+          <li><b>Follow-up steps.</b> After a change you asked for, the app can check that every point is done, try the change in the game, repair errors and paint changed textures again. Each step is its own request to the AI and is shown in the chat while it runs.</li>
+          <li><b>Your control.</b> Nothing is sent until you send a message or start a tool. In the app's settings you can switch off "Auto-fix build errors", "Try changes in the game" and "Paint again by itself", and Stop ends what is running. You choose which files to attach. Please don't put passwords, keys or other people's personal data into requests.</li>
         </ul>
 
         <h3 id="repair-diagnostics">2.2 Repair diagnostics</h3>
@@ -122,7 +134,11 @@
           <li>The desktop app contains no ads and no advertising trackers, and the website uses no advertising cookies (see <a href="#advertising">Advertising</a>).</li>
           <li>We don't use your projects or prompts to advertise, and we don't sell them.</li>
           <li><b>Full build tests run on your computer:</b> the verification's test server, its test world and its tests run locally. The app talks to the test server only on your own computer (127.0.0.1) with a one-time password, puts your server settings back afterwards and deletes the test world. Only what sections 2.1 and 2.2 describe is sent.</li>
-          <li><b>Tools that work only on your computer:</b> Sounds, Recipes &amp; Loot, Particles, the 3D Studio's weapon and armor positions, and Server settings write files into your project and never send them to us. Sounds reads sounds from the Minecraft installation on your computer (read-only). Ids of items from other mods that you type in Recipes &amp; Loot are remembered in a small file in the app's own folder on your computer. Admin names you add to your test server are turned into IDs on your computer; the app doesn't look them up online.</li>
+          <li><b>Game tests run on your computer:</b> to try a change, the app starts Minecraft with a test world it makes for this in your project's build folder. Your own worlds, settings and mods folder aren't touched. The pictures and short films you see in the chat are kept in your project's <code>.mycraftingai</code> folder: the newest 80 pictures and 24 films, older ones are deleted. Only what section 2.1 describes is sent.</li>
+          <li><b>Backups and undo:</b> before the app changes or deletes a file, it keeps a copy in your project's <code>.mycraftingai</code> folder. The undo history of Try GUI is kept there too. Both stay on your computer. If you share a project folder, you can delete that folder from the copy first.</li>
+          <li><b>Tools that work only on your computer:</b> Try GUI, Sounds, Recipes &amp; Loot, Particles, the 3D Studio's weapon and armor positions, and Server settings write files into your project and never send them to us. Sounds reads sounds from the Minecraft installation on your computer (read-only). Ids of items from other mods that you type in Recipes &amp; Loot are remembered in a small file in the app's own folder on your computer. Admin names you add to your test server are turned into IDs on your computer; the app doesn't look them up online.</li>
+          <li><b>Reference data for your Minecraft version:</b> while you're signed in, the app downloads reference data for the mod loader and Minecraft version you work with from our server, once, and keeps it encrypted in its own folder on your computer. At most once a day it asks whether the data has changed. Our server sees that your account asks and for which version, nothing about your project.</li>
+          <li><b>Streamer mode</b> hides your email address, name, folder paths, plan and Coins on your own screen. It doesn't change what is sent or stored.</li>
           <li><b>Free pictures for textures (Find picture):</b> when you press Find picture in the Texture Studio, the app downloads Poly Haven's public list of free (CC0) textures from api.polyhaven.com and searches it on your computer, so your search words aren't sent. It then downloads only the preview pictures and the picture you or the AI choose (from cdn.polyhaven.com and dl.polyhaven.org), and keeps them in its own folder. No account details or project data are sent, only standard requests for those files, which include your IP address as with any download. With "AI auto-select images" on, the texture's name and description and the names and tags of the pictures found are sent to the AI service to choose one, as described in <a href="#ai">2.1</a>.</li>
           <li><b>Minecraft items in Recipes &amp; Loot:</b> to list every item, block and tag of your project's Minecraft version with its picture, the app reads that version's game file (client .jar) from the Minecraft launcher folder on your computer, read-only. If that version isn't installed, the app downloads the official game file for it once from Minecraft's servers (piston-meta.mojang.com and piston-data.mojang.com, the same servers the Minecraft launcher uses), checks it against Mojang's published fingerprint and keeps it, with the item pictures it draws, in its own folder. No account details or project data are sent - only a standard request for that file, which includes your IP address as with any download.</li>
           <li><b>Minecraft sound previews:</b> when a Minecraft sound you want to listen to isn't on your computer, the app downloads that one sound file from Minecraft's official asset servers (piston-meta.mojang.com and resources.download.minecraft.net, the same servers the Minecraft launcher uses) and keeps it in its own folder. No account details or project data are sent - only a standard request for that file, which includes your IP address as with any download.</li>
@@ -131,7 +147,7 @@
         <h2 id="use">4. How we use your data</h2>
         <ul>
           <li>to create and secure your account, sign you in, and send codes and security notices;</li>
-          <li>to provide the AI features and apply your daily or monthly allowance, your top-up Coins and fair use;</li>
+          <li>to provide the AI features, including the follow-up steps you leave switched on, and to apply your plan's allowance, your top-up Coins and fair use;</li>
           <li>to keep the AI service stable at busy times: requests wait in line, are retried automatically, and plans with priority access are served first;</li>
           <li>to manage subscriptions and Coin top-ups together with our payment provider, and to credit purchased Coins to your account;</li>
           <li>to answer support requests and tell you about important changes to the Service;</li>
@@ -173,7 +189,7 @@
           <li><b>Sponsor banners.</b> Both pages show banners that sponsors buy directly from us, labelled "Sponsored", and notices about MyCraftingAI. They are served from our own server, use no cookies, and are counted without storing who saw them: we keep only a short-lived scrambled code of your connection to avoid counting the same view twice. To tell sponsors roughly how many different people see these pages, we also keep anonymous counters built from that scrambled code; they give a total but can't be turned back into a list of visitors or connections. For sponsors we keep the email, banner and link they give us, and payment records from Dodo Payments.</li>
           <li><b>No profiling.</b> Banners aren't chosen based on who you are or what you did elsewhere: every visitor gets a fair random mix of the sponsors running at the time. Nothing on these pages follows you to other sites.</li>
           <li><b>Clicks.</b> A click on a banner goes through our server, which counts it and sends you on to the sponsor's site. From then on the sponsor's own privacy policy applies.</li>
-          <li><b>What advertisers don't get.</b> We never pass your name, email address, account details, prompts or projects to sponsors. They see only totals: impressions, clicks and IP copies. The unlock page works with a random single-use ticket, not your identity.</li>
+          <li><b>What advertisers don't get.</b> We never pass your name, email address, account details, prompts or projects to sponsors. They see only totals: how often their banner was seen, by roughly how many different people, how often it was clicked, and how often the Minecraft server address on it was copied. The unlock page works with a random single-use ticket, not your identity.</li>
         </ul>
 
         <h2 id="transfers">7. International transfers</h2>
@@ -250,8 +266,8 @@
   </main>
   <footer data-site-footer></footer>
   <script src="assets/js/config.js?v=20261217b"></script>
-  <script src="assets/js/plans.js?v=20261211"></script>
-  <script src="assets/js/api.js?v=20261217f"></script>
-  <script src="assets/js/ui.js?v=20261217b"></script>
+  <script src="assets/js/plans.js?v=20261228a"></script>
+  <script src="assets/js/api.js?v=20261228a"></script>
+  <script src="assets/js/ui.js?v=20261228a"></script>
 </body>
 </html>

@@ -4,10 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MyCraftingAI - Describe a Minecraft mod, play it tonight</title>
-  <meta name="description" content="MyCraftingAI is a Windows app that writes the Java, paints the pixel-art textures, builds GeckoLib 3D models, converts mods between versions and launches Minecraft with your mod loaded. NeoForge, Forge and Fabric.">
+  <meta name="description" content="MyCraftingAI is a Windows app that writes the Java, paints the textures, builds 3D models and then plays your mod in Minecraft to check that it works. For NeoForge, Forge and Fabric.">
   <meta property="og:title" content="MyCraftingAI - Describe a Minecraft mod, play it tonight">
-  <meta property="og:description" content="Write the idea in plain English. MyCraftingAI writes the code, paints the textures and boots the game with your mod.">
-  <meta property="og:image" content="https://mycraftingai.com/assets/img/texture-studio.png">
+  <meta property="og:description" content="Write the idea in plain English. MyCraftingAI writes the code, paints the textures, then plays your mod in the game to check that it works.">
+  <meta property="og:image" content="https://mycraftingai.com/assets/img/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A ruby golem in a workshop, made with MyCraftingAI. Describe the mod. Play it tonight.">
   <meta property="og:url" content="https://mycraftingai.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MyCraftingAI">
@@ -18,10 +21,10 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "MyCraftingAI",
-    "description": "Windows desktop app and AI assistant for Minecraft modders: writes Java for Forge, NeoForge and Fabric, paints textures, builds GeckoLib 3D models, converts mods between loaders and versions and runs the mod with Gradle.",
+    "description": "Windows desktop app and AI assistant for Minecraft modders: writes Java for NeoForge, Forge and Fabric, paints textures, builds GeckoLib 3D models, converts mods between loaders and versions, and tests the mod by playing it in Minecraft.",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Windows 10, Windows 11 (64-bit)",
-    "softwareVersion": "1.1.1",
+    "softwareVersion": "1.1.26",
     "url": "https://mycraftingai.com/",
     "downloadUrl": "https://mycraftingai.com/download.html",
     "screenshot": "https://mycraftingai.com/assets/img/assistant.png",
@@ -34,9 +37,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=20261217c">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261228a">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="tick" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M7 1h1v1H7zM6 2h2v1H6zM0 3h1v1H0zM5 3h2v1H5zM0 4h2v1H0zM4 4h2v1H4zM1 5h4v1H1zM2 6h2v1H2z"/></symbol>
+  </svg>
   <header data-site-header></header>
 
   <main>
@@ -44,9 +50,8 @@
     <section class="hero">
       <div class="wrap">
         <div>
-          <span class="eyebrow">Minecraft mod builder for Windows</span>
-          <h1 style="margin-top:20px">Describe the mod.<br><span class="accent">Play it tonight.</span></h1>
-          <p class="lede">Type what you want in plain English. MyCraftingAI writes the Java, paints the textures and starts Minecraft with your mod already loaded.</p>
+          <h1>Describe the mod.<br><span class="accent">Play it tonight.</span></h1>
+          <p class="lede">Type what you want in plain English. MyCraftingAI writes the Java, paints the textures, then starts Minecraft and plays your mod to check that it works.</p>
           <div class="hero-cta">
             <a class="btn btn-primary btn-lg" href="download.html">Download for Windows</a>
             <a class="btn btn-lg" href="signup.html">Start free <span class="kbd">100 Coins</span></a>
@@ -56,14 +61,14 @@
             <span class="chip">Forge</span>
             <span class="chip">Fabric</span>
             <span class="chip">Datapacks</span>
-            <a class="chip" href="about.html#versions" title="See every supported version">1.7.10 &ndash; 26.x, verified per version</a>
+            <a class="chip" href="#versions" title="See every version you can pick">1.12.2 &ndash; 26.3</a>
           </div>
         </div>
 
         <!-- The workbench is a real little pixel editor: paint on it. -->
-        <div class="bench reveal" aria-label="Pixel workbench you can paint on">
+        <div class="bench" aria-label="Pixel workbench you can paint on">
           <div class="bench-bar">
-            <span class="bench-title"><b>mycraftingai.png</b> &middot; 16 x 16</span>
+            <span class="bench-title"><b>mycraftingai.png</b><span>&middot; 16 x 16</span></span>
             <div class="bench-tools" role="toolbar" aria-label="Tools">
               <button class="tool" type="button" data-tool="pencil" aria-pressed="true" title="Pencil (P)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4.5 19.5l.9-4.1L15.8 5 19 8.2 8.6 18.6z"/><path d="M13.6 7.2l3.2 3.2"/></svg>
@@ -94,7 +99,7 @@
                 <div class="preview-sizes" style="margin-top:8px">
                   <canvas id="preview-1x" width="16" height="16" style="width:16px;height:16px"></canvas>
                   <canvas id="preview-2x" width="16" height="16" style="width:32px;height:32px"></canvas>
-                  <canvas id="preview-4x" width="16" height="16" style="width:64px;height:64px"></canvas>
+                  <canvas id="preview-4x" width="16" height="16" style="width:48px;height:48px"></canvas>
                 </div>
               </div>
             </div>
@@ -106,156 +111,291 @@
       </div>
     </section>
 
-    <!-- ============================================================ TOUR -->
-    <section class="section" id="tour">
+    <!-- ======================================================= GAME TEST -->
+    <section class="section section-alt" id="game-test">
       <div class="wrap">
-        <div class="section-head reveal">
-          <span class="eyebrow">Inside the app</span>
-          <h2>Nine workspaces, one project.</h2>
-          <p>Screens straight from the desktop app. Everything works on files in your own project folder, so you can open them in any editor too.</p>
+        <div class="section-head split">
+          <h2>It plays your mod to see if it works.</h2>
+          <p>When a change compiles, MyCraftingAI starts Minecraft with a test world of its own, does what a player would do and looks at the result. If something is wrong, the assistant repairs it and plays again.</p>
         </div>
-        <div class="tour reveal">
-          <div class="tour-tabs" role="tablist" aria-label="App workspaces">
-            <button class="tour-tab" role="tab" aria-selected="true" data-shot="assets/img/shots/classic/assistant.webp?v=20261217" data-alt="Mod Assistant with a finished request, the changed files and two Auto-Healer repair cards">
-              <h3>Mod Assistant <span class="k">Ctrl 1</span></h3>
-              <p>Chat with the assistant. Every answer ends with the files it changed and what it cost in Coins, so you can review, undo, or build right away. Repairs are labelled: green for the free Auto-Healer, amber when the AI is fixing.</p>
-            </button>
-            <button class="tour-tab" role="tab" aria-selected="false" data-shot="assets/img/shots/classic/files.webp?v=20261217" data-alt="Files and Code view with the project tree and Java editor">
-              <h3>Files &amp; Code <span class="k">Ctrl 2</span></h3>
-              <p>A real editor with tabs, syntax colours, a breadcrumb and change markers next to every edited line. The console, Gradle output and the assistant's steps sit right below, with a prompt line to ask for a change without leaving the code.</p>
-            </button>
-            <button class="tour-tab" role="tab" aria-selected="false" data-shot="assets/img/shots/classic/3d-studio.webp?v=20261217" data-alt="3D Studio showing a GeckoLib fire dragon playing its fly animation, with the list of its five animations">
-              <h3>3D Studio <span class="lock" title="Included in the Studio plan.">Studio</span> <span class="k">Ctrl 3</span></h3>
-              <p>Describe a mob and how it moves. The AI builds a GeckoLib model with bones and animations, and you watch them play - as a 3D model, its UV map or a wireframe, with a timeline to scrub through. Add, redo or delete each animation - "run, walk and attack" makes three.</p>
-            </button>
-            <button class="tour-tab" role="tab" aria-selected="false" data-shot="assets/img/shots/classic/3d-weapons.webp?v=20261217" data-alt="3D Studio showing a ruby longsword held by a player mannequin">
-              <h3>3D weapons &amp; armor <span class="lock" title="Included in the Studio plan.">Studio</span> <span class="k">Ctrl 3</span></h3>
-              <p>Swords, tools, guns and armor sets in 3D. Every position - in the hand, first person, the inventory and on the ground - is set for you and shown on a player before you use it.</p>
-            </button>
-            <button class="tour-tab" role="tab" aria-selected="false" data-shot="assets/img/shots/classic/texture-studio.webp?v=20261217" data-alt="Texture Studio with a ruby sword on the pixel canvas">
-              <h3>Texture Studio <span class="lock" title="Included in Builder and up. On Free, unlock 5 minutes with a short sponsored unlock.">Builder+</span> <span class="k">Ctrl 4</span></h3>
-              <p>Paint sprites by hand or let the pixel-art AI paint them - up to five at once, from Fast to Ultra Detail, with GUI slots placed exactly where your code puts them. Turn the item in 3D to check it from every side.</p>
-            </button>
-            <button class="tour-tab" role="tab" aria-selected="false" data-shot="assets/img/shots/classic/sounds.webp?v=20261217" data-alt="Sounds page with a golem's sounds, the sound shape sliders and the Minecraft sound library">
-              <h3>Sounds <span class="lock" title="Included in Builder and up.">Builder+</span> <span class="k">Ctrl 5</span></h3>
-              <p>Every sound your mobs and items need, filled in with fitting Minecraft sounds - each one marked as connected or not in the code yet. Listen to all 1,968 of them, shape the tone, loudness and range, or import your own.</p>
-            </button>
-            <button class="tour-tab" role="tab" aria-selected="false" data-shot="assets/img/shots/classic/recipes.webp?v=20261217" data-alt="Recipes and Loot page with a ruby sword crafting recipe">
-              <h3>Recipes &amp; Loot <span class="lock" title="Included in Builder and up.">Builder+</span> <span class="k">Ctrl 6</span></h3>
-              <p>A visual crafting table and loot-table builder with your mod's items and every Minecraft item. Written in your Minecraft version's exact format - no code needed.</p>
-            </button>
-            <button class="tour-tab" role="tab" aria-selected="false" data-shot="assets/img/shots/classic/particles.webp?v=20261217" data-alt="Particles page with a glowing sword-swing trail in the live preview">
-              <h3>Particles <span class="lock" title="Included in Pro and up.">Pro+</span> <span class="k">Ctrl 7</span></h3>
-              <p>Design sparks, swing trails, shockwaves, spirals, auras and explosions with a live preview, then attach them to an item, a mob or a projectile.</p>
-            </button>
-            <button class="tour-tab" role="tab" aria-selected="false" data-shot="assets/img/shots/classic/build-run.webp?v=20261217" data-alt="Build and Run page with the compile pipeline and game log">
-              <h3>Build &amp; Run <span class="k">Ctrl 8</span></h3>
-              <p>Compile with Gradle and launch the dev client in one click. If the build fails, the Auto-Healer fixes common errors first - without spending Coins - and the rest goes straight back to the assistant. Run a test server with its addresses, admins and offline players. <b>Export</b> saves the ready-to-play .jar or the project files as a ZIP.</p>
-            </button>
-            <button class="tour-tab" role="tab" aria-selected="false" data-shot="assets/img/shots/classic/version-converter.webp?v=20261217" data-alt="Version Converter converting a NeoForge 1.21.1 mod to Fabric, Forge and NeoForge versions with a Coin estimate">
-              <h3>Version Converter <span class="lock" title="Included in Pro and up.">Pro+</span> <span class="k">Ctrl 9</span></h3>
-              <p>Point it at any Forge, NeoForge, Fabric or Quilt mod: it detects the loader and version, ports it to as many loaders and Minecraft versions as you pick - from 1.7.10 to 26.x, each with verified guides - and hands you a ready-to-build ZIP for each, with the Coin cost shown first. Then pick each version next to Run Mod to build and test it, one by one.</p>
-            </button>
-          </div>
-          <figure class="shot" style="margin:0">
-            <div class="shot-bar"><i></i><i></i><i></i></div>
-            <img id="tour-img" src="assets/img/shots/classic/assistant.webp?v=20261217" width="1920" height="1080" alt="Mod Assistant with a finished request, the changed files and two Auto-Healer repair cards" loading="lazy">
+        <div class="play" id="play">
+          <figure class="play-stage">
+            <div class="play-screen">
+              <img src="assets/game/golem.webp" width="1040" height="584" alt="In the test game, a ruby golem smashes a husk with both fists">
+              <video muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <button class="play-toggle paused" type="button" aria-label="Play the film">
+                <svg class="is-play" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>
+                <svg class="is-pause" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>
+              </button>
+            </div>
+            <figcaption>Recorded by the app in its test game, with our demo mod.</figcaption>
           </figure>
+          <div class="play-side">
+            <p class="play-ask">Add a ruby golem that smashes monsters, and a crusher that makes two rubies from one ore.</p>
+            <p class="play-state"><span>What it checks in the game</span><b class="all" id="play-count">4 of 4 work</b></p>
+            <ul class="play-points">
+              <li><button class="play-point done" type="button" aria-current="true" data-film="golem" data-from="0" data-to="5.9" data-at="4.5">
+                <span class="slot"><svg aria-hidden="true"><use href="#tick"/></svg></span>
+                <span><b>The golem smashes a husk</b><small>The husk was gone after 4.5 seconds.</small></span>
+                <span class="play-time" aria-hidden="true"><i></i></span>
+              </button></li>
+              <li><button class="play-point done" type="button" data-film="crusher" data-from="0" data-to="6.7" data-at="1.3">
+                <span class="slot"><svg aria-hidden="true"><use href="#tick"/></svg></span>
+                <span><b>The crusher lights up while it works</b><small>Its front was on after 0.3 seconds.</small></span>
+                <span class="play-time" aria-hidden="true"><i></i></span>
+              </button></li>
+              <li><button class="play-point done" type="button" data-film="screen" data-from="0" data-to="5.0" data-at="1.1">
+                <span class="slot"><svg aria-hidden="true"><use href="#tick"/></svg></span>
+                <span><b>One ore becomes two rubies</b><small>Both were in the output slot after 3.5 seconds.</small></span>
+                <span class="play-time" aria-hidden="true"><i></i></span>
+              </button></li>
+              <li><button class="play-point done" type="button" data-film="screen" data-from="5.0" data-to="10.9" data-at="5.4">
+                <span class="slot"><svg aria-hidden="true"><use href="#tick"/></svg></span>
+                <span><b>The Upgrades drawer opens</b><small>Seen in the picture the test took.</small></span>
+                <span class="play-time" aria-hidden="true"><i></i></span>
+              </button></li>
+            </ul>
+          </div>
+        </div>
+        <div class="play-facts">
+          <p><b>Your worlds stay closed.</b> The test world is made for the test and lives in your project's build folder.</p>
+          <p><b>NeoForge, Forge and Fabric.</b> For mods on Minecraft 1.20 and newer, on every plan with Build &amp; Run.</p>
+          <p><b>Your choice.</b> Looking at the pictures uses Coins. One switch in Settings turns the game test off.</p>
         </div>
       </div>
     </section>
 
-    <!-- ===================================================== HOW IT WORKS -->
-    <section class="section section-alt">
+    <!-- ============================================================ TOUR -->
+    <section class="section" id="tour">
       <div class="wrap">
-        <div class="section-head reveal">
-          <span class="eyebrow">Getting started</span>
+        <div class="section-head">
+          <h2>Nine workspaces, one project.</h2>
+          <p>Everything works on files in your own project folder, so you can open them in any other editor too.</p>
+        </div>
+        <div class="tour">
+          <div class="tour-tabs" role="tablist" aria-label="Pages of the app">
+            <button class="tour-tab" type="button" role="tab" id="tab-assistant" aria-controls="tour-panel" aria-selected="true" data-shot="assets/img/shots/classic/assistant.webp?v=20261226" data-alt="Mod Assistant with a finished request, the three changed files and a film of the golem from the test game">Assistant</button>
+            <button class="tour-tab" type="button" role="tab" id="tab-files" aria-controls="tour-panel" aria-selected="false" tabindex="-1" data-shot="assets/img/shots/classic/files.webp?v=20261226" data-alt="Files and Code view with the project tree and the Java editor">Files &amp; Code</button>
+            <button class="tour-tab" type="button" role="tab" id="tab-texture-studio" aria-controls="tour-panel" aria-selected="false" tabindex="-1" data-shot="assets/img/shots/classic/texture-studio.webp?v=20261226" data-alt="Texture Studio with the ruby crusher as a 3D block that can be painted from every side">Texture Studio</button>
+            <button class="tour-tab" type="button" role="tab" id="tab-try-gui" aria-controls="tour-panel" aria-selected="false" tabindex="-1" data-shot="assets/img/shots/classic/try-gui.webp?v=20261226" data-alt="Try GUI showing the ruby crusher's screen with items in its slots and the Upgrades drawer open">Try GUI</button>
+            <button class="tour-tab" type="button" role="tab" id="tab-3d-studio" aria-controls="tour-panel" aria-selected="false" tabindex="-1" data-shot="assets/img/shots/classic/3d-studio.webp?v=20261226" data-alt="3D Studio showing the ruby golem in the middle of its smash animation">3D Studio</button>
+            <button class="tour-tab" type="button" role="tab" id="tab-3d-weapons" aria-controls="tour-panel" aria-selected="false" tabindex="-1" data-shot="assets/img/shots/classic/3d-weapons.webp?v=20261226" data-alt="3D Studio showing a ruby sword held by a player">3D weapons</button>
+            <button class="tour-tab" type="button" role="tab" id="tab-sounds" aria-controls="tour-panel" aria-selected="false" tabindex="-1" data-shot="assets/img/shots/classic/sounds.webp?v=20261226" data-alt="Sounds page with a golem's sounds, the sound sliders and the Minecraft sound library">Sounds</button>
+            <button class="tour-tab" type="button" role="tab" id="tab-recipes" aria-controls="tour-panel" aria-selected="false" tabindex="-1" data-shot="assets/img/shots/classic/recipes.webp?v=20261226" data-alt="Recipes and Loot page with the ruby sword's crafting recipe">Recipes &amp; Loot</button>
+            <button class="tour-tab" type="button" role="tab" id="tab-particles" aria-controls="tour-panel" aria-selected="false" tabindex="-1" data-shot="assets/img/shots/classic/particles.webp?v=20261226" data-alt="Particles page with a red ruby vortex in the live preview">Particles</button>
+            <button class="tour-tab" type="button" role="tab" id="tab-build-run" aria-controls="tour-panel" aria-selected="false" tabindex="-1" data-shot="assets/img/shots/classic/build-run.webp?v=20261226" data-alt="Build and Run page with the four build steps and the game log">Build &amp; Run</button>
+            <button class="tour-tab" type="button" role="tab" id="tab-version-converter" aria-controls="tour-panel" aria-selected="false" tabindex="-1" data-shot="assets/img/shots/classic/version-converter.webp?v=20261226" data-alt="Version Converter turning a Forge 1.16.5 mod into NeoForge, Fabric and Forge versions, with the estimated Coins">Converter</button>
+          </div>
+          <div id="tour-panel" role="tabpanel" aria-labelledby="tab-assistant">
+            <figure class="shot">
+              <button class="shot-zoom" type="button" aria-label="Show this picture larger">
+                <img id="tour-img" src="assets/img/shots/classic/assistant.webp?v=20261226" width="1600" height="900" alt="Mod Assistant with a finished request, the three changed files and a film of the golem from the test game" loading="lazy" decoding="async">
+              </button>
+            </figure>
+            <div class="tour-notes">
+            <div class="tour-note" data-note="assistant">
+              <div><h3>Mod Assistant</h3><div class="where"><span class="plan-tag free">Every plan</span><span>Ctrl+1</span></div></div>
+              <p>Ask for a change in plain English. The answer lists every file it changed and what it cost, then shows the films from the test game. One click takes a change back.</p>
+            </div>
+            <div class="tour-note" data-note="files" hidden>
+              <div><h3>Files &amp; Code</h3><div class="where"><span class="plan-tag free">Every plan</span><span>Ctrl+2</span></div></div>
+              <p>A real editor with tabs, syntax colours and a mark next to every changed line. The console, the Gradle output and the assistant's steps sit right below it.</p>
+            </div>
+            <div class="tour-note" data-note="texture-studio" hidden>
+              <div><h3>Texture Studio</h3><div class="where"><span class="plan-tag">Builder and up</span><span>or a short unlock on Free</span><span>Ctrl+4</span></div></div>
+              <p>Paint pixel art by hand or let the AI paint it, up to five pictures at once and from Fast to Ultra detail. A machine's front, sides and switched-on pictures sit on one block that you turn in 3D.</p>
+            </div>
+            <div class="tour-note" data-note="try-gui" hidden>
+              <div><h3>Try GUI</h3><div class="where"><span class="plan-tag">Builder and up</span><span>opens from the Texture Studio</span></div></div>
+              <p>Open a machine's screen without starting the game. Move, resize and rotate parts with the mouse, change words and colours, and the Java code changes with them.</p>
+            </div>
+            <div class="tour-note" data-note="3d-studio" hidden>
+              <div><h3>3D Studio</h3><div class="where"><span class="plan-tag">Studio</span><span>Ctrl+3</span></div></div>
+              <p>Describe a mob and how it moves. The AI builds a GeckoLib model with bones and animations, and a timeline plays each one. Add, redo or delete them one by one.</p>
+            </div>
+            <div class="tour-note" data-note="3d-weapons" hidden>
+              <div><h3>3D weapons &amp; armor</h3><div class="where"><span class="plan-tag">Studio</span><span>Ctrl+3</span></div></div>
+              <p>Swords, tools, guns and armor sets in 3D. Every position, in each hand, in first person, in the inventory and on the ground, is set for you and shown on a player first.</p>
+            </div>
+            <div class="tour-note" data-note="sounds" hidden>
+              <div><h3>Sounds</h3><div class="where"><span class="plan-tag">Builder and up</span><span>Ctrl+5</span></div></div>
+              <p>Mobs and items get fitting Minecraft sounds, each marked as connected to the code or not. Listen to all 1,968 of them, shape tone, loudness and range, or import your own.</p>
+            </div>
+            <div class="tour-note" data-note="recipes" hidden>
+              <div><h3>Recipes &amp; Loot</h3><div class="where"><span class="plan-tag">Builder and up</span><span>Ctrl+6</span></div></div>
+              <p>A crafting table and loot tables that you fill with the mouse, using your mod's items and every Minecraft item. Saved in the exact format of your Minecraft version.</p>
+            </div>
+            <div class="tour-note" data-note="particles" hidden>
+              <div><h3>Particles</h3><div class="where"><span class="plan-tag">Pro and up</span><span>Ctrl+7</span></div></div>
+              <p>Design sparks, swing trails, shockwaves, spirals and auras with a live preview, then attach them to an item, a mob or a projectile.</p>
+            </div>
+            <div class="tour-note" data-note="build-run" hidden>
+              <div><h3>Build &amp; Run</h3><div class="where"><span class="plan-tag">Builder and up</span><span>or a short unlock on Free</span><span>Ctrl+8</span></div></div>
+              <p>Compile and start the game with one click. When a build fails, the free Auto-Healer fixes common errors first and the assistant gets the rest. Run a test server for friends, or export the finished .jar.</p>
+            </div>
+            <div class="tour-note" data-note="version-converter" hidden>
+              <div><h3>Version Converter</h3><div class="where"><span class="plan-tag">Pro and up</span><span>Ctrl+9</span></div></div>
+              <p>Point it at a Forge, NeoForge, Fabric or Quilt mod and pick the versions you want. You see the Coin cost first, then get a project that is ready to build for each version.</p>
+            </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= TRY GUI -->
+    <section class="section section-alt" id="try-gui">
+      <div class="wrap peek-row">
+        <div>
+          <div class="section-head">
+            <h2>See the screen before you start the game.</h2>
+            <p>Try GUI draws your machine's screen the way Minecraft does, at any monitor size and GUI scale. Drag the line to compare it with the real game.</p>
+          </div>
+          <ul class="points">
+            <li><b>Use it</b>Put items in the slots, open tabs and drawers, press switches and hover for tooltips.</li>
+            <li><b>Change it</b>Drag a slot, a tab or a title to a new place. The numbers in your Java code follow.</li>
+            <li><b>Take it back</b>Undo still works tomorrow, after you closed the app.</li>
+          </ul>
+        </div>
+        <figure class="peek" id="peek">
+          <img src="assets/game/in-game.webp" width="1464" height="1176" alt="The ruby crusher's screen in Minecraft" loading="lazy" decoding="async">
+          <img class="peek-app" src="assets/game/try-gui.webp" width="1464" height="1176" alt="The same screen in Try GUI, with every slot, bar and item in the same place" loading="lazy" decoding="async">
+          <span class="peek-name app" aria-hidden="true">Try GUI</span>
+          <span class="peek-name game" aria-hidden="true">Minecraft</span>
+          <span class="peek-line" aria-hidden="true"><i><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7.5 5L2.5 10l5 5M12.5 5l5 5-5 5"/></svg></i></span>
+          <input type="range" min="0" max="100" step="0.1" value="50" aria-label="Compare Try GUI on the left with Minecraft on the right">
+        </figure>
+      </div>
+    </section>
+
+    <!-- ===================================================== HOW IT WORKS -->
+    <section class="section" id="how">
+      <div class="wrap">
+        <div class="section-head">
           <h2>From an empty folder to a running mod.</h2>
         </div>
-        <div class="steps-grid">
-          <div class="step-card reveal">
+        <ol class="flow">
+          <li>
             <h3>Create a project</h3>
-            <p>Pick NeoForge, Forge or Fabric and a Minecraft version - every version in the list has its own verified guides. The official template is downloaded and renamed to your mod, so your package is <code>com.my_first_mod</code>, not <code>com.example</code>.</p>
-          </div>
-          <div class="step-card reveal">
+            <p>Pick NeoForge, Forge or Fabric and a Minecraft version. The official template is downloaded and renamed for you, so your package is <code>com.my_first_mod</code> and not <code>com.example</code>.</p>
+          </li>
+          <li>
             <h3>Say what you want</h3>
-            <p>"A ruby ore between Y -16 and 32 that drops 1-2 rubies." The assistant reads your existing code first, then writes only what's needed.</p>
+            <p>"A ruby ore between Y -16 and 32 that drops one or two rubies." The assistant reads your code first, writes what is missing and works through every point you asked for.</p>
+          </li>
+          <li>
+            <h3>Play it</h3>
+            <p>Press <code>Run Mod</code>. The app compiles your mod, repairs common errors for free and opens Minecraft with your mod loaded.</p>
+          </li>
+        </ol>
+
+        <div class="versions" id="versions">
+          <div class="versions-head">
+            <div>
+              <h3>Every version you can pick</h3>
+              <p>The assistant works from guides made for each exact version, so a Forge mod for 1.12.2 and a NeoForge mod for 26.3 both get the right names. Datapacks work too.</p>
+            </div>
+            <a href="about.html#versions">More about versions</a>
           </div>
-          <div class="step-card reveal">
-            <h3>Run it</h3>
-            <p>Press <code>Run Mod</code>. It checks and compiles your mod, repairs common errors without spending Coins, has the assistant fix the rest as many times as you allow, and opens Minecraft with your mod loaded.</p>
-          </div>
+          <div id="version-table"></div>
+          <dl class="vx-short" id="version-short">
+            <div><dt>NeoForge</dt><dd>1.21 &ndash; 26.3</dd></div>
+            <div><dt>Forge</dt><dd>1.12.2 &ndash; 26.3</dd></div>
+            <div><dt>Fabric</dt><dd>1.14.4 &ndash; 26.3</dd></div>
+          </dl>
         </div>
-        <div class="facts reveal">
-          <div class="fact"><b>1.7.10 &ndash; 26.x</b><span>NeoForge, Forge, Fabric and datapacks - each version with verified guides</span></div>
-          <div class="fact"><b>16-64 px</b><span>Textures painted at the size the game expects</span></div>
-          <div class="fact"><b>1 to &infin;</b><span>auto-fix rounds when a build fails - you set the limit</span></div>
-          <div class="fact"><b>Your files</b><span>Everything stays in your own project folder</span></div>
+      </div>
+    </section>
+
+    <!-- ======================================================= WHAT'S NEW -->
+    <section class="section section-alt" id="whats-new">
+      <div class="wrap news">
+        <div class="news-side">
+          <h2>New in 1.1.26</h2>
+          <p>The game test and Try GUI are the two big ones. These come with them.</p>
+          <a class="btn" href="download.html">Get the new version</a>
         </div>
+        <ul class="news-list">
+          <li><b>Every point gets checked</b>Ask for five things and the assistant works through all five. If one is still open, the answer says so.</li>
+          <li><b>Stops when the same crash keeps coming back</b>It gets the real cause of a crash and no longer repairs the same one again and again.</li>
+          <li><b>Painted machines keep working</b>A block with its own front, sides or switched-on picture still turns and lights up after the AI paints it.</li>
+          <li><b>All pages of a screen at once</b>Paint the panel, its tabs and its drawers side by side on one canvas.</li>
+          <li><b>Cleans up after itself</b>When a feature goes, its old textures, models and code go too, with a backup and Undo.</li>
+          <li><b>3D items stay 3D</b>They are no longer replaced by a flat picture, and each hand keeps its own position.</li>
+          <li><b>Streamer mode</b>Hides your email, name, folder paths, plan and Coins while you record.</li>
+          <li><b>Faster and calmer</b>Shorter pauses after answers, no more twitching screens, and a line at the bottom that shows what is running.</li>
+        </ul>
       </div>
     </section>
 
     <!-- ===================================================== CALCULATOR -->
     <section class="section" id="calculator">
       <div class="wrap">
-        <div class="section-head reveal">
-          <span class="eyebrow">Coins</span>
-          <h2>How many Coins do you actually need?</h2>
-          <p>Every request costs Coins for what the AI really uses: cached project context is cheap, long answers cost more. Paid plans come with a monthly Coin allowance that renews on your billing date. Move the sliders to see which one fits the way you work.</p>
+        <div class="section-head">
+          <h2>How many Coins do you need?</h2>
+          <p>Coins pay for the AI. Every request costs what it really used, so a quick fix is cheap and a whole new system is not. Set what you want to make in a month.</p>
         </div>
-        <div class="calc reveal">
-          <div>
+        <div class="calc">
+          <div class="calc-rows">
             <div class="calc-row">
-              <label for="c-requests">Assistant requests per modding day</label>
-              <span class="hint">New items, blocks, recipes, bug fixes...</span>
-              <div class="range-line"><input id="c-requests" type="range" min="0" max="120" value="12"><output for="c-requests">12</output></div>
+              <label for="c-small">Small requests</label>
+              <output for="c-small">8</output>
+              <span class="hint">A fix, an item, a recipe</span>
+              <span class="each">about 70 Coins each</span>
+              <input id="c-small" type="range" min="0" max="40" value="8">
             </div>
             <div class="calc-row">
-              <label for="c-textures">AI textures per modding day</label>
-              <span class="hint">Sprites painted by the pixel-art AI.</span>
-              <div class="range-line"><input id="c-textures" type="range" min="0" max="80" value="6"><output for="c-textures">6</output></div>
+              <label for="c-medium">Medium requests</label>
+              <output for="c-medium">2</output>
+              <span class="hint">A mob, or a machine with its own screen</span>
+              <span class="each">about 300 Coins each</span>
+              <input id="c-medium" type="range" min="0" max="20" value="2">
             </div>
             <div class="calc-row">
-              <label for="c-days">Modding days per month</label>
-              <span class="hint">How often you sit down to build.</span>
-              <div class="range-line"><input id="c-days" type="range" min="1" max="30" value="10"><output for="c-days">10</output></div>
+              <label for="c-big">Big requests</label>
+              <output for="c-big">0</output>
+              <span class="hint">A whole system in one go</span>
+              <span class="each">about 800 Coins each</span>
+              <input id="c-big" type="range" min="0" max="10" value="0">
             </div>
             <div class="calc-row">
-              <label for="c-size">Project size</label>
-              <span class="hint">Bigger projects send more context with each request.</span>
-              <div class="range-line"><input id="c-size" type="range" min="1" max="3" value="2"><output for="c-size">Medium</output></div>
+              <label for="c-textures">AI textures</label>
+              <output for="c-textures">8</output>
+              <span class="hint">Painted by the pixel-art AI</span>
+              <span class="each">about 75 Coins each</span>
+              <input id="c-textures" type="range" min="0" max="60" value="8">
             </div>
           </div>
           <div class="calc-result" aria-live="polite">
-            <span class="dim mono" style="font-size:13px">ESTIMATED USE</span>
-            <div class="big" id="c-total">0</div>
-            <div class="unit">Coins per month</div>
+            <span class="what">You would use about</span>
+            <div class="big" id="c-total">1,760</div>
+            <div class="unit">Coins a month</div>
             <div class="meter"><i id="c-meter"></i></div>
-            <div class="dim" style="font-size:14px" id="c-meter-label"></div>
+            <p class="share" id="c-meter-label"></p>
             <div class="rec">
-              <div><span class="dim" style="font-size:13px">Fits best</span><br><b id="c-plan">Builder</b></div>
-              <a class="btn btn-primary" id="c-cta" href="#pricing">See plan</a>
+              <span>Fits best</span>
+              <b id="c-plan">Builder</b>
+              <a class="btn btn-primary btn-block" id="c-cta" href="#pricing">See plan</a>
             </div>
           </div>
         </div>
-        <p class="price-note">Estimates from typical requests in our own test projects, at off-peak rates (requests on weekdays 01:00-04:00 and 06:00-10:00 UTC cost twice as much). Your numbers depend on how big your mod gets.</p>
+        <p class="price-note">Estimates from requests in our own test projects. High thinking, hard bugs and game tests with repairs can cost more. On weekdays from 01:00 to 04:00 and from 06:00 to 10:00 UTC, every request costs twice as much. The app shows an estimate before you send and the exact cost under every answer.</p>
       </div>
     </section>
 
     <!-- ========================================================= PRICING -->
     <section class="section section-alt" id="pricing">
       <div class="wrap">
-        <div class="section-head center reveal">
-          <span class="eyebrow">Pricing</span>
+        <div class="section-head center">
           <h2>Start free. Upgrade when you outgrow it.</h2>
           <p>Pay monthly or yearly. Cancel any time. Your projects and files are yours on every plan.</p>
         </div>
-        <div class="billing-toggle reveal" id="billing-toggle" role="radiogroup" aria-label="Billing period">
+        <div class="billing-toggle" id="billing-toggle" role="radiogroup" aria-label="Billing period">
           <button type="button" role="radio" aria-checked="true" data-billing="month">Monthly</button>
           <button type="button" role="radio" aria-checked="false" data-billing="year">Yearly <span class="save" id="billing-save">Save 10%</span></button>
         </div>
         <div class="pricing" id="pricing-cards"></div>
-        <div class="billing-facts reveal" id="billing-facts">
+        <div class="billing-facts" id="billing-facts">
           <div data-for="month"><b>Billed monthly</b><span>Your plan renews every month on the date and time you subscribed.</span></div>
           <div data-for="month"><b>Bigger first month</b><span>Your first month comes with extra Coins to get your project going.</span></div>
           <div data-for="year" hidden><b>Billed once a year</b><span>One payment covers 12 months and renews on the same date next year.</span></div>
@@ -265,25 +405,24 @@
           <div data-for="year" hidden><b>No rollover</b><span>Unused plan Coins expire when the year renews. Top-ups don't.</span></div>
         </div>
 
-        <div class="compare-head reveal">
+        <div class="compare-head">
           <h3>Compare every feature</h3>
-          <p>Exactly what each plan includes - and what it doesn't.</p>
+          <p>Exactly what each plan includes, and what it doesn't.</p>
         </div>
         <div class="compare open" id="compare" role="region" aria-label="Plan comparison" tabindex="0"></div>
-        <p class="price-note">Prices in USD, payment processing included. Taxes may apply depending on where you live. Checkout opens right on this page (Dodo Payments). Cancel any time from your account page - your plan runs to the end of the period you paid for (month or year). Payments are non-refundable (<a href="terms.html#refunds">Terms</a>).</p>
+        <p class="price-note">Prices in USD, payment processing included. Taxes may apply depending on where you live. Checkout opens right on this page (Dodo Payments). Cancel any time from your account page. Your plan then runs to the end of the month or year you paid for. Payments are non-refundable (<a href="terms.html#refunds">Terms</a>).</p>
       </div>
     </section>
 
     <!-- ========================================================= TOP-UPS -->
     <section class="section" id="topup">
       <div class="wrap">
-        <div class="section-head center reveal">
-          <span class="eyebrow">Buy Coins</span>
+        <div class="section-head center">
           <h2>Need more Coins? Top up any time.</h2>
           <p>Buy exactly what you need, on any plan. Top-up Coins are used after your plan's Coins, and they don't expire when your month renews.</p>
         </div>
         <div class="topup-packs" id="topup-packs"></div>
-        <div class="topup-custom reveal" id="topup-custom">
+        <div class="topup-custom" id="topup-custom">
           <div class="topup-custom-input">
             <label for="topup-amount">Custom amount</label>
             <span class="hint" id="topup-hint">Any amount from 500 Coins.</span>
@@ -292,25 +431,25 @@
               <span>Coins</span>
             </div>
             <input id="topup-range" type="range" min="500" max="50000" step="100" value="1500" aria-label="Custom amount in Coins">
+            <p class="topup-for" id="topup-for"></p>
           </div>
           <div class="topup-bill" aria-live="polite">
             <div class="row"><span>Coins</span><b id="topup-tokens">1,500</b></div>
             <div class="row"><span id="topup-rate">Price ($2.00 per 1,000 Coins)</span><b id="topup-price">$3.00</b></div>
-            <div class="row"><span>Payment processing fee <i class="fee-why" title="Charged by our payment provider, Dodo Payments: 4% of the payment plus $0.40. It's added on top so the Coin price stays the same.">?</i></span><b id="topup-fee">$0.54</b></div>
+            <div class="row"><span>Processing fee <i class="fee-why" title="Charged by our payment provider, Dodo Payments: 4% of the payment plus $0.40. It's added on top so the Coin price stays the same.">?</i></span><b id="topup-fee">$0.54</b></div>
             <div class="row total"><span>Total</span><b id="topup-total">$3.54</b></div>
             <button class="btn btn-primary btn-block" type="button" id="topup-buy">Buy 1,500 Coins</button>
             <p class="fine" id="topup-note">Valid for 12 months. Added to your account as soon as the payment goes through.</p>
           </div>
         </div>
-        <p class="price-note">Top-ups are one-off payments, not subscriptions. You need a free account to buy them. You pay on this page in a secure Dodo Payments checkout - you're never sent to another site. Payments are non-refundable (<a href="terms.html#topups">Terms</a>).</p>
+        <p class="price-note">Top-ups are one-off payments, not subscriptions. You need a free account to buy them. You pay on this page in a secure Dodo Payments checkout and are never sent to another site. Payments are non-refundable (<a href="terms.html#topups">Terms</a>).</p>
       </div>
     </section>
 
     <!-- ========================================================== THEMES -->
     <section class="section section-alt themes-strip" id="themes" aria-labelledby="themes-title">
       <div class="wrap themes-row">
-        <div class="themes-copy reveal">
-          <span class="eyebrow">Themes</span>
+        <div class="themes-copy">
           <h2 id="themes-title">Ten looks. Pick yours.</h2>
           <p>From calm graphite to a block-built Grove and a dotted Paper notebook. Switch any time in Settings &rsaquo; Themes.</p>
           <div class="theme-chips" role="group" aria-label="Themes">
@@ -326,18 +465,18 @@
             <button type="button" class="theme-chip" data-theme="bento" aria-label="Show the Bento theme" style="--sw:#C6F432;--bg:#111115"><i></i>Bento</button>
           </div>
         </div>
-        <div class="themes-show reveal" aria-live="polite">
+        <div class="themes-show" aria-live="polite">
           <div class="themes-frame">
-            <img src="assets/img/themes/studio.webp?v=20261217" alt="MyCraftingAI in the Studio theme" width="900" height="468" loading="lazy" decoding="async" data-theme="studio" class="on">
-            <img src="assets/img/themes/midnight.webp?v=20261217" alt="MyCraftingAI in the Midnight theme" width="900" height="468" loading="lazy" decoding="async" data-theme="midnight">
-            <img src="assets/img/themes/daylight.webp?v=20261217" alt="MyCraftingAI in the Daylight theme" width="900" height="468" loading="lazy" decoding="async" data-theme="daylight">
-            <img src="assets/img/themes/paper.webp?v=20261217" alt="MyCraftingAI in the Paper theme" width="900" height="468" loading="lazy" decoding="async" data-theme="paper">
-            <img src="assets/img/themes/floating.webp?v=20261217" alt="MyCraftingAI in the Floating islands theme" width="900" height="468" loading="lazy" decoding="async" data-theme="floating">
-            <img src="assets/img/themes/proide.webp?v=20261217" alt="MyCraftingAI in the Pro IDE theme" width="900" height="468" loading="lazy" decoding="async" data-theme="proide">
-            <img src="assets/img/themes/grove.webp?v=20261217" alt="MyCraftingAI in the Grove theme" width="900" height="468" loading="lazy" decoding="async" data-theme="grove">
-            <img src="assets/img/themes/ember.webp?v=20261217" alt="MyCraftingAI in the Ember theme" width="900" height="468" loading="lazy" decoding="async" data-theme="ember">
-            <img src="assets/img/themes/dusk.webp?v=20261217" alt="MyCraftingAI in the Dusk theme" width="900" height="468" loading="lazy" decoding="async" data-theme="dusk">
-            <img src="assets/img/themes/bento.webp?v=20261217" alt="MyCraftingAI in the Bento theme" width="900" height="468" loading="lazy" decoding="async" data-theme="bento">
+            <img src="assets/img/themes/studio.webp?v=20261226" alt="MyCraftingAI in the Studio theme" width="1120" height="630" loading="lazy" decoding="async" data-theme="studio" class="on">
+            <img src="assets/img/themes/midnight.webp?v=20261226" alt="MyCraftingAI in the Midnight theme" width="1120" height="630" loading="lazy" decoding="async" data-theme="midnight">
+            <img src="assets/img/themes/daylight.webp?v=20261226" alt="MyCraftingAI in the Daylight theme" width="1120" height="630" loading="lazy" decoding="async" data-theme="daylight">
+            <img src="assets/img/themes/paper.webp?v=20261226" alt="MyCraftingAI in the Paper theme" width="1120" height="630" loading="lazy" decoding="async" data-theme="paper">
+            <img src="assets/img/themes/floating.webp?v=20261226" alt="MyCraftingAI in the Floating islands theme" width="1120" height="630" loading="lazy" decoding="async" data-theme="floating">
+            <img src="assets/img/themes/proide.webp?v=20261226" alt="MyCraftingAI in the Pro IDE theme" width="1120" height="630" loading="lazy" decoding="async" data-theme="proide">
+            <img src="assets/img/themes/grove.webp?v=20261226" alt="MyCraftingAI in the Grove theme" width="1120" height="630" loading="lazy" decoding="async" data-theme="grove">
+            <img src="assets/img/themes/ember.webp?v=20261226" alt="MyCraftingAI in the Ember theme" width="1120" height="630" loading="lazy" decoding="async" data-theme="ember">
+            <img src="assets/img/themes/dusk.webp?v=20261226" alt="MyCraftingAI in the Dusk theme" width="1120" height="630" loading="lazy" decoding="async" data-theme="dusk">
+            <img src="assets/img/themes/bento.webp?v=20261226" alt="MyCraftingAI in the Bento theme" width="1120" height="630" loading="lazy" decoding="async" data-theme="bento">
           </div>
           <p class="themes-name"><b id="themes-name">Studio</b><span id="themes-count">1 / 10</span></p>
         </div>
@@ -347,87 +486,116 @@
     <!-- ============================================================= FAQ -->
     <section class="section" id="faq">
       <div class="wrap">
-        <div class="section-head center reveal">
-          <span class="eyebrow">Questions</span>
-          <h2>Things people ask first.</h2>
+        <div class="section-head">
+          <h2>Questions people ask first.</h2>
         </div>
-        <div class="faq reveal">
-          <details>
-            <summary>Do I need to know Java?</summary>
-            <div class="answer">No. You describe what you want and the assistant writes the code. If you do know Java, every file is open in the editor and you can change anything by hand.</div>
-          </details>
-          <details>
-            <summary>Which Minecraft versions and loaders work?</summary>
-            <div class="answer">Forge from 1.7.10, NeoForge from 1.20.2 and Fabric from 1.14.3 - up to the newest 26.x releases - plus plain datapacks. Every version you can pick has its own guides in the app's built-in reference library, checked against that version's real game and loader files, so a 1.12.2 Forge mod, a 1.20.1 Fabric mod and a 26.3 NeoForge mod each get the right names and APIs. The new-project screen shows only those versions, matched with the loader's live list of builds. <a href="about.html#versions">See every supported version</a>.</div>
-          </details>
-          <details>
-            <summary>What are Coins, and what happens when I run out?</summary>
-            <div class="answer">Coins pay for the AI. Every request costs what the AI really used: the new text it reads, the project context it already has cached (much cheaper), and the answer it writes, including its reasoning. The app shows an estimate before you send and the exact cost under every answer. Paid plans get a monthly Coin allowance that renews on the date and time you subscribed; Free gets 100 Coins once when you sign up, usable for 12 months (they don't refill; top up or choose a plan for more). A request is never cut off half-way: if it costs a little more than you had left, your balance goes slightly below zero and that is paid from your next Coins. Then press Continue after a top-up or your renewal and the work picks up where it stopped.</div>
-          </details>
-          <details>
-            <summary>Do Coins drain by themselves? Is it safe to try?</summary>
-            <div class="answer">No, Coins never drain by themselves. They are used only when you ask the AI to do something - a chat answer, an AI repair, a generated texture or model - and you see an estimate before you send and the exact cost under every answer. Editing code, painting textures, the 3D view, Recipes &amp; Loot, Sounds, building and running your mod and the free Auto-Healer cost nothing, and nothing is charged while the app is closed or idle. Automatic AI repairs are shown as amber cards, stop after the number of attempts you choose, and can be switched off. There are no hidden fees: a top-up shows the price, the payment fee and the total before you pay. <a href="terms.html#coins-explained">How Coins are used</a>.</div>
-          </details>
-          <details>
-            <summary>How does the monthly allowance work?</summary>
-            <div class="answer">Your billing month starts the moment you subscribe and renews on the same date and time every month. Your first month comes with extra Coins (for example 3,000 on Builder instead of 2,000) - once per account. Each month after, the new allowance is added as soon as the renewal payment goes through. Unused plan Coins expire when the month renews and don't carry over.</div>
-          </details>
-          <details>
-            <summary>How do I buy more Coins?</summary>
-            <div class="answer">Pick a package or type any amount, and you'll see the price, the payment processing fee and the total before you pay. Top-up Coins are added to your account as soon as the payment goes through, are used only after your plan's Coins run out, and stay valid for 12 months - they don't expire when your month renews. Every amount uses the same $2.00 per 1,000 Coins rate; the payment fee is 4% plus $0.40, so it's a smaller share of bigger top-ups.</div>
-          </details>
-          <details>
-            <summary>What can I do on the Free plan?</summary>
-            <div class="answer">Use the Mod Assistant, the code editor and project setup with 100 free Coins to start (valid for 12 months), in the fast None thinking mode. Build &amp; Run, Texture Studio, Sounds and Recipes &amp; Loot are included from Builder up, Particles and the Version Converter from Pro, and 3D Studio with Studio. On Free you can still use Build &amp; Run and Texture Studio: keep our sponsored unlock page open for a few seconds for one Build &amp; Run, or for five minutes of Texture Studio. The app itself never shows ads.</div>
-          </details>
-          <details>
-            <summary>What are thinking modes?</summary>
-            <div class="answer">They set how much the AI reasons before it answers. <b>None</b> answers straight away and costs the fewest Coins, great for questions and small edits. <b>Low</b> takes a quick think, <b>Normal</b> plans the change first, and <b>High</b> thinks it through and double-checks every file, for big systems and stubborn bugs. Free includes None, Builder adds Low and Normal, and Pro and Studio include all four, including High. Deeper modes cost more Coins.</div>
-          </details>
-          <details>
-            <summary>Can it move my mod to another loader or Minecraft version?</summary>
-            <div class="answer">Yes - with the Version Converter, included from the Pro plan. Pick your mod's folder and it detects the loader and Minecraft version (you can correct them). It reads Forge, NeoForge, Fabric and Quilt mods of any version - including classics such as Forge 1.12.2 or 1.16.5 - and converts them to Forge 1.7.10 or newer, NeoForge 1.20.2 or newer and Fabric 1.14.3 or newer, up to the latest 26.x releases - every target version has verified guides the conversion is written from (Fabric builds also run on Quilt). Choose one or more targets, for example NeoForge 1.21.1 and Fabric 1.20.1, and you'll see the estimated Coins for each before anything is sent. Each version comes out as a ready-to-build ZIP made from the official template, with your code ported by the AI, your assets and data moved to the right places for that version, and a report of anything to check by hand. It can also compile each version and fix compile errors for you - up to the number of repair rounds you choose, or until it compiles. Every converted version is also kept as a project: pick it in the Version list next to Run Mod to build and test it in the app, and use Export to save its .jar or project ZIP. Your original folder is never changed. Only convert mods you own or whose licence allows it.</div>
-          </details>
-          <details>
-            <summary>How do I get my mod file (.jar) to play or share?</summary>
-            <div class="answer">Press <b>Export</b> next to Run Mod (or on the Build &amp; Run page). Choose <b>Mod file (.jar)</b> - the app builds it with Gradle - or <b>Project files (.zip)</b> with the code, textures and build files. If your mod has converted versions, tick the ones you want or <b>All versions</b>; several versions are saved together in one ZIP. Then pick the folder to save to. Everything is built on your PC; nothing is uploaded.</div>
-          </details>
-          <details>
-            <summary>Which plan includes 3D Studio, Particles and the Version Converter?</summary>
-            <div class="answer">3D Studio (GeckoLib mobs and animations, 3D weapons, tools, guns and armor) is part of the Studio plan. Particles and the Version Converter are included from Pro, together with the High thinking mode. Builder includes everything else: the Mod Assistant, Texture Studio, Sounds, Recipes &amp; Loot, Build &amp; Run with the test server, and attachments.</div>
-          </details>
-          <details>
-            <summary>Where do my mod's sounds come from?</summary>
-            <div class="answer">When the Assistant adds a mob or a sound, the <b>Sounds</b> page fills it in with a fitting Minecraft sound - a golem gets golem sounds, a gun gets a shot - so nothing is silent. You can pick any of the 1,968 Minecraft sounds instead (listen first), import your own .ogg, and shape each one: tone and speed, loudness, how far it carries, how often each variant plays and how much it varies. Your mod refers to Minecraft's sounds by name; it never contains Mojang's sound files. Then <b>Connect sounds to the code</b> and the Assistant hooks them up.</div>
-          </details>
-          <details>
-            <summary>Can I run a server to test with friends?</summary>
-            <div class="answer">Yes. On <b>Build &amp; Run</b>, open <b>Server settings</b>: you see the address for this PC and for your local network, and you can set the port, allow offline players (needed for the development client), add admins, and choose game mode, difficulty, PvP and more. Minecraft's own EULA is asked once - you agree to it yourself - and then <b>Run server</b> starts it. To let friends join over the internet, forward the port on your router.</div>
-          </details>
-          <details>
-            <summary>Why do some requests cost more Coins than others?</summary>
-            <div class="answer">Every request re-sends your project's context, and most of it is text the AI read a moment ago - that part is cached and costs very little. New text costs more, and the answer the AI writes (and its thinking) costs the most, so a long new feature costs more than a quick question. Requests on weekdays between 01:00-04:00 and 06:00-10:00 UTC cost twice as much, because that's when demand for AI processing is highest. The app shows the estimate before you send and the exact Coins under every answer.</div>
-          </details>
-          <details>
-            <summary>How many times does it try to fix a failing build?</summary>
-            <div class="answer">First the <b>Auto-Healer</b> tries, for free: before every build it checks your JSON files and mod id, then fixes common compile errors - missing imports, renamed classes and known API changes between Minecraft versions - up to 3 times without using any Coins, keeping a backup of each file it changes - it also fixes known crashes, like a mob's attributes registered twice. You always see who is working: a green <b>Auto-Healer</b> card and status bar (free) or an amber <b>AI repair</b> one (costs Coins). Whatever is left goes to the assistant with the exact error lines and the real names from your Minecraft version. How many AI rounds it gets is up to you: in Settings &rarr; Assistant, set any number of attempts or switch on Unlimited, which keeps going until the build passes or your Coins run out. The Auto-Healer can be switched off there too.</div>
-          </details>
-          <details>
-            <summary>Who owns the mods I make?</summary>
-            <div class="answer">You do. Projects are normal folders on your computer. Nothing is locked into the app.</div>
-          </details>
-          <details>
-            <summary>How do I pay?</summary>
-            <div class="answer">Payments are handled by Dodo Payments, our payment provider and merchant of record. The secure checkout opens right here on mycraftingai.com - you're never sent to another site - and Dodo Payments sends your receipt. Subscriptions renew monthly on the date you subscribed. You can cancel from your account page at any time: you won't be charged again and you keep your plan until the end of the month you paid for. Top-ups are one-off payments with a small processing fee shown before you pay. Payments already made aren't refunded.</div>
-          </details>
-          <details>
-            <summary>Does it work without internet?</summary>
-            <div class="answer">The editor, your files and the built-in version reference library do. The assistant and the pixel-art AI need a connection, because the work runs on our servers.</div>
-          </details>
-          <details>
-            <summary>Is this made by Mojang?</summary>
-            <div class="answer">No. MyCraftingAI is an independent tool. It's not an official Minecraft product and isn't approved by or associated with Mojang or Microsoft.</div>
-          </details>
+        <div class="faq-group">
+          <h3>Getting started</h3>
+          <div class="faq">
+            <details>
+              <summary>Do I need to know Java?</summary>
+              <div class="answer">No. You describe what you want and the assistant writes the code. If you do know Java, every file is open in the editor and you can change anything by hand.</div>
+            </details>
+            <details>
+              <summary>Which Minecraft versions and loaders work?</summary>
+              <div class="answer">NeoForge from 1.21 to 26.3, Forge from 1.12.2 to 26.3 and Fabric from 1.14.4 to 26.3, plus plain datapacks. New projects only offer versions the app has its own guides for, so the assistant uses the right names for exactly that version. Projects you already have on another version still open. <a href="#versions">See every version</a>.</div>
+            </details>
+            <details>
+              <summary>What can I do on the Free plan?</summary>
+              <div class="answer">You get the Mod Assistant, the code editor and project setup, with 100 free Coins to start and the fast None thinking mode. That is enough for one or two small requests, to see how it works on a real project. Texture Studio and Build &amp; Run open for a short time when you keep our sponsored unlock page open for a few seconds: five minutes of painting, or one run. The app itself never shows ads.</div>
+            </details>
+            <details>
+              <summary>Does it work without internet?</summary>
+              <div class="answer">The editor, your files, Try GUI and everything you do by hand work offline. The assistant and the pixel-art AI need a connection, because that work runs on our servers. Gradle also needs one the first time you build for a Minecraft version.</div>
+            </details>
+            <details>
+              <summary>Is this made by Mojang?</summary>
+              <div class="answer">No. MyCraftingAI is an independent tool. It's not an official Minecraft product and isn't approved by or associated with Mojang or Microsoft.</div>
+            </details>
+          </div>
+        </div>
+        <div class="faq-group">
+          <h3>Testing and repairs</h3>
+          <div class="faq">
+            <details>
+              <summary>How does it test my mod in the game?</summary>
+              <div class="answer"><p>When a change compiles, the app starts Minecraft in its own window with a test world made for it. It hands the test player what it needs, uses blocks, opens screens, lets mobs fight and takes pictures and short films. The assistant looks at them. If something is wrong it repairs the mod and plays again, up to two times per request, and the answer tells you what it could not prove.</p><p>It works for NeoForge, Forge and Fabric mods on Minecraft 1.20 and newer, on every plan with Build &amp; Run. Your own worlds are never opened. You can switch it off with "Try changes in the game" in Settings.</p></div>
+            </details>
+            <details>
+              <summary>How many times does it try to fix a failing build?</summary>
+              <div class="answer">The free Auto-Healer goes first. Before every build it checks your JSON files and mod id, then fixes common errors such as missing imports and renamed classes, up to 3 times and with a backup of each file. What is left goes to the assistant with the exact error lines. In Settings you choose how many AI rounds it gets, or Unlimited. If the game keeps crashing in the same way after two repairs, it stops and tells you what it found instead of spending more Coins.</div>
+            </details>
+            <details>
+              <summary>What is Try GUI?</summary>
+              <div class="answer">A window that shows your machine's screen the way Minecraft draws it, without starting the game. Pick a monitor size and GUI scale, put items in the slots, open tabs and drawers and hover for tooltips. In edit mode you move, resize and rotate parts and change words, fonts and colours. The app writes the new numbers into your Java code.</div>
+            </details>
+            <details>
+              <summary>Can I run a server to test with friends?</summary>
+              <div class="answer">Yes. On <b>Build &amp; Run</b>, open <b>Server settings</b>. You see the address for this PC and for your local network, and you can set the port, allow offline players (needed for the development client), add admins and choose game mode, difficulty, PvP and more. Minecraft's own EULA is asked once and you agree to it yourself. Then <b>Run server</b> starts it. To let friends join over the internet, forward the port on your router.</div>
+            </details>
+          </div>
+        </div>
+        <div class="faq-group">
+          <h3>Coins and plans</h3>
+          <div class="faq">
+            <details>
+              <summary>What are Coins, and what happens when I run out?</summary>
+              <div class="answer"><p>Coins pay for the AI. Every request costs what the AI really used: the new text it reads, the project context it already has cached (much cheaper) and the answer it writes, including its thinking. The app shows an estimate before you send and the exact cost under every answer.</p><p>Paid plans get a monthly allowance that renews on the date and time you subscribed. Free gets 100 Coins once, usable for 12 months. A request is never cut off half-way: if it costs a little more than you had left, your balance goes slightly below zero and that is paid from your next Coins. Then press Continue after a top-up or your renewal and the work picks up where it stopped.</p></div>
+            </details>
+            <details>
+              <summary>Does the app ever use Coins by itself?</summary>
+              <div class="answer"><p>Only to finish something you asked for. After a change the assistant can test the mod in the game, repair a failing build and paint a changed texture again. You see each of these steps in the chat, and each has its own switch in Settings.</p><p>Nothing is charged while the app is closed or idle. Editing code, painting by hand, Try GUI, the 3D view, Recipes &amp; Loot, Sounds, building, running and the Auto-Healer cost nothing. <a href="terms.html#coins-explained">How Coins are used</a>.</p></div>
+            </details>
+            <details>
+              <summary>Why do some requests cost more than others?</summary>
+              <div class="answer">Every request re-sends your project's context. Most of it is text the AI read a moment ago, which is cached and costs very little. New text costs more, and what the AI writes and thinks costs the most, so a whole new feature costs more than a quick question. On weekdays from 01:00 to 04:00 and from 06:00 to 10:00 UTC, requests cost twice as much, because demand for AI is highest then.</div>
+            </details>
+            <details>
+              <summary>What are thinking modes?</summary>
+              <div class="answer">They set how much the AI thinks before it answers. <b>None</b> answers straight away and costs the fewest Coins, good for questions and small edits. <b>Low</b> thinks briefly, <b>Normal</b> plans the change first, and <b>High</b> thinks it through and checks every file twice, for big systems and stubborn bugs. Free includes None, Builder adds Low and Normal, Pro and Studio include all four.</div>
+            </details>
+            <details>
+              <summary>Which plan includes 3D Studio, Particles and the Version Converter?</summary>
+              <div class="answer">3D Studio (GeckoLib mobs and animations, 3D weapons, tools, guns and armor) is part of the Studio plan. Particles and the Version Converter are included from Pro, together with the High thinking mode. Builder includes everything else: the Mod Assistant, Texture Studio with Try GUI, Sounds, Recipes &amp; Loot, Build &amp; Run with the game test and the test server, and attachments.</div>
+            </details>
+            <details>
+              <summary>How does the monthly allowance work?</summary>
+              <div class="answer">Your billing month starts the moment you subscribe and renews on the same date and time every month. Your first month comes with extra Coins, for example 3,000 on Builder instead of 2,000, once per account. Each month after, the new allowance is added as soon as the renewal payment goes through. Unused plan Coins expire when the month renews.</div>
+            </details>
+            <details>
+              <summary>How do I buy more Coins?</summary>
+              <div class="answer">Pick a package or type any amount. You see the price, the payment fee and the total before you pay. Top-up Coins arrive as soon as the payment goes through, are used only after your plan's Coins run out and stay valid for 12 months. Every amount uses the same rate of $2.00 per 1,000 Coins. The payment fee is 4% plus $0.40, so it is a smaller share of bigger top-ups.</div>
+            </details>
+            <details>
+              <summary>How do I pay?</summary>
+              <div class="answer">Payments are handled by Dodo Payments, our payment provider and merchant of record. The secure checkout opens right here on mycraftingai.com and Dodo Payments sends your receipt. Subscriptions renew every month or every year, on the date you subscribed. You can cancel from your account page at any time: you won't be charged again and you keep your plan until the end of the period you paid for. Payments already made aren't refunded.</div>
+            </details>
+          </div>
+        </div>
+        <div class="faq-group">
+          <h3>Your mods</h3>
+          <div class="faq">
+            <details>
+              <summary>Who owns the mods I make?</summary>
+              <div class="answer">You do. Projects are normal folders on your computer. Nothing is locked into the app.</div>
+            </details>
+            <details>
+              <summary>How do I get my mod file (.jar) to play or share?</summary>
+              <div class="answer">Press <b>Export</b> next to Run Mod. Choose <b>Mod file (.jar)</b>, which the app builds with Gradle, or <b>Project files (.zip)</b> with the code, textures and build files. If your mod has converted versions, tick the ones you want and they are saved together in one ZIP. Everything is built on your PC and nothing is uploaded.</div>
+            </details>
+            <details>
+              <summary>Can it move my mod to another loader or Minecraft version?</summary>
+              <div class="answer"><p>Yes, with the Version Converter, included from the Pro plan. Pick your mod's folder and it detects the loader and Minecraft version. It reads Forge, NeoForge, Fabric and Quilt mods of any version and converts them to every version you can pick for a new project. You see the estimated Coins for each target before anything is sent.</p><p>Each version comes out as a project that is ready to build, with your code ported by the AI, your assets in the right places for that version and a report of anything to check by hand. It can compile each one and repair errors for you. Your original folder is never changed. Only convert mods you own or whose licence allows it.</p></div>
+            </details>
+            <details>
+              <summary>Where do my mod's sounds come from?</summary>
+              <div class="answer">When the assistant adds a mob or a sound, the <b>Sounds</b> page fills it in with a fitting Minecraft sound, so nothing is silent. Pick any of the 1,968 Minecraft sounds instead, import your own .ogg and shape each one: tone, speed, loudness and how far it carries. Your mod refers to Minecraft's sounds by name and never contains Mojang's sound files.</div>
+            </details>
+            <details>
+              <summary>Can I hide my data while I record or stream?</summary>
+              <div class="answer">Yes. Switch on <b>Streamer mode</b> in Settings and the app hides your email, name, folder paths, plan and Coins on the screen. It changes nothing in your project.</div>
+            </details>
+          </div>
         </div>
       </div>
     </section>
@@ -435,10 +603,14 @@
     <!-- ============================================================= CTA -->
     <section class="cta">
       <div class="wrap">
-        <div class="cta-box reveal">
-          <h2>Your first mod is one sentence away.</h2>
-          <div style="display:flex;gap:12px;flex-wrap:wrap">
-            <a class="btn btn-primary btn-lg" href="signup.html">Create a free account</a>
+        <div class="cta-box">
+          <img class="cta-scene" src="assets/game/workshop.webp" width="1280" height="720" alt="" loading="lazy" decoding="async">
+          <div>
+            <h2>Your first mod is one sentence away.</h2>
+            <p>Start with 100 free Coins. No card needed.</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-primary btn-lg" href="download.html">Download for Windows</a>
             <a class="btn btn-lg" href="#pricing">See plans</a>
           </div>
         </div>
@@ -449,10 +621,10 @@
   <footer data-site-footer></footer>
 
   <script src="assets/js/config.js?v=20261217b"></script>
-  <script src="assets/js/plans.js?v=20261211"></script>
-  <script src="assets/js/api.js?v=20261217f"></script>
-  <script src="assets/js/ui.js?v=20261217b"></script>
+  <script src="assets/js/plans.js?v=20261228a"></script>
+  <script src="assets/js/api.js?v=20261228a"></script>
+  <script src="assets/js/ui.js?v=20261228a"></script>
   <script src="assets/js/checkout.js?v=20261204"></script>
-  <script src="assets/js/home.js?v=20261217"></script>
+  <script src="assets/js/home.js?v=20261228a"></script>
 </body>
 </html>

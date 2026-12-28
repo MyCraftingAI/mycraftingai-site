@@ -569,6 +569,7 @@
         system: function () { return request("GET", "/v1/admin/system"); },
         updates: function (refresh) { return request("GET", "/v1/admin/system/updates" + (refresh ? "?refresh=true" : "")); },
         checkEmail: function () { return request("POST", "/v1/admin/system/check-email", {}); },
+        testEmail: function () { return request("POST", "/v1/admin/system/test-email", {}); },
         keyStatus: function (id, active) { return request("POST", "/v1/admin/keys/" + encodeURIComponent(id), { active: !!active }); },
         /** AI provider keys: the secret is sent once and never comes back. */
         addKey: function (d) { return request("POST", "/v1/admin/keys", d); },

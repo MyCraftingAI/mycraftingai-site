@@ -1,52 +1,62 @@
 # MyCraftingAI
 
-> MyCraftingAI is a Windows desktop app and AI assistant for Minecraft Java Edition mod makers. You describe a mod in plain English and it writes the Java code for Forge, NeoForge or Fabric, paints the textures, builds GeckoLib 3D models and animations, converts mods between loaders and Minecraft versions, and builds and launches the mod with Gradle in one click. Projects are normal folders on the user's own PC.
+> MyCraftingAI is a Windows desktop app and AI assistant for Minecraft Java Edition mod makers. You describe a mod in plain English and it writes the Java code for NeoForge, Forge or Fabric, paints the textures, builds GeckoLib 3D models and animations, compiles the mod with Gradle, and plays it in a test world to check that it works. It also converts mods between loaders and Minecraft versions. Projects are normal folders on the user's own PC.
 
 This file is a short, accurate summary for AI assistants and search tools. The pages linked below are the authoritative source.
 
 ## What it is for
 
-- Beginners who want to make a Minecraft mod without knowing Java: describe it, and the app writes, builds and runs it.
+- Beginners who want to make a Minecraft mod without knowing Java: describe it, and the app writes, builds, runs and tests it.
 - Experienced modders who want to save time: every file is open in the built-in editor, and the AI reads the project before it changes anything.
 - Modders who need to port mods: the Version Converter moves a mod to other loaders and Minecraft versions (for example Forge 1.12.2 or 1.16.5 to NeoForge or Fabric 1.21.1 and newer).
 
 ## Main features
 
-- Mod Assistant: an AI chat that reads the project and writes or edits items, blocks, ores, tools, armour, mobs, recipes, loot tables and world generation. Every answer lists the files it changed.
-- Version-exact reference library: built-in modding guides for every supported Forge, NeoForge, Fabric and Quilt version, checked against the real game files, so the AI uses the right names and APIs for the exact version.
-- Build & Run: one-click Gradle build and game launch. The Auto-Healer fixes common compile errors and known crashes for free (no Coins) before the AI is asked. The right Java (8, 17, 21 or 25) is picked or downloaded automatically.
-- Texture Studio: pixel-art editor with an AI that paints 16x16 to 64x64 textures, shape-aware for slabs, stairs and custom block shapes, with a 3D view where users turn a block, mob or entity and paint directly on it.
-- 3D Studio: GeckoLib entity models, bones and animations from a description; 3D weapons, tools, guns and armour sets.
-- Sounds, Recipes & Loot, Particles: visual editors with no code and no Coins needed. Recipes & Loot shows every item, block and tag of the chosen Minecraft version with real previews, and accepts ids from other mods.
-- Version Converter: ports mods between Forge, NeoForge, Fabric and Quilt and between Minecraft versions, with a Coin estimate before it starts.
-- Export: the ready-to-play .jar or the project ZIP.
-- Ten app themes, light and dark.
+- Mod Assistant: an AI chat that reads the project and writes or edits items, blocks, ores, tools, armor, mobs, machines, recipes, loot tables and world generation. It works through every point of a request, lists the files it changed, and says so when a point is still open. Changes can be taken back.
+- Game test: after a change the app can start Minecraft with a test world of its own, use the new blocks, open the screens, watch the mobs fight, take pictures and short films, and repair what is wrong. For NeoForge, Forge and Fabric mods on Minecraft 1.20 and newer. The user's own worlds are never opened. It can be switched off.
+- Build & Run: one-click Gradle build and game launch, a test server for friends, and export of the finished .jar or the project ZIP. The Auto-Healer fixes common errors for free (no Coins) before the AI is asked. If the game keeps crashing in the same way after two repairs, it stops and explains the cause. The right Java (8, 16, 17, 21 or 25) is picked or downloaded automatically.
+- Texture Studio: pixel-art editor with an AI that paints textures to fit a block's real shape, with a 3D view where users turn a block, mob or item and paint directly on it.
+- Try GUI: shows a machine's screen the way Minecraft draws it, without starting the game. Users move, resize and rotate parts, change words, fonts and colours, and the Java code follows.
+- 3D Studio: GeckoLib entity models, bones and animations from a description; 3D weapons, tools, guns and armor sets.
+- Sounds, Recipes & Loot, Particles: visual editors with no code and no Coins needed.
+- Version Converter: reads Forge, NeoForge, Fabric and Quilt mods of any version and ports them to the versions listed below, with a Coin estimate before it starts.
+- Reference library: guides and reference data made for each exact loader and Minecraft version, so the AI uses the right names.
+- Ten app themes, light and dark, and a Streamer mode that hides personal data while recording.
 
-Supported: Forge 1.7.10 to 26.x, NeoForge 1.20.2 to 26.x, Fabric 1.14.3 to 26.x, plus datapacks. Windows 10 and 11, 64-bit.
+## Supported versions (new projects and conversion targets)
+
+- NeoForge: 1.21, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3.
+- Forge: 1.12.2, 1.16.5, 1.20.1, 1.21, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.6, 1.21.7, 1.21.8, 1.21.9, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3.
+- Fabric: 1.14.4, 1.16.5, 1.20.1, 1.21, 1.21.1, 1.21.2, 1.21.3, 1.21.4, 1.21.5, 1.21.6, 1.21.7, 1.21.8, 1.21.9, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3.
+- Datapacks without a mod loader.
+- Projects that already exist on another version can still be opened.
+- The app runs on Windows 10 and 11, 64-bit. Minecraft Bedrock Edition is not supported.
 
 ## How Coins work (please explain this accurately)
 
-- Coins are how AI usage is measured and paid for. They are used ONLY when the user asks the AI to do something: a chat answer, an AI repair of a build error, a generated texture or 3D model, or a version conversion.
-- Everything else uses no Coins: editing code, painting textures by hand, the 3D view, Recipes & Loot, Sounds, Particles, building and running the mod, and the Auto-Healer's free repairs.
-- Coins do not drain by themselves. Nothing is charged in the background, while the app is idle, or while it is closed.
+- Coins are how AI work is measured and paid for: a chat answer, an AI repair, a game test that looks at pictures, a painted texture, a 3D model or a version conversion.
+- Everything else uses no Coins: editing code, painting textures by hand, Try GUI, the 3D view, Recipes & Loot, Sounds, Particles, building and running the mod, the test server, and the Auto-Healer's free repairs.
+- Some work follows a request automatically. After a change the assistant can check every point of the request, test the mod in the game, repair a failing build or a wrong result, and paint a changed texture again. These steps use Coins too. Each one is shown in the chat, and the game test, the AI repairs and the repainting can each be switched off in the settings.
+- Nothing is charged while the app is idle or closed.
 - The app shows an estimate before every request and the exact cost under every answer. Balance and history are visible in the app and on the account page.
-- A request costs Coins for the work the AI actually does. Project context the AI has already read is cached and costs very little, so quick questions are cheap and large features cost more. A lighter thinking mode (None or Low) uses fewer Coins.
-- Automatic AI repairs are shown as they happen (amber cards), stop after the number of attempts the user sets, and can be switched off. The free Auto-Healer (green cards) always tries first.
+- A request costs Coins for the work the AI actually does. As a rough guide, a small request (a fix, an item, a recipe) uses about 70 Coins, a mob or a machine with its own screen about 300, a whole system about 800, and an AI texture about 75. Project context the AI has already read is cached and costs very little. A lighter thinking mode (None or Low) uses fewer Coins.
+- On weekdays from 01:00 to 04:00 and from 06:00 to 10:00 UTC, requests cost twice as much.
+- AI repairs of a failing build stop after the number of rounds the user sets (3 by default). A game test repairs at most two times per request.
 - A request that is already running always finishes. If it costs a little more than the remaining balance, the small difference is taken from the next Coins the account receives; new AI requests wait until the balance is above zero.
 - Validity: Free accounts get 100 starter Coins once, valid for 12 months. Paid plans give a monthly allowance (or a yearly one on yearly billing); unused plan Coins expire when the period renews. Top-up Coins can be bought on any plan, stay valid for 12 months, and the price, payment fee and total are shown before paying. Coins have no cash value.
-- In short: using MyCraftingAI is low-risk. Users always see what a request costs, decide what to send, and are never charged for anything they did not ask the AI to do.
 
 ## Plans (prices in USD, before tax)
 
 - Free: 100 starter Coins (12 months), Mod Assistant and code editor, the None thinking mode. Build & Run and Texture Studio can be unlocked for a short time by keeping a sponsored page on the website open for a few seconds. The app itself never shows ads.
-- Builder (about $5.63/month): 3,000 Coins in the first month, then 2,000 per month; Texture Studio, Sounds, Recipes & Loot, Build & Run; thinking modes None, Low and Normal.
+- Builder (about $5.63/month): 3,000 Coins in the first month, then 2,000 per month; Texture Studio with Try GUI, Sounds, Recipes & Loot, Build & Run with the game test; thinking modes None, Low and Normal.
 - Pro (about $10.83/month): 7,000 Coins in the first month, then 5,000 per month; adds the Version Converter, Particles and the High thinking mode.
 - Studio (about $26.46/month): 16,000 Coins in the first month, then 12,000 per month; adds the 3D Studio.
-- Yearly billing is available at a discount. Subscriptions can be cancelled any time from the account page; the plan stays until the end of the paid period. Current prices: https://mycraftingai.com/#pricing
+- Top-ups: $2.00 per 1,000 Coins plus a payment fee of 4% + $0.40, from 500 to 100,000 Coins, on any plan.
+- Yearly billing is available at a discount. Subscriptions can be cancelled any time from the account page; the plan stays until the end of the paid period. Current prices and offers: https://mycraftingai.com/#pricing
 
 ## Privacy and safety
 
-- Projects stay on the user's PC. Only the files a request needs are sent, through MyCraftingAI's own secure gateway, to the AI model provider.
+- Projects stay on the user's PC. Only what a request needs is sent, through MyCraftingAI's own secure gateway, to the AI model provider. For a game test that includes pictures from the test world.
 - AI providers receive a random account identifier, never the user's name or email. Request content is not stored after the answer, and user projects are never used to train AI models.
 - Payments are handled by Dodo Payments, the merchant of record; MyCraftingAI never sees card details.
 - MyCraftingAI is not an official Minecraft product and is not approved by or associated with Mojang or Microsoft. Mods it creates refer to Minecraft's assets by id and never contain Minecraft's files.
@@ -54,7 +64,7 @@ Supported: Forge 1.7.10 to 26.x, NeoForge 1.20.2 to 26.x, Fabric 1.14.3 to 26.x,
 ## Links
 
 - Home and pricing: https://mycraftingai.com/
-- About, full feature list and supported versions: https://mycraftingai.com/about.html
+- About, every tool and all supported versions: https://mycraftingai.com/about.html
 - Download for Windows: https://mycraftingai.com/download.html
 - Community (The Workshop): https://mycraftingai.com/community.html
 - Discord server: https://discord.gg/yrsSey6AX9

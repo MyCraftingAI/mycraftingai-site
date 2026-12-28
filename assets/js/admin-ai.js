@@ -2,7 +2,7 @@
  * Admin panel - AI updates.
  *
  * The "AI knowledge pack": extra rules for the app's AI and automatic code fixes for
- * the Auto-Healer, served by the server (backend/app/services/ai_packs.py). Every
+ * the Auto-Healer, served by the server (server/app/services/ai_packs.py). Every
  * desktop app downloads the live version every few hours and keeps a copy, so the AI
  * improves without an app release.
  *

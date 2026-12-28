@@ -381,18 +381,31 @@
     }
 
     grid.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    var held = null;  // a finger's first pixel waits: a swipe up or down scrolls the page instead
     grid.addEventListener("pointerdown", function (e) {
       painting = true;
       erasing = e.button === 2;
       grid.setPointerCapture(e.pointerId);
-      apply(document.elementFromPoint(e.clientX, e.clientY));
+      var first = document.elementFromPoint(e.clientX, e.clientY);
+      if (e.pointerType === "touch") held = { pixel: first, x: e.clientX, y: e.clientY };
+      else apply(first);
     });
     grid.addEventListener("pointermove", function (e) {
       if (!painting || tool === "fill") return;
+      if (held) {
+        if (Math.abs(e.clientX - held.x) <= Math.abs(e.clientY - held.y)) return;
+        apply(held.pixel);
+        held = null;
+      }
       apply(document.elementFromPoint(e.clientX, e.clientY));
     });
     ["pointerup", "pointercancel"].forEach(function (ev) {
-      grid.addEventListener(ev, function () { painting = false; erasing = false; });
+      grid.addEventListener(ev, function () {
+        if (held && ev === "pointerup") apply(held.pixel);
+        held = null;
+        painting = false;
+        erasing = false;
+      });
     });
 
     function setTool(name) {
@@ -457,29 +470,250 @@
     load();
   }
 
+  var STILL = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ======================================================= game test */
+  /* Four points, three short films of the app's own test game. A point gets its
+     tick at the moment the film shows it working; then the next film starts, until
+     the visitor picks a point - that one repeats. */
+  function gameTest() {
+    var host = $("#play");
+    if (!host) return;
+    var screen = $(".play-screen", host), video = $("video", screen), still = $("img", screen);
+    var points = $$(".play-point", host), toggle = $(".play-toggle", host), count = $("#play-count");
+    var FILMS = "assets/game/";
+    var index = 0, picked = false, seen = false, paused = STILL, raf = 0, wanted = "";
+
+    function num(point, name) { return Number(point.dataset[name]); }
+    function tally() {
+      var done = points.filter(function (p) { return p.classList.contains("done"); }).length;
+      count.textContent = done ? done + " of " + points.length + (done === 1 ? " works" : " work") : "playing now";
+      count.classList.toggle("all", done === points.length);
+    }
+    function button() {
+      toggle.classList.toggle("paused", paused);
+      toggle.setAttribute("aria-label", paused ? "Play the film" : "Pause the film");
+    }
+    function play() {
+      if (paused || !seen || document.hidden) return;
+      var going = video.play();
+      if (going && going.catch) going.catch(function (e) { if (e && e.name === "NotAllowedError") { paused = true; button(); } });
+    }
+    function open(i) {
+      index = i;
+      var point = points[i], film = point.dataset.film;
+      points.forEach(function (p) {
+        if (p === point) p.setAttribute("aria-current", "true"); else p.removeAttribute("aria-current");
+        $(".play-time", p).style.setProperty("--p", 0);
+      });
+      still.alt = "In the test game: " + $("b", point).textContent;
+      if (wanted !== film) {  // another film: its first picture stays under it until it runs
+        wanted = film;
+        video.classList.remove("on");
+        still.src = FILMS + film + ".webp";
+        video.src = FILMS + film + ".mp4";
+      }
+      function start() {
+        if (points[index] !== point) return;
+        if (Math.abs(video.currentTime - num(point, "from")) > 0.05) video.currentTime = num(point, "from");
+        play();
+      }
+      if (video.readyState >= 1) start();
+      else video.addEventListener("loadedmetadata", start, { once: true });
+      if (seen && !paused) video.load();
+    }
+    function tick() {
+      raf = 0;
+      var point = points[index], from = num(point, "from"), to = Math.min(num(point, "to"), video.duration || 1e9);
+      var t = video.currentTime;
+      if (t >= from - 0.1 && wanted === point.dataset.film) {
+        $(".play-time", point).style.setProperty("--p", Math.max(0, Math.min(1, (t - from) / (to - from))).toFixed(4));
+        if (t >= num(point, "at") && !point.classList.contains("done")) { point.classList.add("done"); tally(); }
+        if (t >= to - 0.06 || video.ended) {
+          if (picked) { video.currentTime = from; play(); }
+          else open((index + 1) % points.length);
+        }
+      }
+      if (!video.paused || video.ended) raf = requestAnimationFrame(tick);
+    }
+    video.addEventListener("playing", function () {
+      video.classList.add("on");
+      if (!raf) raf = requestAnimationFrame(tick);
+    });
+    video.addEventListener("ended", function () { if (!raf) raf = requestAnimationFrame(tick); });
+    video.addEventListener("error", function () { video.classList.remove("on"); });
+
+    points.forEach(function (point, i) {
+      point.addEventListener("click", function () {
+        picked = true;
+        paused = false;
+        button();
+        open(i);
+        if (video.readyState >= 1) play();
+      });
+    });
+    toggle.addEventListener("click", function () {
+      paused = !paused;
+      button();
+      if (paused) video.pause();
+      else if (!wanted) open(index);
+      else play();
+    });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) video.pause(); else play(); });
+    button();
+    if (STILL || !("IntersectionObserver" in window)) return;  // pictures and ticks as they are; the button still plays
+
+    var begun = false;
+    new IntersectionObserver(function (entries) {
+      seen = entries[entries.length - 1].isIntersecting;
+      if (!seen) { video.pause(); return; }
+      if (!begun) {
+        begun = true;
+        points.forEach(function (p) { p.classList.remove("done"); });
+        tally();
+        open(0);
+      } else play();
+    }, { threshold: 0.35 }).observe(screen);
+  }
+
+  /* ======================================= Try GUI next to the game */
+  function peek() {
+    var box = $("#peek");
+    if (!box) return;
+    var input = $("input", box);
+    function set(value) { box.style.setProperty("--pos", value + "%"); }
+    input.addEventListener("input", function () { set(input.value); });
+    set(input.value);
+    if (STILL || !("IntersectionObserver" in window)) return;
+    // Once, when it comes into view: a short swing shows that the line can be dragged.
+    var touched = false;
+    ["pointerdown", "keydown"].forEach(function (name) { input.addEventListener(name, function () { touched = true; }); });
+    var watch = new IntersectionObserver(function (entries) {
+      if (!entries[entries.length - 1].isIntersecting) return;
+      watch.disconnect();
+      var begin = performance.now() + 350, LENGTH = 1700;
+      requestAnimationFrame(function step(now) {
+        if (touched) return;
+        var t = Math.max(0, Math.min(1, (now - begin) / LENGTH));
+        var value = 50 + Math.sin(t * Math.PI * 2) * 17 * (1 - t * 0.35);
+        input.value = String(value);
+        set(value);
+        if (t < 1) requestAnimationFrame(step);
+      });
+    }, { threshold: 0.6 });
+    watch.observe(box);
+  }
+
   /* ============================================================ tour */
   function tour() {
     var img = $("#tour-img");
     if (!img) return;
-    var tabs = $$(".tour-tab");
-    function select(tab) {
-      tabs.forEach(function (t) { t.setAttribute("aria-selected", String(t === tab)); });
+    var tabs = $$(".tour-tab"), notes = $$(".tour-note"), panel = $("#tour-panel");
+    var loaded = {};
+    function preload(tab) {
+      var url = tab && tab.dataset.shot;
+      if (!url || loaded[url]) return;
+      loaded[url] = true;
+      new Image().src = url;
+    }
+    function select(tab, focus) {
+      if (tab.getAttribute("aria-selected") === "true") return;
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+      });
+      var name = tab.id.replace("tab-", "");
+      notes.forEach(function (n) { n.hidden = n.dataset.note !== name; });
+      panel.setAttribute("aria-labelledby", tab.id);
+      if (focus) tab.focus({ preventScroll: true });
+      // Only the row of names moves (phones), never the page.
+      var row = tab.parentNode, left = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+      row.scrollTo({ left: left, behavior: STILL ? "auto" : "smooth" });
+      var next = new Image();
       img.style.opacity = "0";
-      setTimeout(function () {
+      next.onload = next.onerror = function () {
+        if (tab.getAttribute("aria-selected") !== "true") return;
         img.src = tab.dataset.shot;
         img.alt = tab.dataset.alt;
-        img.onload = function () { img.style.opacity = "1"; };
-      }, 150);
+        img.style.opacity = "1";
+      };
+      window.setTimeout(function () { next.src = tab.dataset.shot; }, STILL ? 0 : 130);
+      preload(tabs[(tabs.indexOf(tab) + 1) % tabs.length]);
     }
-    tabs.forEach(function (tab) {
+    var row = tabs[0].parentNode;
+    function edges() {
+      row.classList.toggle("more-before", row.scrollLeft > 6);
+      row.classList.toggle("more-after", row.scrollWidth - row.clientWidth - row.scrollLeft > 6);
+    }
+    row.addEventListener("scroll", edges, { passive: true });
+    window.addEventListener("resize", edges);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(edges);
+    edges();
+    tabs.forEach(function (tab, i) {
       tab.addEventListener("click", function () { select(tab); });
+      tab.addEventListener("pointerenter", function () { preload(tab); });
       tab.addEventListener("keydown", function (e) {
-        var i = tabs.indexOf(tab);
-        if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); tabs[(i + 1) % tabs.length].focus(); select(tabs[(i + 1) % tabs.length]); }
-        if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); tabs[(i + tabs.length - 1) % tabs.length].focus(); select(tabs[(i + tabs.length - 1) % tabs.length]); }
+        var to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        select(tabs[(to + tabs.length) % tabs.length], true);
       });
     });
-    tabs.slice(1).forEach(function (t) { var pre = new Image(); pre.src = t.dataset.shot; });
+  }
+
+  /* ======================================================= versions */
+  /* data/versions.json comes from the app itself (scripts/export_versions.py), so
+     this table is exactly what the New project page offers. */
+  function versionTable() {
+    var host = $("#version-table");
+    if (!host || !window.fetch) return;
+    fetch("data/versions.json?" + Date.now(), { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function (data) {
+      var order = ["neoforge", "forge", "fabric"];
+      var loaders = order.map(function (id) {
+        return (data.loaders || []).filter(function (l) { return l.id === id && l.count; })[0];
+      }).filter(Boolean);
+      var all = [];
+      loaders.forEach(function (l) { l.versions.forEach(function (v) { if (all.indexOf(v.minecraft) < 0) all.push(v.minecraft); }); });
+      if (!loaders.length || !all.length) return;
+      function parts(v) { return v.split(".").map(Number); }
+      all.sort(function (a, b) {
+        var x = parts(a), y = parts(b);
+        for (var i = 0; i < 3; i++) { var d = (x[i] || 0) - (y[i] || 0); if (d) return d; }
+        return 0;
+      });
+      var tickSvg = '<svg aria-hidden="true"><use href="#tick"/></svg>';
+      host.innerHTML = '<table class="vx"><caption class="sr-only">Minecraft versions each loader can be used with</caption>' +
+        '<colgroup><col class="name">' + all.map(function () { return "<col>"; }).join("") + "</colgroup><thead><tr><td></td>" +
+        all.map(function (v, i) { return '<th scope="col" data-v="' + i + '"><span>' + esc(v) + "</span></th>"; }).join("") + "</tr></thead><tbody>" +
+        loaders.map(function (l) {
+          var has = l.versions.map(function (v) { return v.minecraft; });
+          return '<tr><th scope="row">' + esc(l.label) + "</th>" + all.map(function (v, i) {
+            var on = has.indexOf(v) >= 0;
+            return "<td" + (on ? ' class="on"' : "") + ' data-v="' + i + '" title="' + esc(l.label + " " + v + (on ? "" : ": not available")) + '"><span class="slot">' +
+              (on ? tickSvg : "") + '</span><span class="sr-only">' + (on ? "yes" : "no") + "</span></td>";
+          }).join("") + "</tr>";
+        }).join("") + "</tbody></table>";
+      host.parentNode.classList.add("has-table");
+      var short = $("#version-short");
+      if (short) {
+        short.innerHTML = loaders.map(function (l) {
+          return "<div><dt>" + esc(l.label) + "</dt><dd>" + esc(l.oldest) + " &ndash; " + esc(l.newest) + "</dd></div>";
+        }).join("");
+      }
+      var hot = null;
+      host.addEventListener("pointerover", function (e) {
+        var cell = e.target.closest("[data-v]");
+        var next = cell ? $('thead [data-v="' + cell.dataset.v + '"]', host) : null;
+        if (next === hot) return;
+        if (hot) hot.classList.remove("hot");
+        if (next) next.classList.add("hot");
+        hot = next;
+      });
+    }).catch(function () { /* offline: the short list below stays */ });
   }
 
   /* ================================================= live catalogue */
@@ -608,75 +842,67 @@
   }
 
   /* ====================================================== calculator */
-  /* Coins a request costs: its real AI cost (server rates, off-peak) for a typical
-     request of each size - most of the project context is cached (cheap); the
-     answer is what costs. */
+  /* What a request really cost in our own test projects, in Coins (the page says the
+     same numbers next to the sliders). A bigger request is several AI calls: writing, checking every point,
+     looking at the game's pictures. */
+  var COST = { small: 70, medium: 300, big: 800, texture: 75 };
   var calcUpdate = null;
-  function requestCoins(inputTokens, outputTokens) {
-    var rates = (DATA.coins && DATA.coins.coinsPerMillionTokens && DATA.coins.coinsPerMillionTokens.offPeak) ||
-      { cacheHit: 10, cacheMiss: 500, output: 2000 };
-    var cached = inputTokens * 0.65;
-    return ((inputTokens - cached) * rates.cacheMiss + cached * rates.cacheHit + outputTokens * rates.output) / 1e6;
-  }
   function calculator() {
-    var req = $("#c-requests");
-    if (!req) return;
-    var tex = $("#c-textures"), size = $("#c-size"), days = $("#c-days");
-    // Typical requests in our test projects: [input tokens, output tokens].
-    var PER_REQUEST = { 1: [7000, 2000], 2: [12000, 4000], 3: [20000, 8000] };
-    var SIZE_NAMES = { 1: "Small", 2: "Medium", 3: "Large" };
-    var PER_TEXTURE = [2000, 5000];
+    var inputs = ["small", "medium", "big", "textures"].map(function (id) { return $("#c-" + id); });
+    if (!inputs[0]) return;
+    var textures = inputs[3];
+    var each = [COST.small, COST.medium, COST.big, COST.texture];
 
     function update() {
-      req.nextElementSibling.textContent = req.value;
-      tex.nextElementSibling.textContent = tex.value;
-      size.nextElementSibling.textContent = SIZE_NAMES[size.value];
-      if (days) days.nextElementSibling.textContent = days.value;
-      var r = PER_REQUEST[size.value];
-      var perDay = Number(req.value) * requestCoins(r[0], r[1]) + Number(tex.value) * requestCoins(PER_TEXTURE[0], PER_TEXTURE[1]);
-      perDay = Math.round(perDay * 1.15 * 10) / 10; // + room for automatic build fixes
-      var month = Math.round(perDay * Number(days ? days.value : 10));
+      var month = 0;
+      inputs.forEach(function (input, i) {
+        var value = Number(input.value);
+        $('output[for="' + input.id + '"]').textContent = value;
+        input.style.setProperty("--fill", value / Number(input.max) * 100 + "%");
+        month += value * each[i];
+      });
       $("#c-total").textContent = coinsFmt(month);
-      var needsTextures = Number(tex.value) > 0;
+      var painting = Number(textures.value) > 0;
       var free = planById("free");
       var paid = DATA.plans.filter(function (p) { return p.period === "month" && p.price; })
         .sort(function (a, b) { return a.price - b.price; });
       var meter = $("#c-meter"), fit = null, share = 0, label = "";
-      if (free && free.dailyCoins && !needsTextures && perDay <= free.dailyCoins) {
+      if (free && free.starterCoins && !painting && month <= free.starterCoins) {
         fit = free;
-        share = perDay / free.dailyCoins * 100;
-        label = "~" + coinsFmt(perDay) + " Coins a modding day - " + Math.round(share) +
-          "% of Free's " + coinsFmt(free.dailyCoins) + " Coins a day";
+        share = month / free.starterCoins * 100;
+        label = "Covered once by the " + coinsFmt(free.starterCoins) + " Coins every new account gets. They don't refill.";
       } else {
         fit = paid.filter(function (p) {
-          return monthlyOf(p) >= month && (!needsTextures || p.features.indexOf("textures") !== -1);
+          return monthlyOf(p) >= month && (!painting || p.features.indexOf("textures") !== -1);
         })[0] || null;
         if (fit) {
           share = month / monthlyOf(fit) * 100;
-          label = Math.round(share) + "% of " + fit.name + "'s " + coinsFmt(monthlyOf(fit)) + " monthly Coins" +
-            (fit.firstMonthCoins ? " (" + coinsFmt(fit.firstMonthCoins) + " in your first month)" : "");
+          label = Math.round(share) + "% of the " + coinsFmt(monthlyOf(fit)) + " Coins " + fit.name + " gets every month" +
+            (fit.firstMonthCoins ? ", " + coinsFmt(fit.firstMonthCoins) + " in the first one." : ".");
         }
       }
       if (fit) {
         share = Math.max(2, Math.min(100, share));
         meter.style.width = share + "%";
-        meter.style.background = share > 85 ? "var(--amber)" : "var(--accent)";
+        meter.style.background = share > 92 ? "var(--amber)" : "var(--accent)";
         $("#c-meter-label").textContent = label;
         var fitYear = shownYearly(fit);
-        $("#c-plan").textContent = fit.name + (fitYear ? " · " + dollars(fitYear.price) + "/yr"
-          : fit.price ? " · " + dollars(fit.price) : "");
+        $("#c-plan").textContent = fit.name + (fitYear ? ", " + dollars(fitYear.price) + " a year"
+          : fit.price ? ", " + dollars(fit.price) + " a month" : "");
         $("#c-cta").textContent = fit.price ? "See " + fit.name : "Start free";
         $("#c-cta").href = fit.price ? "#plan-" + fit.id : "signup.html";
       } else {
+        var biggest = paid[paid.length - 1];
         meter.style.width = "100%";
         meter.style.background = "var(--ruby)";
-        $("#c-meter-label").textContent = "More than our biggest standard plan - add Coins, or talk to us";
-        $("#c-plan").textContent = "Enterprise";
-        $("#c-cta").textContent = "Talk to us";
-        $("#c-cta").href = "#plan-enterprise";
+        $("#c-meter-label").textContent = biggest ? "More than " + biggest.name + "'s " + coinsFmt(monthlyOf(biggest)) +
+          " Coins a month. Add Coins when you need them, or talk to us." : "";
+        $("#c-plan").textContent = biggest ? biggest.name + " with a top-up" : "Enterprise";
+        $("#c-cta").textContent = "See top-ups";
+        $("#c-cta").href = "#topup";
       }
     }
-    [req, tex, size, days].forEach(function (input) { if (input) input.addEventListener("input", update); });
+    inputs.forEach(function (input) { input.addEventListener("input", update); });
     calcUpdate = update;
     update();
   }
@@ -720,10 +946,11 @@
       card.appendChild(badge);
       note = document.createElement("p");
       note.className = "promo-note";
-      var span = year ? (promo.months ? " on your first year" : "")
-        : promo.months ? (promo.months === 1 ? " for your first month" : " for your first " + promo.months + " months") : "";
-      note.innerHTML = esc(promo.label) + " &middot; " + promo.percent + "% off" + esc(span) +
-        ", applied automatically at checkout" + (promo.terms ? " &middot; " + esc(promo.terms) : "");
+      var span = year ? (promo.months ? "your first year" : "")
+        : promo.months ? (promo.months === 1 ? "your first month" : "your first " + promo.months + " months") : "";
+      var said = window.MCA.promoSaysMonths && window.MCA.promoSaysMonths(promo);
+      note.innerHTML = esc(promo.label) + ": " + promo.percent + "% off" + (span ? " " + esc(span) : "") +
+        ", taken off at checkout." + (promo.terms && !said ? " " + esc(promo.terms) : "");
       card.querySelector(".tokens").insertAdjacentElement("afterend", note);
     });
     $$("[data-compare-price]").forEach(function (td) {
@@ -742,16 +969,16 @@
   function tokenLine(plan) {
     var year = shownYearly(plan);
     if (year) {
-      return "<b>" + coinsFmt(year.coins) + "</b> Coins for 12 months<br><span class=\"bonus\">incl. +" +
-        pct(year.bonusCoinsPercent) + "% yearly bonus (" + coinsFmt(year.bonusCoins) + " extra)</span>";
+      return "<b>" + coinsFmt(year.coins) + "</b> Coins for the year<br><span class=\"bonus\">" +
+        coinsFmt(year.bonusCoins) + " of them on top</span>";
     }
     if (plan.period === "month") {
-      return "<b>" + coinsFmt(plan.firstMonthCoins) + "</b> Coins first month<br><b>" + coinsFmt(plan.monthlyCoins) +
-        "</b> / month after";
+      return "<b>" + coinsFmt(plan.monthlyCoins) + "</b> Coins a month" +
+        (plan.firstMonthCoins > plan.monthlyCoins ? "<br><b>" + coinsFmt(plan.firstMonthCoins) + "</b> in your first" : "");
     }
     if (plan.period === "day" && plan.dailyCoins) return "<b>" + coinsFmt(plan.dailyCoins) + "</b> Coins / day";
     if (plan.starterCoins) {
-      return "<b>" + coinsFmt(plan.starterCoins) + "</b> Coins to start<br><span class=\"bonus\">once, valid for " + validFor(plan) + "</span>";
+      return "<b>" + coinsFmt(plan.starterCoins) + "</b> Coins to start<br>valid for " + validFor(plan);
     }
     if (plan.period === "day") return "Coins from top-ups";
     return "Coin allowances set with you";
@@ -766,6 +993,17 @@
     return p.starterCoins ? '<td class="mono">' + coinsFmt(p.starterCoins) + " " + text + "</td>" : NO;
   }
 
+  /* The amount is already in large type above the list, so these lines would say it twice. */
+  var COIN_LINE = /^([\d,]+ (free )?Coins (to start|in your first month|every month)|Custom Coin allowances$)/i;
+
+  /** "Most picked" stands on one card only; a second highlighted plan that has every tool says that. */
+  function planTag(plan) {
+    if (!plan.popular) return "";
+    var first = DATA.plans.filter(function (p) { return p.popular; })[0];
+    var text = plan === first ? "Most picked" : plan.features.length >= DATA.features.length ? "Every tool" : "";
+    return text ? '<span class="tag">' + text + "</span>" : "";
+  }
+
   function renderPlans() {
     var host = $("#pricing-cards");
     if (!host) return;
@@ -774,26 +1012,24 @@
       var price = plan.price === null || plan.price === undefined ? "<b>Custom</b>"
         : year ? "<b>" + dollars(year.price) + "</b><span>/ year</span>"
         : "<b>$" + (plan.price ? plan.price.toFixed(2) : "0") + "</b><span>/ month</span>";
-      var billed = year ? '<div class="billed">' + money(year.perMonthCents) + " / month, billed " + dollars(year.price) +
-        ' every 12 months<br><span class="saving">Save ' + money(year.savingsCents) + " (" + pct(year.discountPercent) +
-        "%) vs monthly</span></div>" : "";
+      var billed = year ? '<div class="billed">' + money(year.perMonthCents) + ' a month, billed once a year<br><span class="saving">You save ' +
+        money(year.savingsCents) + " (" + pct(year.discountPercent) + "%)</span></div>" : "";
       var cta;
       if (plan.id === "free") cta = '<a class="btn btn-block" href="signup.html">Start free</a>';
       else if (plan.contact || plan.price === null) cta = '<a class="btn btn-block" href="#" data-contact>Contact sales</a>';
       else cta = '<button class="btn btn-block ' + (plan.popular ? "btn-primary" : "") + '" type="button" data-checkout="' +
         esc(plan.id) + '" data-interval="' + (year ? "year" : "month") + '">Choose ' + esc(plan.name) +
         (year ? " yearly" : "") + "</button>";
-      var highlights = plan.highlights || [];
-      if (year) {  // the monthly allowance lines don't apply: one allowance for the whole year
-        highlights = [coinsFmt(year.coins) + " Coins for the year, ready from day one"]
-          .concat(highlights.filter(function (h) { return !/\b(first month|every month|per month|a month)\b/i.test(h); }));
-      }
+      var highlights = (plan.highlights || []).filter(function (h) {
+        // The monthly allowance lines don't apply to a year: one allowance for the whole of it.
+        return !COIN_LINE.test(h) && !(year && /\b(first month|every month|per month|a month)\b/i.test(h));
+      });
       var items = highlights.map(function (h) {
         var no = /\b(locked|not included)\b/i.test(h);
         return "<li" + (no ? ' class="no"' : "") + ">" + esc(h) + "</li>";
       }).join("");
       return '<article class="plan reveal' + (plan.popular ? " popular" : "") + '" id="plan-' + esc(plan.id) + '">' +
-        (plan.popular ? '<span class="tag">MOST PICKED</span>' : "") +
+        planTag(plan) +
         "<h3>" + esc(plan.name) + '</h3><p class="tagline">' + esc(plan.tagline) + "</p>" +
         '<div class="price">' + price + "</div>" +
         // Prices are tax-exclusive: VAT / sales tax is added at checkout from the buyer's country.
@@ -900,6 +1136,38 @@
     });
     body += row("Ads", plans.map(function (p) { return "<td>" + ((p.rewarded || []).length ? "Optional, for unlocks" : "None") + "</td>"; }));
     compare.innerHTML = "<table>" + head + "<tbody>" + body + "</tbody></table>";
+    comparePick(compare, plans);
+  }
+
+  /** Phones have room for one plan of the table: these buttons choose which one (site.css hides them elsewhere). */
+  function comparePick(compare, plans) {
+    var pick = $("#compare-pick"), phone = window.matchMedia("(max-width: 700px)");
+    /** The heading rows span the columns that show: two on a phone, all of them elsewhere. */
+    function span() { $$("tr.grp th", compare).forEach(function (th) { th.colSpan = phone.matches ? 2 : DATA.plans.length + 1; }); }
+    function show(col) {
+      compare.dataset.col = col;
+      $$("tr:not(.grp)", compare).forEach(function (tr) {
+        for (var i = 1; i < tr.cells.length; i++) tr.cells[i].classList.toggle("on", i === col);
+      });
+      $$("button", pick).forEach(function (b) { b.setAttribute("aria-pressed", String(Number(b.dataset.col) === col)); });
+    }
+    if (!pick) {
+      pick = document.createElement("div");
+      pick.id = "compare-pick";
+      pick.className = "cmp-pick";
+      pick.setAttribute("role", "group");
+      pick.setAttribute("aria-label", "Plan shown in the table");
+      pick.addEventListener("click", function (e) {
+        var button = e.target.closest("button");
+        if (button) show(Number(button.dataset.col));
+      });
+      compare.parentNode.insertBefore(pick, compare);
+      if (phone.addEventListener) phone.addEventListener("change", span);
+    }
+    span();
+    pick.innerHTML = plans.map(function (p, i) { return '<button type="button" data-col="' + (i + 1) + '">' + esc(p.name) + "</button>"; }).join("");
+    var popular = plans.map(function (p) { return !!p.popular; }).indexOf(true) + 1;
+    show(Number(compare.dataset.col) || popular || 2);
   }
 
   function pricing() {
@@ -946,12 +1214,19 @@
       var q = quote(coins);
       var t = DATA.topup;
       $("#topup-tokens").textContent = coinsFmt(coins);
+      range.style.setProperty("--fill", (Number(range.value) - Number(range.min)) / (Number(range.max) - Number(range.min)) * 100 + "%");
       $("#topup-rate").textContent = q.promo ? "Sale price (" + q.discount + "% off)"
         : q.discount ? "Package price (" + q.discount + "% off)" : "Price (" + money(t.pricePer1000Coins * 100) + " per 1,000 Coins)";
       $("#topup-price").textContent = money(q.priceCents);
       $("#topup-fee").textContent = money(q.feeCents);
       $("#topup-total").textContent = money(q.totalCents);
       buyButton.textContent = "Buy " + coinsFmt(coins) + " Coins";
+      var scale = $("#topup-for");
+      if (scale) {
+        var small = Math.floor(coins / COST.small), medium = Math.floor(coins / COST.medium);
+        scale.innerHTML = "Enough for about <b>" + coinsFmt(small) + " small requests</b>, or <b>" + coinsFmt(medium) +
+          (medium === 1 ? " machine or mob" : " machines or mobs") + "</b>, or <b>" + coinsFmt(Math.floor(coins / COST.texture)) + " AI textures</b>.";
+      }
       buyButton.dataset.coins = String(coins);
       $("#topup-note").textContent = "Valid for " + (t.validityDays % 365 === 0 ? (t.validityDays / 365 === 1 ? "12 months" : t.validityDays / 365 + " years") : t.validityDays + " days") +
         ". Added to your account as soon as the payment goes through.";
@@ -971,7 +1246,7 @@
         return '<article class="pack reveal in">' + (q.discount ? '<span class="save">Save ' + q.discount + "%</span>" : "") +
           '<div class="pack-tokens">' + coinsFmt(q.coins) + "<span>Coins</span></div>" +
           '<div class="pack-price">' + (q.discount ? "<s>" + money(q.baseCents) + "</s>" : "") + money(q.priceCents) + "</div>" +
-          '<div class="pack-fee">+ ' + money(q.feeCents) + " processing fee &middot; <b>" + money(q.totalCents) + " total</b></div>" +
+          '<div class="pack-fee">+ ' + money(q.feeCents) + " processing fee <b>" + money(q.totalCents) + " total</b></div>" +
           '<button class="btn btn-block" type="button" data-topup="' + q.coins + '">Buy</button></article>';
       }).join("");
       renderBill();
@@ -1005,12 +1280,11 @@
       note = document.createElement("p");
       note.id = "topup-sale";
       note.className = "topup-sale";
-      note.style.cssText = "text-align:center;margin:0 0 18px";
       host.parentNode.insertBefore(note, host);
     }
     var promo = (window.MCA && window.MCA.look && window.MCA.look.promotion) || {};
     note.innerHTML = '<span class="chip"><span class="dot"></span>' + esc(promo.label || "Sale") + ": " + percent +
-      "% off every pack and any amount &middot; applied automatically at checkout</span>";
+      "% off every pack and any amount, taken off at checkout</span>";
   }
 
   /** Swap the built-in plans.js for the live catalogue the admin manages. */
@@ -1077,7 +1351,10 @@
   document.addEventListener("DOMContentLoaded", function () {
     themesShow();
     workbench();
+    gameTest();
+    peek();
     tour();
+    versionTable();
     calculator();
     pricing();
     topups();
